@@ -67,6 +67,9 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: 110px;
   font-size: 16px;
+  /* Keep the scrollbar track reserved so locking scroll cannot shift the board. */
+  overflow-y: scroll;
+  scrollbar-gutter: stable;
 }
 
 body {
@@ -2511,14 +2514,20 @@ main,
 .art-gallery-section { position: relative; }
 .art-gallery-topbar {
   display: flex;
+  max-width: 880px; margin-inline: auto;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 16px;
-  margin-bottom: 20px;
-  padding: 14px 16px;
+  margin-bottom: 10px;
+  padding: 12px 16px;
   background: rgba(255,255,255,0.72);
   border: 1px solid var(--gold-line);
   box-shadow: var(--shadow-sm);
+}
+
+/* Keep the CTA centered even when the topbar stacks on small screens. */
+.art-gallery-topbar > .btn {
+  margin-inline: auto;
 }
 .art-gallery-topbar__note {
   font-family: "JetBrains Mono", monospace;
@@ -2714,4 +2723,466 @@ main,
 @media (max-width: 540px) {
   .art-gallery-list { grid-template-columns: repeat(2, 1fr); }
   .art-gallery-topbar { padding: 12px; }
+}
+
+/* ==========================================================================
+   VISUAL REFERENCE MOOD BOARD — one continuous white board
+   Piles live on the board (no separate panels) and degroup on hover.
+   Add/remove pictures through REFERENCE_GROUPS in kuvalamkaattu-ilam.html.
+   ========================================================================== */
+
+.reference-board-section {
+  padding: 64px 0;
+  background: var(--bg-grey-subtle);
+  border-top: 1px solid var(--gold-line);
+  border-bottom: 1px solid var(--gold-line);
+}
+
+/* The whole panel is a single white cork/paper board. */
+.ref-board {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 24px;
+  row-gap: 244px;
+  --spread-scale: .8;
+  margin-top: 30px;
+  min-height: 560px;
+  padding: 58px 56px 36px;
+  background-color: #fafaf8;
+  /* White paper fibres: fine stretched grain plus two layers of pale strands. */
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='fibre'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.55' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23fibre)' opacity='0.055'/%3E%3C/svg%3E"),
+    repeating-linear-gradient(92deg, rgba(255, 255, 255, 0.95) 0 1px, rgba(0, 0, 0, 0.012) 1px 2px, transparent 2px 7px),
+    repeating-linear-gradient(3deg, rgba(255, 255, 255, 0.85) 0 1px, rgba(0, 0, 0, 0.01) 1px 2px, transparent 2px 9px);
+  background-size: 220px 220px, auto, auto;
+  border: 1.5px solid var(--gold-line);
+  box-shadow: var(--shadow-lg), inset 0 0 70px rgba(0, 0, 0, 0.035);
+}
+
+/* Corner brackets + board stamp. */
+.ref-board::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  width: 14px;
+  height: 14px;
+  border-top: 2px solid var(--red-primary);
+  border-left: 2px solid var(--red-primary);
+}
+
+.ref-board::after {
+  content: "MOOD BOARD / REF-01";
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--gold-primary);
+}
+
+/* Each group is just a cluster on the board — no card, border or background. */
+.ref-pile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 470px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  cursor: pointer;
+  outline: none;
+  z-index: 1;
+  transform: translate(var(--pile-x, 0px), var(--pile-y, 0px));
+  transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1), opacity 420ms ease;
+}
+
+.ref-pile:hover,
+.ref-pile:focus-within {
+  z-index: 30;
+  transform: translate(var(--pile-x, 0px), calc(var(--pile-y, 0px) - 16px));
+}
+
+.ref-pile__header {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  position: absolute;
+  left: 50%;
+  top: calc(50% + 98px);
+  z-index: 20;
+  width: max-content;
+  max-width: 94%;
+  padding: 5px 10px 7px;
+  background: rgba(255, 255, 255, 0.92);
+  transform: translateX(-50%);
+}
+
+/* Small "tape" strip pinning each group label to the board. */
+.ref-pile__header::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  width: 58px;
+  height: 14px;
+  background: rgba(212, 175, 55, 0.2);
+  transform: translateX(-50%) rotate(-2deg);
+  z-index: -1;
+}
+
+.ref-pile__number {
+  flex: 0 0 auto;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--bg-white);
+  background: var(--red-primary);
+  padding: 3px 6px;
+  line-height: 1.3;
+}
+
+.ref-pile__titles {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ref-pile__title {
+  font-family: "Oxanium", sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text-title);
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ref-pile__count {
+  flex: 0 0 auto;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--gold-primary);
+  white-space: nowrap;
+}
+
+.ref-pile:hover .ref-pile__title,
+.ref-pile:focus-within .ref-pile__title {
+  color: var(--red-primary);
+}
+
+.ref-pile__stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 380px;
+  margin: 0;
+  /* Tilt only the picture cluster; the title below stays upright. */
+  transform: rotate(var(--pile-r, 0deg));
+  transform-origin: 50% 50%;
+}
+
+/* Soft shadow behind the stacked pictures. */
+.ref-pile__stage::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 168px;
+  height: 186px;
+  margin-left: -84px;
+  margin-top: -93px;
+  background: rgba(18, 20, 26, 0.09);
+  filter: blur(12px);
+  transform: rotate(-4deg);
+  transition: opacity 400ms ease, transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ref-pile:hover .ref-pile__stage::before,
+.ref-pile:focus-within .ref-pile__stage::before {
+  opacity: 0.3;
+  transform: rotate(0deg) scale(1.6);
+}
+
+.ref-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 168px;
+  margin-left: -84px;
+  margin-top: -93px;
+  padding: 9px 9px 11px;
+  background-color: #ffffff;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='cardfibre'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.015 0.6' numOctaves='2' seed='9' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23cardfibre)' opacity='0.035'/%3E%3C/svg%3E"),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.9) 0 1px, transparent 1px 6px);
+  background-size: 120px 120px, auto;
+  border: 1px solid var(--gold-line);
+  box-shadow: var(--shadow-md);
+  /* Piles stay decompiled by default. */
+  transform: translate(
+      calc(var(--spread-x, 0px) * var(--spread-scale, 1)),
+      calc(var(--spread-y, 0px) * var(--spread-scale, 1))
+    ) rotate(var(--spread-r, 0deg));
+  transform-origin: 50% 50%;
+  transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 350ms ease,
+              border-color 350ms ease;
+  transition-delay: calc(var(--card-index, 0) * 45ms);
+  will-change: transform;
+}
+
+.ref-card::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  width: 48px;
+  height: 14px;
+  background: rgba(212, 175, 55, 0.28);
+  transform: translateX(-50%) rotate(-3deg);
+}
+
+.ref-card img {
+  width: 100%;
+  height: 140px;
+  object-fit: cover;
+  background: var(--bg-grey-inner);
+  border: 1px solid rgba(197, 155, 39, 0.18);
+  pointer-events: none;
+}
+
+.ref-card figcaption {
+  margin-top: 9px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 1;
+  transform: none;
+}
+
+.ref-pile:hover .ref-card,
+.ref-pile:focus-within .ref-card {
+  transform: translate(
+      calc(var(--spread-x, 0px) * var(--spread-scale, 1) * 1.6),
+      calc(var(--spread-y, 0px) * var(--spread-scale, 1) * 1.6)
+    ) rotate(var(--spread-r, 0deg)) scale(1.08);
+  border-color: var(--gold-line-strong);
+  box-shadow: var(--shadow-lg), 0 0 16px var(--gold-pale);
+}
+
+/* Clicked: a separate full-screen grid is shown while the source pile is hidden. */
+@keyframes gridCardIn {
+  from { opacity: 0; transform: translateY(22px) scale(0.94); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes gridCardOut {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(14px) scale(0.96); }
+}
+
+@keyframes gridMetaIn {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes gridMetaOut {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(12px); }
+}
+
+body.grid-view-open {
+  overflow: hidden;
+}
+
+.ref-pile.is-source-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ref-grid-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 7vh 4vw 12vh;
+  background: rgba(255, 255, 255, 0.97);
+  opacity: 0;
+  visibility: hidden;
+  transform: perspective(1400px) rotateX(9deg) scale(0.94);
+  transition:
+    opacity 500ms ease,
+    transform 760ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s;
+}
+
+.ref-grid-overlay.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: perspective(1400px) rotateX(0deg) scale(1);
+}
+
+.ref-grid-overlay.is-closing {
+  opacity: 0;
+  visibility: visible;
+  transform: perspective(1400px) rotateX(-8deg) scale(0.94);
+  transition:
+    opacity 480ms ease,
+    transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ref-grid-overlay__stage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+  justify-content: center;
+  gap: 16px;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.ref-grid-overlay .ref-card {
+  position: relative;
+  left: auto;
+  top: auto;
+  width: clamp(150px, 17vw, 240px);
+  height: auto;
+  margin: 0;
+  padding: 10px 10px 12px;
+  transform: none;
+  animation: gridCardIn 680ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(220ms + var(--card-index, 0) * 55ms);
+}
+
+.ref-grid-overlay .ref-card img {
+  height: clamp(180px, 18vw, 280px);
+}
+
+.ref-grid-overlay.is-closing .ref-card {
+  animation: gridCardOut 360ms ease both;
+  animation-delay: calc((var(--card-total, 1) - var(--card-index, 0) - 1) * 22ms);
+}
+
+.ref-grid-overlay__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.ref-grid-overlay.is-open .ref-grid-overlay__meta {
+  animation: gridMetaIn 520ms ease both;
+  animation-delay: 480ms;
+}
+
+.ref-grid-overlay.is-closing .ref-grid-overlay__meta {
+  animation: gridMetaOut 320ms ease both;
+}
+
+.ref-grid-overlay__number {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 14px;
+  color: var(--red-primary);
+}
+
+.ref-grid-overlay__title {
+  margin: 0;
+  font-size: clamp(20px, 2.4vw, 32px);
+  color: var(--text-dark);
+}
+
+.ref-grid-overlay__hint {
+  width: 100%;
+  margin: 4px 0 0;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: var(--text-muted);
+}
+
+.ref-pile__cta {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + 138px);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: max-content;
+  padding-top: 0;
+  transform: translateX(-50%);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--gold-primary);
+  opacity: 0.75;
+  transition: color var(--transition-fast), opacity var(--transition-fast);
+}
+
+.ref-pile:hover .ref-pile__cta,
+.ref-pile:focus-within .ref-pile__cta {
+  color: var(--red-primary);
+  opacity: 1;
+}
+
+.ref-pile__cta-icon {
+  color: var(--red-primary);
+  font-size: 9px;
+  transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ref-pile:hover .ref-pile__cta-icon,
+.ref-pile:focus-within .ref-pile__cta-icon {
+  transform: rotate(135deg);
+}
+
+.ref-board__footnote {
+  margin-top: 20px;
+  text-align: center;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--text-light);
+}
+
+.ref-board__footnote-mark {
+  color: var(--red-primary);
+  margin-right: 6px;
+}
+
+@media (max-width: 1150px) {
+  .ref-board { --spread-scale: 0.92; padding-left: 124px; padding-right: 124px; }
+}
+
+@media (max-width: 900px) {
+  .ref-board { --spread-scale: 0.85; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 540px) {
+  .ref-board { --spread-scale: 0.62; grid-template-columns: 1fr; padding: 34px 18px 24px; }
+  .ref-pile { min-height: 420px; }
 }

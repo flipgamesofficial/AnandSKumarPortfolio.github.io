@@ -166,6 +166,22 @@
       </div>
     </section>
 
+    <!-- SECTION: VISUAL REFERENCE PILES (hover / focus to degroup) -->
+    <!-- To add pictures, edit REFERENCE_GROUPS in the script near the bottom of this file. -->
+    <section class="detail-section reference-board-section" id="visual-reference">
+      <div class="container">
+        <div class="section-heading">
+          <div class="section-heading__eyebrow">
+            <span class="eyebrow-line"></span>
+            <span class="eyebrow-text">PRE-PRODUCTION REFERENCES</span>
+            <span class="eyebrow-line"></span>
+          </div>
+          <h2 class="section-title">Visual <span class="highlight-red">Mood</span> Board</h2>
+        </div>
+        <div class="ref-board" id="refBoard"></div>
+      </div>
+    </section>
+
     <!-- SECTION: CORE GAMEPLAY MECHANICS -->
     <section class="detail-section detail-section--grey">
       <div class="container">
@@ -226,12 +242,10 @@
         </div>
 
         <div class="art-gallery-topbar">
-          <p class="art-gallery-topbar__note">Showing 6 artworks at a time. Use the button below to expand the full list.</p>
           <a href="https://www.artstation.com/anandskumar" target="_blank" rel="noopener noreferrer" class="btn btn--gold-outline btn--sm">VISIT ARTSTATION PROFILE ↗</a>
         </div>
 
         <div class="art-gallery-list" id="artGalleryList" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px;">
-          <!-- ARTWORK 1 -->
           <!-- ARTWORK 1 -->
           <article class="art-gallery-card">
             <a class="art-gallery-card__media" href="https://www.artstation.com/artwork/Qxa5Xd" target="_blank" rel="noopener noreferrer" aria-label="Open KuthiraVilakku model on ArtStation">
@@ -266,63 +280,15 @@
 
           <!-- ARTWORK 3 -->
           <article class="art-gallery-card">
-            <a class="art-gallery-card__media" href="https://www.artstation.com/artwork/REPLACE_WITH_ARTWORK_ID_3" target="_blank" rel="noopener noreferrer" aria-label="Open Artwork Title 03 on ArtStation">
-              <img src="assets/cover-ashfall.svg" alt="Artwork Title 03 thumbnail" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='assets/cover-ashfall.svg';">
+            <a class="art-gallery-card__media" href="https://www.artstation.com/artwork/2LkJLY" target="_blank" rel="noopener noreferrer" aria-label="Open Nadumuttam Roof Model on ArtStation">
+              <img src="Thumbnails/NadumuttamRoof.jpg" alt="Artwork Title 03 thumbnail" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='assets/cover-ashfall.svg';">
               <span class="art-gallery-card__overlay">VIEW ON ARTSTATION ↗</span>
             </a>
             <div class="art-gallery-card__body">
-              <h3 class="art-gallery-card__title">Artwork Title 03</h3>
-              <p class="art-gallery-card__desc">Short description of the model, prop, character, or environment piece.</p>
+              <h3 class="art-gallery-card__title">NadumuttamRoof</h3>
+              <p class="art-gallery-card__desc">Old traditional rooftile modeular set pieces</p>
               <div class="art-gallery-card__meta">
                 <a href="https://www.artstation.com/artwork/REPLACE_WITH_ARTWORK_ID_3" target="_blank" rel="noopener noreferrer" class="art-gallery-card__link">Open on ArtStation</a>
-                <span class="art-gallery-card__tag">3D MODEL</span>
-              </div>
-            </div>
-          </article>
-
-          <!-- ARTWORK 4 -->
-          <article class="art-gallery-card">
-            <a class="art-gallery-card__media" href="https://www.artstation.com/artwork/REPLACE_WITH_ARTWORK_ID_4" target="_blank" rel="noopener noreferrer" aria-label="Open Artwork Title 04 on ArtStation">
-              <img src="assets/cover-neon-requiem.svg" alt="Artwork Title 04 thumbnail" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='assets/cover-neon-requiem.svg';">
-              <span class="art-gallery-card__overlay">VIEW ON ARTSTATION ↗</span>
-            </a>
-            <div class="art-gallery-card__body">
-              <h3 class="art-gallery-card__title">Artwork Title 04</h3>
-              <p class="art-gallery-card__desc">Short description of the model, prop, character, or environment piece.</p>
-              <div class="art-gallery-card__meta">
-                <a href="https://www.artstation.com/artwork/REPLACE_WITH_ARTWORK_ID_4" target="_blank" rel="noopener noreferrer" class="art-gallery-card__link">Open on ArtStation</a>
-                <span class="art-gallery-card__tag">3D MODEL</span>
-              </div>
-            </div>
-          </article>
-
-          <!-- ARTWORK 5 -->
-          <article class="art-gallery-card">
-            <a class="art-gallery-card__media" href="https://www.artstation.com/artwork/REPLACE_WITH_ARTWORK_ID_5" target="_blank" rel="noopener noreferrer" aria-label="Open Artwork Title 05 on ArtStation">
-              <img src="assets/cover-orbital-drift.svg" alt="Artwork Title 05 thumbnail" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='assets/cover-orbital-drift.svg';">
-              <span class="art-gallery-card__overlay">VIEW ON ARTSTATION ↗</span>
-            </a>
-            <div class="art-gallery-card__body">
-              <h3 class="art-gallery-card__title">Artwork Title 05</h3>
-              <p class="art-gallery-card__desc">Short description of the model, prop, character, or environment piece.</p>
-              <div class="art-gallery-card__meta">
-                <a href="https://www.artstation.com/artwork/REPLACE_WITH_ARTWORK_ID_5" target="_blank" rel="noopener noreferrer" class="art-gallery-card__link">Open on ArtStation</a>
-                <span class="art-gallery-card__tag">3D MODEL</span>
-              </div>
-            </div>
-          </article>
-
-          <!-- ARTWORK 6 -->
-          <article class="art-gallery-card">
-            <a class="art-gallery-card__media" href="https://www.artstation.com/artwork/REPLACE_WITH_ARTWORK_ID_6" target="_blank" rel="noopener noreferrer" aria-label="Open Artwork Title 06 on ArtStation">
-              <img src="assets/cover-valkyrie.svg" alt="Artwork Title 06 thumbnail" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='assets/cover-valkyrie.svg';">
-              <span class="art-gallery-card__overlay">VIEW ON ARTSTATION ↗</span>
-            </a>
-            <div class="art-gallery-card__body">
-              <h3 class="art-gallery-card__title">Artwork Title 06</h3>
-              <p class="art-gallery-card__desc">Short description of the model, prop, character, or environment piece.</p>
-              <div class="art-gallery-card__meta">
-                <a href="https://www.artstation.com/artwork/REPLACE_WITH_ARTWORK_ID_6" target="_blank" rel="noopener noreferrer" class="art-gallery-card__link">Open on ArtStation</a>
                 <span class="art-gallery-card__tag">3D MODEL</span>
               </div>
             </div>
@@ -333,7 +299,7 @@
         <div class="art-gallery-extras-shell" id="artGalleryExtrasShell" aria-hidden="true">
           <div class="art-gallery-extras-inner">
             <div class="art-gallery-list art-gallery-list--extras" id="artGalleryExtrasList" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px;">
-              <!-- ARTWORK 7 (hidden until expanded) -->
+
               <!-- ARTWORK 7 (hidden until expanded) -->
               <article class="art-gallery-card art-gallery-card--extra">
                 <a class="art-gallery-card__media" href="https://www.artstation.com/artwork/REPLACE_WITH_ARTWORK_ID_7" target="_blank" rel="noopener noreferrer" aria-label="Open Artwork Title 07 on ArtStation">
@@ -365,6 +331,7 @@
                   </div>
                 </div>
               </article>
+
             </div>
           </div>
         </div>
@@ -631,6 +598,239 @@
       });
     })();
   </script>
-  
+
+  <script>
+    (function () {
+      /* ==================================================================
+         QUICK GUIDE — ADDING REFERENCE PICTURES
+         ------------------------------------------------------------------
+         Everything is driven by the REFERENCE_GROUPS list below.
+         • To create a new pile, add a new object with a title and images.
+         • To add pictures to an existing pile, append items to its
+           `images` array — the layout and scatter animation are automatic.
+         • `src` can be any local path or a full URL. `alt` is required for
+           accessibility; `caption` is optional.
+         ================================================================== */
+      const REFERENCE_GROUPS = [
+        {
+          title: 'Props & Artifacts',
+          images: [
+            { src: 'assets/ReferenceImages/Props/Screenshot 2026-07-05 195304.png', alt: 'Pillar', caption: 'Pillar' },
+            { src: 'assets/ReferenceImages/Props/a571dd85d1f7ccde9bcff2ba758e34fb.jpg', alt: 'Traditional Kerala front door model', caption: 'Front Door' },
+            { src: 'assets/ReferenceImages/Props/Screenshot 2026-09-17 222025.png', alt: '', caption: 'Nadumuttam Roof' }
+          ]
+        },
+        {
+          title: 'Manor & Surroundings',
+          images: [
+            { src: 'assets/ReferenceImages/Illam/74bce359937665.5a34e8ab89ed2.webp', alt: 'Environment layout reference', caption: '' },
+            { src: 'assets/ReferenceImages/Illam/345f70_11abfd7f46e2415994dbb149a5df69cf~mv2.jpg', alt: 'Environment layout reference', caption: 'environment reference' },
+            { src: 'assets/ReferenceImages/Illam/345f70_27211b040e8543aab60bf1342bbe37d7~mv2.jpg', alt: 'Environment layout reference', caption: 'environment reference' },
+            { src: 'assets/ReferenceImages/Illam/345f70_4724925416654c3096ae16e7f1310994~mv2.jpg', alt: 'Environment layout reference', caption: 'environment reference' }
+          ]
+        },
+        {
+          title: 'Identity & Moodboard',
+          images: [
+            { src: 'assets/kuvalamkaattu-ilam-title.png', alt: 'Kuvalamkaattu Ilam Malayalam title artwork', caption: 'Title Art' },
+            { src: 'assets/framework-studios-logo.png', alt: 'Framework Studio logo', caption: 'Studio Mark' },
+            { src: 'assets/cover-framework-studios.svg', alt: 'Framework Studio cover artwork', caption: 'Studio Cover' },
+            { src: 'assets/cover-framework-studios.svg', alt: 'Framework Studio cover artwork', caption: 'Studio Cover' },
+            { src: 'assets/cover-framework-studios.svg', alt: 'Framework Studio cover artwork', caption: 'Studio Cover' }
+          ]
+        }
+      ];
+
+      const board = document.getElementById('refBoard');
+      if (!board) return;
+
+      // A separate full-screen grid. The source pile stays in the board and
+      // is only faded out while this overlay is open.
+      const overlay = document.createElement('div');
+      overlay.className = 'ref-grid-overlay';
+      overlay.setAttribute('role', 'dialog');
+      overlay.setAttribute('aria-modal', 'true');
+      overlay.setAttribute('aria-hidden', 'true');
+      overlay.innerHTML =
+        '<div class="ref-grid-overlay__stage"></div>' +
+        '<div class="ref-grid-overlay__meta">' +
+          '<span class="ref-grid-overlay__number"></span>' +
+          '<h2 class="ref-grid-overlay__title"></h2>' +
+          '<p class="ref-grid-overlay__hint">CLICK OUTSIDE TO CLOSE</p>' +
+        '</div>';
+      document.body.appendChild(overlay);
+
+      const overlayStage = overlay.querySelector('.ref-grid-overlay__stage');
+      const overlayNumber = overlay.querySelector('.ref-grid-overlay__number');
+      const overlayTitle = overlay.querySelector('.ref-grid-overlay__title');
+
+      let activePile = null;
+      let gridCloseTimer = null;
+      const GRID_CLOSE_MS = 620;
+
+      function openGrid(pile, group, groupIndex) {
+        if (activePile || gridCloseTimer !== null) return;
+        activePile = pile;
+        overlayStage.innerHTML = '';
+        overlayStage.style.setProperty('--card-total', String(group.images.length));
+        group.images.forEach(function (image, index) {
+          overlayStage.appendChild(buildCard(image, index, group.images.length));
+        });
+        overlayNumber.textContent = String(groupIndex + 1).padStart(2, '0');
+        overlayTitle.textContent = group.title;
+        overlay.classList.remove('is-closing');
+        overlay.classList.add('is-open');
+        overlay.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('grid-view-open');
+        pile.classList.add('is-source-hidden');
+      }
+
+      function closeGrid() {
+        if (!activePile || overlay.classList.contains('is-closing')) return;
+        // Reveal the original pile immediately so it cross-fades in while the
+        // grid flips away — no blank gap and no snap-back at the end.
+        if (document.activeElement === activePile) activePile.blur();
+        activePile.classList.remove('is-source-hidden');
+        overlay.classList.add('is-closing');
+        gridCloseTimer = setTimeout(function () {
+          gridCloseTimer = null;
+          overlay.classList.remove('is-open', 'is-closing');
+          overlay.setAttribute('aria-hidden', 'true');
+          overlayStage.innerHTML = '';
+          document.body.classList.remove('grid-view-open');
+          activePile = null;
+        }, GRID_CLOSE_MS);
+      }
+
+      overlay.addEventListener('click', function (event) {
+        if (!event.target.closest('.ref-card')) closeGrid();
+      });
+
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') closeGrid();
+      });
+
+      const FALLBACK_SRC = 'assets/cover-framework-studios.svg';
+      const GOLDEN_ANGLE = 2.399963229728653;
+
+      // Stable pseudo-random tilt so each pile keeps its casual stack look,
+      // while positions stay locked to the grid.
+      function seededRandom(seed) {
+        const value = Math.sin(seed * 127.1) * 43758.5453;
+        return value - Math.floor(value);
+      }
+
+      function buildCard(image, index, count) {
+        const figure = document.createElement('figure');
+        figure.className = 'ref-card';
+
+        const img = document.createElement('img');
+        img.src = image.src;
+        img.alt = image.alt || '';
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        img.onerror = function () {
+          if (img.src.indexOf(FALLBACK_SRC) === -1) img.src = FALLBACK_SRC;
+        };
+
+        const caption = document.createElement('figcaption');
+        caption.textContent = image.caption || image.alt || ('Reference ' + (index + 1));
+
+        figure.appendChild(img);
+        figure.appendChild(caption);
+
+        // Stacked (pile) position — small offset + tilt so the images read as one pile.
+        const stackX = (index - (count - 1) / 2) * 3;
+        const stackY = (index % 2 === 0 ? -3 : 3) + index * 1.5;
+        const stackR = -7 + index * 5;
+
+        // Degrouped position — a wider spread so every image is clearly visible.
+        const angle = index * GOLDEN_ANGLE;
+        const ring = 62 + (index % 3) * 20;
+        const spreadX = Math.cos(angle) * ring * 1.05;
+        const spreadY = Math.sin(angle) * ring * 1.15;
+        const spreadR = -18 + ((index * 11) % 37);
+
+        // Clicked grid position — a tidy 2-column layout that resets on exit.
+        const columns = 2;
+        const rows = Math.ceil(count / columns);
+        const gridX = ((index % columns) - (columns - 1) / 2) * 180;
+        const gridY = (Math.floor(index / columns) - (rows - 1) / 2) * 180;
+
+        figure.style.setProperty('--stack-x', stackX + 'px');
+        figure.style.setProperty('--stack-y', stackY + 'px');
+        figure.style.setProperty('--stack-r', stackR + 'deg');
+        figure.style.setProperty('--spread-x', spreadX + 'px');
+        figure.style.setProperty('--spread-y', spreadY + 'px');
+        figure.style.setProperty('--spread-r', spreadR + 'deg');
+        figure.style.setProperty('--grid-x', gridX + 'px');
+        figure.style.setProperty('--grid-y', gridY + 'px');
+        figure.style.setProperty('--card-index', String(index));
+        figure.style.zIndex = String(index + 1);
+
+        return figure;
+      }
+
+      REFERENCE_GROUPS.forEach(function (group, groupIndex) {
+        const pile = document.createElement('div');
+        pile.className = 'ref-pile';
+        pile.tabIndex = 0;
+        pile.setAttribute('role', 'group');
+        pile.setAttribute('aria-label', group.title + ' — ' + group.images.length + ' reference images; hover to expand');
+
+        const rawR = seededRandom(groupIndex + 21) - 0.5;
+        const tilt = ((rawR < 0 ? -1 : 1) * (2 + Math.abs(rawR) * 6)).toFixed(1);
+        pile.style.setProperty('--pile-x', '0px');
+        pile.style.setProperty('--pile-y', '0px');
+        pile.style.setProperty('--pile-r', tilt + 'deg');
+        pile.style.setProperty('--card-total', String(group.images.length));
+
+        const header = document.createElement('div');
+        header.className = 'ref-pile__header';
+
+        const number = document.createElement('span');
+        number.className = 'ref-pile__number';
+        number.textContent = String(groupIndex + 1).padStart(2, '0');
+
+        const titles = document.createElement('div');
+        titles.className = 'ref-pile__titles';
+
+        const title = document.createElement('h3');
+        title.className = 'ref-pile__title';
+        title.textContent = group.title;
+
+        titles.appendChild(title);
+
+        const count = document.createElement('span');
+        count.className = 'ref-pile__count';
+        count.textContent = group.images.length + (group.images.length === 1 ? ' IMG' : ' IMGS');
+
+        header.appendChild(number);
+        header.appendChild(titles);
+        header.appendChild(count);
+
+        const stage = document.createElement('div');
+        stage.className = 'ref-pile__stage';
+        group.images.forEach(function (image, index) {
+          stage.appendChild(buildCard(image, index, group.images.length));
+        });
+
+        const cta = document.createElement('div');
+        cta.className = 'ref-pile__cta';
+        cta.innerHTML = '<span class="ref-pile__cta-icon" aria-hidden="true">✦</span><span class="ref-pile__cta-label">HOVER TO EXPAND</span>';
+
+        pile.appendChild(stage);
+        pile.appendChild(header);
+        pile.appendChild(cta);
+
+        pile.addEventListener('click', function () {
+          openGrid(pile, group, groupIndex);
+        });
+
+        board.appendChild(pile);
+      });
+    })();
+  </script>
+
 </body>
 </html>
