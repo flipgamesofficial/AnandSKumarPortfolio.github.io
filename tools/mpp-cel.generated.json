@@ -1,0 +1,4337 @@
+{
+  "type": "blueprint",
+  "caption": "MPP_Cel material graph.",
+  "graph": {
+    "title": "MPP_Cel · Material Graph",
+    "width": 5863,
+    "height": 4216,
+    "nodes": [
+      {
+        "id": "root",
+        "kind": "material",
+        "title": "Material Output",
+        "x": 5644,
+        "y": 1747,
+        "inputs": [
+          {
+            "id": "emissive_color",
+            "name": "Emissive Color",
+            "type": "vector"
+          }
+        ],
+        "outputs": []
+      },
+      {
+        "id": "n0",
+        "kind": "function",
+        "title": "If",
+        "x": 5468,
+        "y": 1900,
+        "inputs": [
+          {
+            "id": "a",
+            "name": "A",
+            "type": "vector"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "vector"
+          },
+          {
+            "id": "a_b",
+            "name": "A > B",
+            "type": "material"
+          },
+          {
+            "id": "a_b_2",
+            "name": "A == B",
+            "type": "material"
+          },
+          {
+            "id": "a_b_3",
+            "name": "A < B",
+            "type": "vector"
+          },
+          {
+            "id": "equals_threshold",
+            "name": "Equals Threshold",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "vector"
+          }
+        ]
+      },
+      {
+        "id": "n1",
+        "kind": "get",
+        "title": "Scalar Parameter: OutlineSize",
+        "x": 82,
+        "y": 2754,
+        "inputs": [
+          {
+            "id": "default_value",
+            "name": "Default Value",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "float"
+          }
+        ]
+      },
+      {
+        "id": "n2",
+        "kind": "function",
+        "title": "Multiply",
+        "x": 290,
+        "y": 2881,
+        "inputs": [
+          {
+            "id": "a",
+            "name": "A",
+            "type": "float"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "float"
+          }
+        ]
+      },
+      {
+        "id": "n3",
+        "kind": "function",
+        "title": "Multiply",
+        "x": 290,
+        "y": 3050,
+        "inputs": [
+          {
+            "id": "a",
+            "name": "A",
+            "type": "float"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "float"
+          }
+        ]
+      },
+      {
+        "id": "n4",
+        "kind": "function",
+        "title": "Multiply",
+        "x": 290,
+        "y": 3220,
+        "inputs": [
+          {
+            "id": "a",
+            "name": "A",
+            "type": "float"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "float"
+          }
+        ]
+      },
+      {
+        "id": "n5",
+        "kind": "function",
+        "title": "Multiply",
+        "x": 290,
+        "y": 3393,
+        "inputs": [
+          {
+            "id": "a",
+            "name": "A",
+            "type": "float"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "float"
+          }
+        ]
+      },
+      {
+        "id": "n6",
+        "kind": "get",
+        "title": "Constant 2 Vector",
+        "x": 82,
+        "y": 2911,
+        "inputs": [
+          {
+            "id": "x",
+            "name": "X",
+            "type": "material"
+          },
+          {
+            "id": "y",
+            "name": "Y",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "material"
+          },
+          {
+            "id": "output2",
+            "name": "Output2",
+            "type": "material"
+          },
+          {
+            "id": "output3",
+            "name": "Output3",
+            "type": "material"
+          }
+        ]
+      },
+      {
+        "id": "n7",
+        "kind": "get",
+        "title": "Constant 2 Vector",
+        "x": 82,
+        "y": 3080,
+        "inputs": [
+          {
+            "id": "x",
+            "name": "X",
+            "type": "material"
+          },
+          {
+            "id": "y",
+            "name": "Y",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "material"
+          },
+          {
+            "id": "output2",
+            "name": "Output2",
+            "type": "material"
+          },
+          {
+            "id": "output3",
+            "name": "Output3",
+            "type": "material"
+          }
+        ]
+      },
+      {
+        "id": "n8",
+        "kind": "get",
+        "title": "Constant 2 Vector",
+        "x": 82,
+        "y": 3250,
+        "inputs": [
+          {
+            "id": "x",
+            "name": "X",
+            "type": "material"
+          },
+          {
+            "id": "y",
+            "name": "Y",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "material"
+          },
+          {
+            "id": "output2",
+            "name": "Output2",
+            "type": "material"
+          },
+          {
+            "id": "output3",
+            "name": "Output3",
+            "type": "material"
+          }
+        ]
+      },
+      {
+        "id": "n9",
+        "kind": "get",
+        "title": "Constant 2 Vector",
+        "x": 82,
+        "y": 3423,
+        "inputs": [
+          {
+            "id": "x",
+            "name": "X",
+            "type": "material"
+          },
+          {
+            "id": "y",
+            "name": "Y",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "material"
+          },
+          {
+            "id": "output2",
+            "name": "Output2",
+            "type": "material"
+          },
+          {
+            "id": "output3",
+            "name": "Output3",
+            "type": "material"
+          }
+        ]
+      },
+      {
+        "id": "n10",
+        "kind": "function",
+        "title": "View Size",
+        "x": 306,
+        "y": 2754,
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "vector"
+          }
+        ]
+      },
+      {
+        "id": "n11",
+        "kind": "function",
+        "title": "Divide",
+        "x": 498,
+        "y": 2882,
+        "inputs": [
+          {
+            "id": "a",
+            "name": "A",
+            "type": "float"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "vector"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "vector"
+          }
+        ]
+      },
+      {
+        "id": "n12",
+        "kind": "function",
+        "title": "Divide",
+        "x": 498,
+        "y": 3052,
+        "inputs": [
+          {
+            "id": "a",
+            "name": "A",
+            "type": "float"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "vector"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "vector"
+          }
+        ]
+      },
+      {
+        "id": "n13",
+        "kind": "function",
+        "title": "Divide",
+        "x": 498,
+        "y": 3222,
+        "inputs": [
+          {
+            "id": "a",
+            "name": "A",
+            "type": "float"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "vector"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "vector"
+          }
+        ]
+      },
+      {
+        "id": "n14",
+        "kind": "function",
+        "title": "Divide",
+        "x": 498,
+        "y": 3395,
+        "inputs": [
+          {
+            "id": "a",
+            "name": "A",
+            "type": "float"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "vector"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "vector"
+          }
+        ]
+      },
+      {
+        "id": "n15",
+        "kind": "function",
+        "title": "Screen Position",
+        "x": 866,
+        "y": 2754,
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "viewportuv",
+            "name": "ViewportUV",
+            "type": "vector"
+          },
+          {
+            "id": "pixelposition",
+            "name": "PixelPosition",
+            "type": "vector"
+          }
+        ]
+      },
+      {
+        "id": "n16",
+        "kind": "function",
+        "title": "Add",
+        "x": 1154,
+        "y": 2852,
+        "inputs": [
+          {
+            "id": "a",
+            "name": "A",
+            "type": "vector"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "boolean"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "vector"
+          }
+        ]
+      },
+      {
+        "id": "n17",
+        "kind": "function",
+        "title": "Add",
+        "x": 1154,
+        "y": 3021,
+        "inputs": [
+          {
+            "id": "a",
+            "name": "A",
+            "type": "vector"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "boolean"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "vector"
+          }
+        ]
+      },
+      {
+        "id": "n18",
+        "kind": "function",
+        "title": "Add",
+        "x": 1154,
+        "y": 3191,
+        "inputs": [
+          {
+            "id": "a",
+            "name": "A",
+            "type": "vector"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "boolean"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "vector"
+          }
+        ]
+      },
+      {
+        "id": "n19",
+        "kind": "function",
+        "title": "Add",
+        "x": 1154,
+        "y": 3364,
+        "inputs": [
+          {
+            "id": "a",
+            "name": "A",
+            "type": "vector"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "boolean"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "vector"
+          }
+        ]
+      },
+      {
+        "id": "n20",
+        "kind": "function",
+        "title": "Scene Texture",
+        "x": 1362,
+        "y": 2754,
+        "inputs": [
+          {
+            "id": "uvs",
+            "name": "UVs",
+            "type": "vector"
+          },
+          {
+            "id": "scene_texture_id",
+            "name": "Scene Texture Id",
+            "type": "material"
+          },
+          {
+            "id": "filtered",
+            "name": "Filtered",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "color",
+            "name": "Color",
+            "type": "material"
+          },
+          {
+            "id": "size",
+            "name": "Size",
+            "type": "texture"
+          },
+          {
+            "id": "invsize",
+            "name": "InvSize",
+            "type": "texture"
+          }
+        ]
+      },
+      {
+        "id": "n21",
+        "kind": "function",
+        "title": "Multiply",
+        "x": 1666,
+        "y": 2769,
+        "inputs": [
+          {
+            "id": "a",
+            "name": "A",
+            "type": "material"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "float"
+          }
+        ]
+      },
+      {
+        "id": "n22",
+        "kind": "function",
+        "title": "Add",
+        "x": 1874,
+        "y": 2769,
+        "inputs": [
+          {
+            "id": "a",
+            "name": "A",
+            "type": "float"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "float"
+          }
+        ]
+      },
+      {
+        "id": "n23",
+        "kind": "function",
+        "title": "Scene Texture",
+        "x": 1362,
+        "y": 2999,
+        "inputs": [
+          {
+            "id": "uvs",
+            "name": "UVs",
+            "type": "vector"
+          },
+          {
+            "id": "scene_texture_id",
+            "name": "Scene Texture Id",
+            "type": "material"
+          },
+          {
+            "id": "filtered",
+            "name": "Filtered",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "color",
+            "name": "Color",
+            "type": "material"
+          },
+          {
+            "id": "size",
+            "name": "Size",
+            "type": "texture"
+          },
+          {
+            "id": "invsize",
+            "name": "InvSize",
+            "type": "texture"
+          }
+        ]
+      },
+      {
+        "id": "n24",
+        "kind": "function",
+        "title": "Multiply",
+        "x": 1666,
+        "y": 3014,
+        "inputs": [
+          {
+            "id": "a",
+            "name": "A",
+            "type": "material"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "float"
+          }
+        ]
+      },
+      {
+        "id": "n25",
+        "kind": "function",
+        "title": "Add",
+        "x": 1874,
+        "y": 3014,
+        "inputs": [
+          {
+            "id": "a",
+            "name": "A",
+            "type": "float"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "float"
+          }
+        ]
+      },
+      {
+        "id": "n26",
+        "kind": "function",
+        "title": "Scene Texture",
+        "x": 1362,
+        "y": 3244,
+        "inputs": [
+          {
+            "id": "uvs",
+            "name": "UVs",
+            "type": "vector"
+          },
+          {
+            "id": "scene_texture_id",
+            "name": "Scene Texture Id",
+            "type": "material"
+          },
+          {
+            "id": "filtered",
+            "name": "Filtered",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "color",
+            "name": "Color",
+            "type": "material"
+          },
+          {
+            "id": "size",
+            "name": "Size",
+            "type": "texture"
+          },
+          {
+            "id": "invsize",
+            "name": "InvSize",
+            "type": "texture"
+          }
+        ]
+      },
+      {
+        "id": "n27",
+        "kind": "function",
+        "title": "Multiply",
+        "x": 1666,
+        "y": 3259,
+        "inputs": [
+          {
+            "id": "a",
+            "name": "A",
+            "type": "material"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "float"
+          }
+        ]
+      },
+      {
+        "id": "n28",
+        "kind": "function",
+        "title": "Add",
+        "x": 1874,
+        "y": 3259,
+        "inputs": [
+          {
+            "id": "a",
+            "name": "A",
+            "type": "float"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "float"
+          }
+        ]
+      },
+      {
+        "id": "n29",
+        "kind": "function",
+        "title": "Scene Texture",
+        "x": 1362,
+        "y": 3490,
+        "inputs": [
+          {
+            "id": "uvs",
+            "name": "UVs",
+            "type": "vector"
+          },
+          {
+            "id": "scene_texture_id",
+            "name": "Scene Texture Id",
+            "type": "material"
+          },
+          {
+            "id": "filtered",
+            "name": "Filtered",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "color",
+            "name": "Color",
+            "type": "material"
+          },
+          {
+            "id": "size",
+            "name": "Size",
+            "type": "texture"
+          },
+          {
+            "id": "invsize",
+            "name": "InvSize",
+            "type": "texture"
+          }
+        ]
+      },
+      {
+        "id": "n30",
+        "kind": "function",
+        "title": "Multiply",
+        "x": 1666,
+        "y": 3505,
+        "inputs": [
+          {
+            "id": "a",
+            "name": "A",
+            "type": "material"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "float"
+          }
+        ]
+      },
+      {
+        "id": "n31",
+        "kind": "function",
+        "title": "Add",
+        "x": 1874,
+        "y": 3505,
+        "inputs": [
+          {
+            "id": "a",
+            "name": "A",
+            "type": "float"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "float"
+          }
+        ]
+      },
+      {
+        "id": "n32",
+        "kind": "function",
+        "title": "Subtract",
+        "x": 2066,
+        "y": 2882,
+        "inputs": [
+          {
+            "id": "a",
+            "name": "A",
+            "type": "float"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "float"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "float"
+          }
+        ]
+      },
+      {
+        "id": "n33",
+        "kind": "function",
+        "title": "Abs",
+        "x": 2226,
+        "y": 2882,
+        "inputs": [
+          {
+            "id": "input",
+            "name": "Input",
+            "type": "float"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "float"
+          }
+        ]
+      },
+      {
+        "id": "n34",
+        "kind": "function",
+        "title": "Subtract",
+        "x": 2066,
+        "y": 3378,
+        "inputs": [
+          {
+            "id": "a",
+            "name": "A",
+            "type": "float"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "float"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "float"
+          }
+        ]
+      },
+      {
+        "id": "n35",
+        "kind": "function",
+        "title": "Abs",
+        "x": 2226,
+        "y": 3378,
+        "inputs": [
+          {
+            "id": "input",
+            "name": "Input",
+            "type": "float"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "float"
+          }
+        ]
+      },
+      {
+        "id": "n36",
+        "kind": "function",
+        "title": "Add",
+        "x": 2402,
+        "y": 3138,
+        "inputs": [
+          {
+            "id": "a",
+            "name": "A",
+            "type": "float"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "float"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "float"
+          }
+        ]
+      },
+      {
+        "id": "n37",
+        "kind": "macro",
+        "title": "Material Function Call",
+        "x": 2530,
+        "y": 3138,
+        "inputs": [
+          {
+            "id": "color_v3",
+            "name": "Color (V3)",
+            "type": "float"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "rgb",
+            "name": "RGB",
+            "type": "material"
+          },
+          {
+            "id": "r",
+            "name": "R",
+            "type": "material"
+          },
+          {
+            "id": "g",
+            "name": "G",
+            "type": "material"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "material"
+          }
+        ]
+      },
+      {
+        "id": "n38",
+        "kind": "function",
+        "title": "Max",
+        "x": 2786,
+        "y": 3168,
+        "inputs": [
+          {
+            "id": "a",
+            "name": "A",
+            "type": "material"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "float"
+          }
+        ]
+      },
+      {
+        "id": "n39",
+        "kind": "function",
+        "title": "Max",
+        "x": 2914,
+        "y": 3198,
+        "inputs": [
+          {
+            "id": "a",
+            "name": "A",
+            "type": "float"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "float"
+          }
+        ]
+      },
+      {
+        "id": "n40",
+        "kind": "function",
+        "title": "Smooth Step",
+        "x": 3074,
+        "y": 3138,
+        "inputs": [
+          {
+            "id": "min",
+            "name": "Min",
+            "type": "float"
+          },
+          {
+            "id": "max",
+            "name": "Max",
+            "type": "float"
+          },
+          {
+            "id": "value",
+            "name": "Value",
+            "type": "float"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "float"
+          }
+        ]
+      },
+      {
+        "id": "n41",
+        "kind": "get",
+        "title": "Scalar Parameter: Min",
+        "x": 2786,
+        "y": 2962,
+        "inputs": [
+          {
+            "id": "default_value",
+            "name": "Default Value",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "float"
+          }
+        ]
+      },
+      {
+        "id": "n42",
+        "kind": "get",
+        "title": "Scalar Parameter: Max",
+        "x": 2786,
+        "y": 3058,
+        "inputs": [
+          {
+            "id": "default_value",
+            "name": "Default Value",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "float"
+          }
+        ]
+      },
+      {
+        "id": "n43",
+        "kind": "function",
+        "title": "Max",
+        "x": 3250,
+        "y": 3138,
+        "inputs": [
+          {
+            "id": "a",
+            "name": "A",
+            "type": "float"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "float"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "float"
+          }
+        ]
+      },
+      {
+        "id": "n44",
+        "kind": "function",
+        "title": "Scene Depth",
+        "x": 1356,
+        "y": 3676,
+        "inputs": [
+          {
+            "id": "uvs",
+            "name": "UVs",
+            "type": "vector"
+          },
+          {
+            "id": "input_mode",
+            "name": "Input Mode",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "material"
+          }
+        ]
+      },
+      {
+        "id": "n45",
+        "kind": "function",
+        "title": "Scene Depth",
+        "x": 1356,
+        "y": 3798,
+        "inputs": [
+          {
+            "id": "uvs",
+            "name": "UVs",
+            "type": "vector"
+          },
+          {
+            "id": "input_mode",
+            "name": "Input Mode",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "material"
+          }
+        ]
+      },
+      {
+        "id": "n46",
+        "kind": "function",
+        "title": "Scene Depth",
+        "x": 1356,
+        "y": 3920,
+        "inputs": [
+          {
+            "id": "uvs",
+            "name": "UVs",
+            "type": "vector"
+          },
+          {
+            "id": "input_mode",
+            "name": "Input Mode",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "material"
+          }
+        ]
+      },
+      {
+        "id": "n47",
+        "kind": "function",
+        "title": "Scene Depth",
+        "x": 1356,
+        "y": 4044,
+        "inputs": [
+          {
+            "id": "uvs",
+            "name": "UVs",
+            "type": "vector"
+          },
+          {
+            "id": "input_mode",
+            "name": "Input Mode",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "material"
+          }
+        ]
+      },
+      {
+        "id": "n48",
+        "kind": "function",
+        "title": "Subtract",
+        "x": 1580,
+        "y": 3740,
+        "inputs": [
+          {
+            "id": "a",
+            "name": "A",
+            "type": "material"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "float"
+          }
+        ]
+      },
+      {
+        "id": "n49",
+        "kind": "function",
+        "title": "Subtract",
+        "x": 1580,
+        "y": 3852,
+        "inputs": [
+          {
+            "id": "a",
+            "name": "A",
+            "type": "material"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "float"
+          }
+        ]
+      },
+      {
+        "id": "n50",
+        "kind": "function",
+        "title": "Abs",
+        "x": 1740,
+        "y": 3741,
+        "inputs": [
+          {
+            "id": "input",
+            "name": "Input",
+            "type": "float"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "float"
+          }
+        ]
+      },
+      {
+        "id": "n51",
+        "kind": "function",
+        "title": "Abs",
+        "x": 1740,
+        "y": 3852,
+        "inputs": [
+          {
+            "id": "input",
+            "name": "Input",
+            "type": "float"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "float"
+          }
+        ]
+      },
+      {
+        "id": "n52",
+        "kind": "function",
+        "title": "Add",
+        "x": 1868,
+        "y": 3852,
+        "inputs": [
+          {
+            "id": "a",
+            "name": "A",
+            "type": "float"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "float"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "float"
+          }
+        ]
+      },
+      {
+        "id": "n53",
+        "kind": "function",
+        "title": "Divide",
+        "x": 2028,
+        "y": 3852,
+        "inputs": [
+          {
+            "id": "a",
+            "name": "A",
+            "type": "float"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "float"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "float"
+          }
+        ]
+      },
+      {
+        "id": "n54",
+        "kind": "function",
+        "title": "Saturate",
+        "x": 2172,
+        "y": 3852,
+        "inputs": [
+          {
+            "id": "input",
+            "name": "Input",
+            "type": "float"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "float"
+          }
+        ]
+      },
+      {
+        "id": "n55",
+        "kind": "function",
+        "title": "Max",
+        "x": 1580,
+        "y": 3964,
+        "inputs": [
+          {
+            "id": "a",
+            "name": "A",
+            "type": "material"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "float"
+          }
+        ]
+      },
+      {
+        "id": "n56",
+        "kind": "function",
+        "title": "Max",
+        "x": 1740,
+        "y": 3964,
+        "inputs": [
+          {
+            "id": "a",
+            "name": "A",
+            "type": "float"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "float"
+          }
+        ]
+      },
+      {
+        "id": "n57",
+        "kind": "function",
+        "title": "Max",
+        "x": 1865,
+        "y": 4029,
+        "inputs": [
+          {
+            "id": "a",
+            "name": "A",
+            "type": "float"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "float"
+          }
+        ]
+      },
+      {
+        "id": "n58",
+        "kind": "function",
+        "title": "Smooth Step",
+        "x": 2508,
+        "y": 3792,
+        "inputs": [
+          {
+            "id": "min",
+            "name": "Min",
+            "type": "float"
+          },
+          {
+            "id": "max",
+            "name": "Max",
+            "type": "float"
+          },
+          {
+            "id": "value",
+            "name": "Value",
+            "type": "float"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "float"
+          }
+        ]
+      },
+      {
+        "id": "n59",
+        "kind": "get",
+        "title": "Constant",
+        "x": 2172,
+        "y": 3660,
+        "inputs": [
+          {
+            "id": "value",
+            "name": "Value",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "float"
+          }
+        ]
+      },
+      {
+        "id": "n60",
+        "kind": "get",
+        "title": "Constant",
+        "x": 2172,
+        "y": 3740,
+        "inputs": [
+          {
+            "id": "value",
+            "name": "Value",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "float"
+          }
+        ]
+      },
+      {
+        "id": "n61",
+        "kind": "function",
+        "title": "Add",
+        "x": 2364,
+        "y": 3812,
+        "inputs": [
+          {
+            "id": "a",
+            "name": "A",
+            "type": "float"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "float"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "float"
+          }
+        ]
+      },
+      {
+        "id": "n62",
+        "kind": "function",
+        "title": "Multiply",
+        "x": 3378,
+        "y": 3138,
+        "inputs": [
+          {
+            "id": "a",
+            "name": "A",
+            "type": "float"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "float"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "float"
+          }
+        ]
+      },
+      {
+        "id": "n63",
+        "kind": "get",
+        "title": "Scalar Parameter: Opacity",
+        "x": 3314,
+        "y": 3234,
+        "inputs": [
+          {
+            "id": "default_value",
+            "name": "Default Value",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "float"
+          }
+        ]
+      },
+      {
+        "id": "n64",
+        "kind": "function",
+        "title": "Linear Interpolate",
+        "x": 4796,
+        "y": 2019,
+        "inputs": [
+          {
+            "id": "a",
+            "name": "A",
+            "type": "vector"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "material"
+          },
+          {
+            "id": "alpha",
+            "name": "Alpha",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "material"
+          }
+        ]
+      },
+      {
+        "id": "n65",
+        "kind": "get",
+        "title": "Vector Parameter: OutlineColor",
+        "x": 4364,
+        "y": 2034,
+        "inputs": [
+          {
+            "id": "default_value",
+            "name": "Default Value",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "rgb",
+            "name": "RGB",
+            "type": "material"
+          },
+          {
+            "id": "r",
+            "name": "R",
+            "type": "material"
+          },
+          {
+            "id": "g",
+            "name": "G",
+            "type": "material"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "material"
+          },
+          {
+            "id": "a",
+            "name": "A",
+            "type": "material"
+          },
+          {
+            "id": "rgba",
+            "name": "RGBA",
+            "type": "material"
+          }
+        ]
+      },
+      {
+        "id": "n66",
+        "kind": "function",
+        "title": "Named Reroute Declaration",
+        "x": 3522,
+        "y": 3138,
+        "inputs": [
+          {
+            "id": "input",
+            "name": "Input",
+            "type": "float"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "material"
+          }
+        ]
+      },
+      {
+        "id": "n67",
+        "kind": "function",
+        "title": "Named Reroute Usage",
+        "x": 4588,
+        "y": 2079,
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "material"
+          }
+        ]
+      },
+      {
+        "id": "n68",
+        "kind": "function",
+        "title": "Scene Texture",
+        "x": 4844,
+        "y": 1580,
+        "inputs": [
+          {
+            "id": "uvs",
+            "name": "UVs",
+            "type": "material"
+          },
+          {
+            "id": "scene_texture_id",
+            "name": "Scene Texture Id",
+            "type": "material"
+          },
+          {
+            "id": "filtered",
+            "name": "Filtered",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "color",
+            "name": "Color",
+            "type": "material"
+          },
+          {
+            "id": "size",
+            "name": "Size",
+            "type": "texture"
+          },
+          {
+            "id": "invsize",
+            "name": "InvSize",
+            "type": "texture"
+          }
+        ]
+      },
+      {
+        "id": "n69",
+        "kind": "function",
+        "title": "Component Mask",
+        "x": 5116,
+        "y": 1595,
+        "inputs": [
+          {
+            "id": "input",
+            "name": "Input",
+            "type": "material"
+          },
+          {
+            "id": "r",
+            "name": "R",
+            "type": "material"
+          },
+          {
+            "id": "g",
+            "name": "G",
+            "type": "material"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "material"
+          },
+          {
+            "id": "a",
+            "name": "A",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "vector"
+          }
+        ]
+      },
+      {
+        "id": "n70",
+        "kind": "function",
+        "title": "Scene Texture",
+        "x": 4844,
+        "y": 1756,
+        "inputs": [
+          {
+            "id": "uvs",
+            "name": "UVs",
+            "type": "material"
+          },
+          {
+            "id": "scene_texture_id",
+            "name": "Scene Texture Id",
+            "type": "material"
+          },
+          {
+            "id": "filtered",
+            "name": "Filtered",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "color",
+            "name": "Color",
+            "type": "material"
+          },
+          {
+            "id": "size",
+            "name": "Size",
+            "type": "texture"
+          },
+          {
+            "id": "invsize",
+            "name": "InvSize",
+            "type": "texture"
+          }
+        ]
+      },
+      {
+        "id": "n71",
+        "kind": "function",
+        "title": "Component Mask",
+        "x": 5116,
+        "y": 1771,
+        "inputs": [
+          {
+            "id": "input",
+            "name": "Input",
+            "type": "material"
+          },
+          {
+            "id": "r",
+            "name": "R",
+            "type": "material"
+          },
+          {
+            "id": "g",
+            "name": "G",
+            "type": "material"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "material"
+          },
+          {
+            "id": "a",
+            "name": "A",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "vector"
+          }
+        ]
+      },
+      {
+        "id": "n72",
+        "kind": "function",
+        "title": "Component Mask",
+        "x": 4572,
+        "y": 1980,
+        "inputs": [
+          {
+            "id": "input",
+            "name": "Input",
+            "type": "material"
+          },
+          {
+            "id": "r",
+            "name": "R",
+            "type": "material"
+          },
+          {
+            "id": "g",
+            "name": "G",
+            "type": "material"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "material"
+          },
+          {
+            "id": "a",
+            "name": "A",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "vector"
+          }
+        ]
+      },
+      {
+        "id": "n73",
+        "kind": "function",
+        "title": "Noise",
+        "x": 716,
+        "y": 3837,
+        "inputs": [
+          {
+            "id": "world_position",
+            "name": "World Position",
+            "type": "float"
+          },
+          {
+            "id": "filterwidth",
+            "name": "FilterWidth",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "vector"
+          }
+        ]
+      },
+      {
+        "id": "n74",
+        "kind": "get",
+        "title": "World Position",
+        "x": 300,
+        "y": 3692,
+        "inputs": [
+          {
+            "id": "shader_offsets",
+            "name": "Shader Offsets",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "xyz",
+            "name": "XYZ",
+            "type": "material"
+          },
+          {
+            "id": "xy",
+            "name": "XY",
+            "type": "material"
+          },
+          {
+            "id": "z",
+            "name": "Z",
+            "type": "material"
+          }
+        ]
+      },
+      {
+        "id": "n75",
+        "kind": "function",
+        "title": "Multiply",
+        "x": 572,
+        "y": 3852,
+        "inputs": [
+          {
+            "id": "a",
+            "name": "A",
+            "type": "material"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "float"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "float"
+          }
+        ]
+      },
+      {
+        "id": "n76",
+        "kind": "get",
+        "title": "Scalar Parameter: Noise Scale",
+        "x": 300,
+        "y": 3867,
+        "inputs": [
+          {
+            "id": "default_value",
+            "name": "Default Value",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "float"
+          }
+        ]
+      },
+      {
+        "id": "n77",
+        "kind": "function",
+        "title": "Named Reroute Declaration",
+        "x": 1084,
+        "y": 3852,
+        "inputs": [
+          {
+            "id": "input",
+            "name": "Input",
+            "type": "vector"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "material"
+          }
+        ]
+      },
+      {
+        "id": "n78",
+        "kind": "function",
+        "title": "Named Reroute Usage",
+        "x": 636,
+        "y": 3541,
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "material"
+          }
+        ]
+      },
+      {
+        "id": "n79",
+        "kind": "function",
+        "title": "Named Reroute Usage",
+        "x": 636,
+        "y": 3369,
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "material"
+          }
+        ]
+      },
+      {
+        "id": "n80",
+        "kind": "function",
+        "title": "Named Reroute Usage",
+        "x": 636,
+        "y": 3197,
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "material"
+          }
+        ]
+      },
+      {
+        "id": "n81",
+        "kind": "function",
+        "title": "Named Reroute Usage",
+        "x": 636,
+        "y": 3025,
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "material"
+          }
+        ]
+      },
+      {
+        "id": "n82",
+        "kind": "function",
+        "title": "Multiply",
+        "x": 636,
+        "y": 3440,
+        "inputs": [
+          {
+            "id": "a",
+            "name": "A",
+            "type": "vector"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "vector"
+          }
+        ]
+      },
+      {
+        "id": "n83",
+        "kind": "function",
+        "title": "Multiply",
+        "x": 636,
+        "y": 3268,
+        "inputs": [
+          {
+            "id": "a",
+            "name": "A",
+            "type": "vector"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "vector"
+          }
+        ]
+      },
+      {
+        "id": "n84",
+        "kind": "function",
+        "title": "Multiply",
+        "x": 636,
+        "y": 3096,
+        "inputs": [
+          {
+            "id": "a",
+            "name": "A",
+            "type": "vector"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "vector"
+          }
+        ]
+      },
+      {
+        "id": "n85",
+        "kind": "function",
+        "title": "Multiply",
+        "x": 636,
+        "y": 2924,
+        "inputs": [
+          {
+            "id": "a",
+            "name": "A",
+            "type": "vector"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "vector"
+          }
+        ]
+      },
+      {
+        "id": "n86",
+        "kind": "function",
+        "title": "Add",
+        "x": 780,
+        "y": 3403,
+        "inputs": [
+          {
+            "id": "a",
+            "name": "A",
+            "type": "vector"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "vector"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "vector"
+          }
+        ]
+      },
+      {
+        "id": "n87",
+        "kind": "function",
+        "title": "Add",
+        "x": 780,
+        "y": 3243,
+        "inputs": [
+          {
+            "id": "a",
+            "name": "A",
+            "type": "vector"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "vector"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "vector"
+          }
+        ]
+      },
+      {
+        "id": "n88",
+        "kind": "function",
+        "title": "Add",
+        "x": 780,
+        "y": 3067,
+        "inputs": [
+          {
+            "id": "a",
+            "name": "A",
+            "type": "vector"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "vector"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "vector"
+          }
+        ]
+      },
+      {
+        "id": "n89",
+        "kind": "function",
+        "title": "Add",
+        "x": 780,
+        "y": 2907,
+        "inputs": [
+          {
+            "id": "a",
+            "name": "A",
+            "type": "vector"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "vector"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "vector"
+          }
+        ]
+      },
+      {
+        "id": "n90",
+        "kind": "function",
+        "title": "Scene Texture",
+        "x": 2172,
+        "y": 300,
+        "inputs": [
+          {
+            "id": "uvs",
+            "name": "UVs",
+            "type": "material"
+          },
+          {
+            "id": "scene_texture_id",
+            "name": "Scene Texture Id",
+            "type": "material"
+          },
+          {
+            "id": "filtered",
+            "name": "Filtered",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "color",
+            "name": "Color",
+            "type": "material"
+          },
+          {
+            "id": "size",
+            "name": "Size",
+            "type": "texture"
+          },
+          {
+            "id": "invsize",
+            "name": "InvSize",
+            "type": "texture"
+          }
+        ]
+      },
+      {
+        "id": "n91",
+        "kind": "function",
+        "title": "Camera Vector WS",
+        "x": 2172,
+        "y": 459,
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "vector"
+          }
+        ]
+      },
+      {
+        "id": "n92",
+        "kind": "function",
+        "title": "Dot Product",
+        "x": 2492,
+        "y": 315,
+        "inputs": [
+          {
+            "id": "a",
+            "name": "A",
+            "type": "material"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "vector"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "float"
+          }
+        ]
+      },
+      {
+        "id": "n93",
+        "kind": "function",
+        "title": "Power",
+        "x": 2636,
+        "y": 315,
+        "inputs": [
+          {
+            "id": "base",
+            "name": "Base",
+            "type": "float"
+          },
+          {
+            "id": "exp",
+            "name": "Exp",
+            "type": "float"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "float"
+          }
+        ]
+      },
+      {
+        "id": "n94",
+        "kind": "get",
+        "title": "Scalar Parameter: Fernel Power",
+        "x": 2636,
+        "y": 412,
+        "inputs": [
+          {
+            "id": "default_value",
+            "name": "Default Value",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "float"
+          }
+        ]
+      },
+      {
+        "id": "n95",
+        "kind": "function",
+        "title": "Linear Interpolate",
+        "x": 2764,
+        "y": 124,
+        "inputs": [
+          {
+            "id": "a",
+            "name": "A",
+            "type": "material"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "material"
+          },
+          {
+            "id": "alpha",
+            "name": "Alpha",
+            "type": "float"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "material"
+          }
+        ]
+      },
+      {
+        "id": "n96",
+        "kind": "function",
+        "title": "Divide",
+        "x": 924,
+        "y": 3852,
+        "inputs": [
+          {
+            "id": "a",
+            "name": "A",
+            "type": "vector"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "float"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "vector"
+          }
+        ]
+      },
+      {
+        "id": "n97",
+        "kind": "get",
+        "title": "Scalar Parameter: Noise Intensity",
+        "x": 716,
+        "y": 3948,
+        "inputs": [
+          {
+            "id": "default_value",
+            "name": "Default Value",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "float"
+          }
+        ]
+      },
+      {
+        "id": "n98",
+        "kind": "function",
+        "title": "Named Reroute Declaration",
+        "x": 2364,
+        "y": 2268,
+        "inputs": [
+          {
+            "id": "input",
+            "name": "Input",
+            "type": "vector"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "material"
+          }
+        ]
+      },
+      {
+        "id": "n99",
+        "kind": "function",
+        "title": "Named Reroute Usage",
+        "x": 5260,
+        "y": 1960,
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "material"
+          }
+        ]
+      },
+      {
+        "id": "n100",
+        "kind": "function",
+        "title": "Component Mask",
+        "x": 4972,
+        "y": 2019,
+        "inputs": [
+          {
+            "id": "input",
+            "name": "Input",
+            "type": "material"
+          },
+          {
+            "id": "r",
+            "name": "R",
+            "type": "material"
+          },
+          {
+            "id": "g",
+            "name": "G",
+            "type": "material"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "material"
+          },
+          {
+            "id": "a",
+            "name": "A",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "vector"
+          }
+        ]
+      },
+      {
+        "id": "n101",
+        "kind": "function",
+        "title": "Scene Texture",
+        "x": 1900,
+        "y": 2252,
+        "inputs": [
+          {
+            "id": "uvs",
+            "name": "UVs",
+            "type": "material"
+          },
+          {
+            "id": "scene_texture_id",
+            "name": "Scene Texture Id",
+            "type": "material"
+          },
+          {
+            "id": "filtered",
+            "name": "Filtered",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "color",
+            "name": "Color",
+            "type": "material"
+          },
+          {
+            "id": "size",
+            "name": "Size",
+            "type": "texture"
+          },
+          {
+            "id": "invsize",
+            "name": "InvSize",
+            "type": "texture"
+          }
+        ]
+      },
+      {
+        "id": "n102",
+        "kind": "function",
+        "title": "Component Mask",
+        "x": 2188,
+        "y": 2268,
+        "inputs": [
+          {
+            "id": "input",
+            "name": "Input",
+            "type": "material"
+          },
+          {
+            "id": "r",
+            "name": "R",
+            "type": "material"
+          },
+          {
+            "id": "g",
+            "name": "G",
+            "type": "material"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "material"
+          },
+          {
+            "id": "a",
+            "name": "A",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "vector"
+          }
+        ]
+      },
+      {
+        "id": "n103",
+        "kind": "function",
+        "title": "Scene Texture",
+        "x": 82,
+        "y": 2243,
+        "inputs": [
+          {
+            "id": "uvs",
+            "name": "UVs",
+            "type": "material"
+          },
+          {
+            "id": "scene_texture_id",
+            "name": "Scene Texture Id",
+            "type": "material"
+          },
+          {
+            "id": "filtered",
+            "name": "Filtered",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "color",
+            "name": "Color",
+            "type": "material"
+          },
+          {
+            "id": "size",
+            "name": "Size",
+            "type": "texture"
+          },
+          {
+            "id": "invsize",
+            "name": "InvSize",
+            "type": "texture"
+          }
+        ]
+      },
+      {
+        "id": "n104",
+        "kind": "function",
+        "title": "Sky Atmosphere Light Direction",
+        "x": 82,
+        "y": 2403,
+        "inputs": [
+          {
+            "id": "light_index",
+            "name": "Light Index",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "material"
+          }
+        ]
+      },
+      {
+        "id": "n105",
+        "kind": "function",
+        "title": "Dot Product",
+        "x": 418,
+        "y": 2259,
+        "inputs": [
+          {
+            "id": "a",
+            "name": "A",
+            "type": "material"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "float"
+          }
+        ]
+      },
+      {
+        "id": "n106",
+        "kind": "function",
+        "title": "Saturate",
+        "x": 546,
+        "y": 2259,
+        "inputs": [
+          {
+            "id": "input",
+            "name": "Input",
+            "type": "float"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "float"
+          }
+        ]
+      },
+      {
+        "id": "n107",
+        "kind": "function",
+        "title": "Scene Texture",
+        "x": 82,
+        "y": 2483,
+        "inputs": [
+          {
+            "id": "uvs",
+            "name": "UVs",
+            "type": "material"
+          },
+          {
+            "id": "scene_texture_id",
+            "name": "Scene Texture Id",
+            "type": "material"
+          },
+          {
+            "id": "filtered",
+            "name": "Filtered",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "color",
+            "name": "Color",
+            "type": "material"
+          },
+          {
+            "id": "size",
+            "name": "Size",
+            "type": "texture"
+          },
+          {
+            "id": "invsize",
+            "name": "InvSize",
+            "type": "texture"
+          }
+        ]
+      },
+      {
+        "id": "n108",
+        "kind": "function",
+        "title": "Desaturation",
+        "x": 370,
+        "y": 2499,
+        "inputs": [
+          {
+            "id": "input",
+            "name": "Input",
+            "type": "material"
+          },
+          {
+            "id": "fraction",
+            "name": "Fraction",
+            "type": "material"
+          },
+          {
+            "id": "luminance_factors",
+            "name": "Luminance Factors",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "material"
+          }
+        ]
+      },
+      {
+        "id": "n109",
+        "kind": "function",
+        "title": "Max",
+        "x": 594,
+        "y": 2499,
+        "inputs": [
+          {
+            "id": "a",
+            "name": "A",
+            "type": "material"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "float"
+          }
+        ]
+      },
+      {
+        "id": "n110",
+        "kind": "function",
+        "title": "Divide",
+        "x": 738,
+        "y": 2403,
+        "inputs": [
+          {
+            "id": "a",
+            "name": "A",
+            "type": "material"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "float"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "float"
+          }
+        ]
+      },
+      {
+        "id": "n111",
+        "kind": "function",
+        "title": "Saturate",
+        "x": 882,
+        "y": 2403,
+        "inputs": [
+          {
+            "id": "input",
+            "name": "Input",
+            "type": "float"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "float"
+          }
+        ]
+      },
+      {
+        "id": "n112",
+        "kind": "function",
+        "title": "Divide",
+        "x": 1170,
+        "y": 2259,
+        "inputs": [
+          {
+            "id": "a",
+            "name": "A",
+            "type": "float"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "float"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "float"
+          }
+        ]
+      },
+      {
+        "id": "n113",
+        "kind": "function",
+        "title": "Max",
+        "x": 1026,
+        "y": 2403,
+        "inputs": [
+          {
+            "id": "a",
+            "name": "A",
+            "type": "float"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "float"
+          }
+        ]
+      },
+      {
+        "id": "n114",
+        "kind": "function",
+        "title": "Saturate",
+        "x": 1426,
+        "y": 2259,
+        "inputs": [
+          {
+            "id": "input",
+            "name": "Input",
+            "type": "float"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "float"
+          }
+        ]
+      },
+      {
+        "id": "n115",
+        "kind": "function",
+        "title": "Named Reroute Declaration",
+        "x": 1554,
+        "y": 2259,
+        "inputs": [
+          {
+            "id": "input",
+            "name": "Input",
+            "type": "float"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "material"
+          }
+        ]
+      },
+      {
+        "id": "n116",
+        "kind": "function",
+        "title": "Named Reroute Usage",
+        "x": 3340,
+        "y": 2220,
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "material"
+          }
+        ]
+      },
+      {
+        "id": "n117",
+        "kind": "function",
+        "title": "Scene Texture",
+        "x": 3532,
+        "y": 1964,
+        "inputs": [
+          {
+            "id": "uvs",
+            "name": "UVs",
+            "type": "material"
+          },
+          {
+            "id": "scene_texture_id",
+            "name": "Scene Texture Id",
+            "type": "material"
+          },
+          {
+            "id": "filtered",
+            "name": "Filtered",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "color",
+            "name": "Color",
+            "type": "material"
+          },
+          {
+            "id": "size",
+            "name": "Size",
+            "type": "texture"
+          },
+          {
+            "id": "invsize",
+            "name": "InvSize",
+            "type": "texture"
+          }
+        ]
+      },
+      {
+        "id": "n118",
+        "kind": "function",
+        "title": "Component Mask",
+        "x": 3852,
+        "y": 1980,
+        "inputs": [
+          {
+            "id": "input",
+            "name": "Input",
+            "type": "material"
+          },
+          {
+            "id": "r",
+            "name": "R",
+            "type": "material"
+          },
+          {
+            "id": "g",
+            "name": "G",
+            "type": "material"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "material"
+          },
+          {
+            "id": "a",
+            "name": "A",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "vector"
+          }
+        ]
+      },
+      {
+        "id": "n119",
+        "kind": "function",
+        "title": "Saturate",
+        "x": 3468,
+        "y": 2220,
+        "inputs": [
+          {
+            "id": "input",
+            "name": "Input",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "float"
+          }
+        ]
+      },
+      {
+        "id": "n120",
+        "kind": "function",
+        "title": "Color Ramp",
+        "x": 3612,
+        "y": 2220,
+        "inputs": [
+          {
+            "id": "input",
+            "name": "Input",
+            "type": "float"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "material"
+          }
+        ]
+      },
+      {
+        "id": "n121",
+        "kind": "function",
+        "title": "Component Mask",
+        "x": 3884,
+        "y": 2220,
+        "inputs": [
+          {
+            "id": "input",
+            "name": "Input",
+            "type": "float"
+          },
+          {
+            "id": "r",
+            "name": "R",
+            "type": "material"
+          },
+          {
+            "id": "g",
+            "name": "G",
+            "type": "material"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "material"
+          },
+          {
+            "id": "a",
+            "name": "A",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "float"
+          }
+        ]
+      },
+      {
+        "id": "n122",
+        "kind": "function",
+        "title": "One Minus",
+        "x": 3772,
+        "y": 2220,
+        "inputs": [
+          {
+            "id": "input",
+            "name": "Input",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "float"
+          }
+        ]
+      },
+      {
+        "id": "n123",
+        "kind": "function",
+        "title": "Subtract",
+        "x": 1298,
+        "y": 2259,
+        "inputs": [
+          {
+            "id": "a",
+            "name": "A",
+            "type": "float"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "float"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "float"
+          }
+        ]
+      },
+      {
+        "id": "n124",
+        "kind": "function",
+        "title": "Linear Interpolate",
+        "x": 4236,
+        "y": 1980,
+        "inputs": [
+          {
+            "id": "a",
+            "name": "A",
+            "type": "vector"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "material"
+          },
+          {
+            "id": "alpha",
+            "name": "Alpha",
+            "type": "float"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "material"
+          }
+        ]
+      },
+      {
+        "id": "n125",
+        "kind": "function",
+        "title": "Desaturation",
+        "x": 4044,
+        "y": 2094,
+        "inputs": [
+          {
+            "id": "input",
+            "name": "Input",
+            "type": "vector"
+          },
+          {
+            "id": "fraction",
+            "name": "Fraction",
+            "type": "float"
+          },
+          {
+            "id": "luminance_factors",
+            "name": "Luminance Factors",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "material"
+          }
+        ]
+      },
+      {
+        "id": "n126",
+        "kind": "function",
+        "title": "Divide",
+        "x": 4065,
+        "y": 2220,
+        "inputs": [
+          {
+            "id": "a",
+            "name": "A",
+            "type": "float"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "float"
+          }
+        ]
+      },
+      {
+        "id": "n127",
+        "kind": "get",
+        "title": "Scalar Parameter: Shadow saturation",
+        "x": 3836,
+        "y": 2108,
+        "inputs": [
+          {
+            "id": "default_value",
+            "name": "Default Value",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "float"
+          }
+        ]
+      },
+      {
+        "id": "n128",
+        "kind": "get",
+        "title": "Static Switch Parameter: OulineVariation?",
+        "x": 908,
+        "y": 3388,
+        "inputs": [
+          {
+            "id": "true",
+            "name": "True",
+            "type": "vector"
+          },
+          {
+            "id": "false",
+            "name": "False",
+            "type": "vector"
+          },
+          {
+            "id": "default_value",
+            "name": "Default Value",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "boolean"
+          }
+        ]
+      },
+      {
+        "id": "n129",
+        "kind": "get",
+        "title": "Static Switch Parameter: OulineVariation?",
+        "x": 908,
+        "y": 3228,
+        "inputs": [
+          {
+            "id": "true",
+            "name": "True",
+            "type": "vector"
+          },
+          {
+            "id": "false",
+            "name": "False",
+            "type": "vector"
+          },
+          {
+            "id": "default_value",
+            "name": "Default Value",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "boolean"
+          }
+        ]
+      },
+      {
+        "id": "n130",
+        "kind": "get",
+        "title": "Static Switch Parameter: OulineVariation?",
+        "x": 908,
+        "y": 3052,
+        "inputs": [
+          {
+            "id": "true",
+            "name": "True",
+            "type": "vector"
+          },
+          {
+            "id": "false",
+            "name": "False",
+            "type": "vector"
+          },
+          {
+            "id": "default_value",
+            "name": "Default Value",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "boolean"
+          }
+        ]
+      },
+      {
+        "id": "n131",
+        "kind": "get",
+        "title": "Static Switch Parameter: OulineVariation?",
+        "x": 908,
+        "y": 2892,
+        "inputs": [
+          {
+            "id": "true",
+            "name": "True",
+            "type": "vector"
+          },
+          {
+            "id": "false",
+            "name": "False",
+            "type": "vector"
+          },
+          {
+            "id": "default_value",
+            "name": "Default Value",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "boolean"
+          }
+        ]
+      },
+      {
+        "id": "n132",
+        "kind": "function",
+        "title": "Multiply",
+        "x": 4065,
+        "y": 1980,
+        "inputs": [
+          {
+            "id": "a",
+            "name": "A",
+            "type": "vector"
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "type": "material"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output",
+            "name": "",
+            "type": "vector"
+          }
+        ]
+      }
+    ],
+    "wires": [
+      {
+        "from": "n0.output",
+        "to": "root.emissive_color"
+      },
+      {
+        "from": "n69.output",
+        "to": "n0.a"
+      },
+      {
+        "from": "n71.output",
+        "to": "n0.b"
+      },
+      {
+        "from": "n99.output",
+        "to": "n0.a_b"
+      },
+      {
+        "from": "n100.output",
+        "to": "n0.a_b_3"
+      },
+      {
+        "from": "n1.output",
+        "to": "n2.a"
+      },
+      {
+        "from": "n6.output",
+        "to": "n2.b"
+      },
+      {
+        "from": "n1.output",
+        "to": "n3.a"
+      },
+      {
+        "from": "n7.output",
+        "to": "n3.b"
+      },
+      {
+        "from": "n1.output",
+        "to": "n4.a"
+      },
+      {
+        "from": "n8.output",
+        "to": "n4.b"
+      },
+      {
+        "from": "n1.output",
+        "to": "n5.a"
+      },
+      {
+        "from": "n9.output",
+        "to": "n5.b"
+      },
+      {
+        "from": "n2.output",
+        "to": "n11.a"
+      },
+      {
+        "from": "n10.output",
+        "to": "n11.b"
+      },
+      {
+        "from": "n3.output",
+        "to": "n12.a"
+      },
+      {
+        "from": "n10.output",
+        "to": "n12.b"
+      },
+      {
+        "from": "n4.output",
+        "to": "n13.a"
+      },
+      {
+        "from": "n10.output",
+        "to": "n13.b"
+      },
+      {
+        "from": "n5.output",
+        "to": "n14.a"
+      },
+      {
+        "from": "n10.output",
+        "to": "n14.b"
+      },
+      {
+        "from": "n15.viewportuv",
+        "to": "n16.a"
+      },
+      {
+        "from": "n131.output",
+        "to": "n16.b"
+      },
+      {
+        "from": "n15.viewportuv",
+        "to": "n17.a"
+      },
+      {
+        "from": "n130.output",
+        "to": "n17.b"
+      },
+      {
+        "from": "n15.viewportuv",
+        "to": "n18.a"
+      },
+      {
+        "from": "n129.output",
+        "to": "n18.b"
+      },
+      {
+        "from": "n15.viewportuv",
+        "to": "n19.a"
+      },
+      {
+        "from": "n128.output",
+        "to": "n19.b"
+      },
+      {
+        "from": "n16.output",
+        "to": "n20.uvs"
+      },
+      {
+        "from": "n20.color",
+        "to": "n21.a"
+      },
+      {
+        "from": "n21.output",
+        "to": "n22.a"
+      },
+      {
+        "from": "n17.output",
+        "to": "n23.uvs"
+      },
+      {
+        "from": "n23.color",
+        "to": "n24.a"
+      },
+      {
+        "from": "n24.output",
+        "to": "n25.a"
+      },
+      {
+        "from": "n18.output",
+        "to": "n26.uvs"
+      },
+      {
+        "from": "n26.color",
+        "to": "n27.a"
+      },
+      {
+        "from": "n27.output",
+        "to": "n28.a"
+      },
+      {
+        "from": "n19.output",
+        "to": "n29.uvs"
+      },
+      {
+        "from": "n29.color",
+        "to": "n30.a"
+      },
+      {
+        "from": "n30.output",
+        "to": "n31.a"
+      },
+      {
+        "from": "n22.output",
+        "to": "n32.a"
+      },
+      {
+        "from": "n25.output",
+        "to": "n32.b"
+      },
+      {
+        "from": "n32.output",
+        "to": "n33.input"
+      },
+      {
+        "from": "n28.output",
+        "to": "n34.a"
+      },
+      {
+        "from": "n31.output",
+        "to": "n34.b"
+      },
+      {
+        "from": "n34.output",
+        "to": "n35.input"
+      },
+      {
+        "from": "n33.output",
+        "to": "n36.a"
+      },
+      {
+        "from": "n35.output",
+        "to": "n36.b"
+      },
+      {
+        "from": "n36.output",
+        "to": "n37.color_v3"
+      },
+      {
+        "from": "n37.rgb",
+        "to": "n38.a"
+      },
+      {
+        "from": "n37.rgb",
+        "to": "n38.b"
+      },
+      {
+        "from": "n38.output",
+        "to": "n39.a"
+      },
+      {
+        "from": "n37.rgb",
+        "to": "n39.b"
+      },
+      {
+        "from": "n41.output",
+        "to": "n40.min"
+      },
+      {
+        "from": "n42.output",
+        "to": "n40.max"
+      },
+      {
+        "from": "n39.output",
+        "to": "n40.value"
+      },
+      {
+        "from": "n40.output",
+        "to": "n43.a"
+      },
+      {
+        "from": "n58.output",
+        "to": "n43.b"
+      },
+      {
+        "from": "n16.output",
+        "to": "n44.uvs"
+      },
+      {
+        "from": "n17.output",
+        "to": "n45.uvs"
+      },
+      {
+        "from": "n18.output",
+        "to": "n46.uvs"
+      },
+      {
+        "from": "n19.output",
+        "to": "n47.uvs"
+      },
+      {
+        "from": "n44.output",
+        "to": "n48.a"
+      },
+      {
+        "from": "n45.output",
+        "to": "n48.b"
+      },
+      {
+        "from": "n46.output",
+        "to": "n49.a"
+      },
+      {
+        "from": "n47.output",
+        "to": "n49.b"
+      },
+      {
+        "from": "n48.output",
+        "to": "n50.input"
+      },
+      {
+        "from": "n49.output",
+        "to": "n51.input"
+      },
+      {
+        "from": "n50.output",
+        "to": "n52.a"
+      },
+      {
+        "from": "n51.output",
+        "to": "n52.b"
+      },
+      {
+        "from": "n52.output",
+        "to": "n53.a"
+      },
+      {
+        "from": "n57.output",
+        "to": "n53.b"
+      },
+      {
+        "from": "n53.output",
+        "to": "n54.input"
+      },
+      {
+        "from": "n44.output",
+        "to": "n55.a"
+      },
+      {
+        "from": "n45.output",
+        "to": "n55.b"
+      },
+      {
+        "from": "n55.output",
+        "to": "n56.a"
+      },
+      {
+        "from": "n46.output",
+        "to": "n56.b"
+      },
+      {
+        "from": "n56.output",
+        "to": "n57.a"
+      },
+      {
+        "from": "n47.output",
+        "to": "n57.b"
+      },
+      {
+        "from": "n59.output",
+        "to": "n58.min"
+      },
+      {
+        "from": "n61.output",
+        "to": "n58.max"
+      },
+      {
+        "from": "n54.output",
+        "to": "n58.value"
+      },
+      {
+        "from": "n59.output",
+        "to": "n61.a"
+      },
+      {
+        "from": "n60.output",
+        "to": "n61.b"
+      },
+      {
+        "from": "n43.output",
+        "to": "n62.a"
+      },
+      {
+        "from": "n63.output",
+        "to": "n62.b"
+      },
+      {
+        "from": "n72.output",
+        "to": "n64.a"
+      },
+      {
+        "from": "n65.rgb",
+        "to": "n64.b"
+      },
+      {
+        "from": "n67.output",
+        "to": "n64.alpha"
+      },
+      {
+        "from": "n62.output",
+        "to": "n66.input"
+      },
+      {
+        "from": "n68.color",
+        "to": "n69.input"
+      },
+      {
+        "from": "n70.color",
+        "to": "n71.input"
+      },
+      {
+        "from": "n124.output",
+        "to": "n72.input"
+      },
+      {
+        "from": "n75.output",
+        "to": "n73.world_position"
+      },
+      {
+        "from": "n74.xyz",
+        "to": "n75.a"
+      },
+      {
+        "from": "n76.output",
+        "to": "n75.b"
+      },
+      {
+        "from": "n96.output",
+        "to": "n77.input"
+      },
+      {
+        "from": "n14.output",
+        "to": "n82.a"
+      },
+      {
+        "from": "n78.output",
+        "to": "n82.b"
+      },
+      {
+        "from": "n13.output",
+        "to": "n83.a"
+      },
+      {
+        "from": "n79.output",
+        "to": "n83.b"
+      },
+      {
+        "from": "n12.output",
+        "to": "n84.a"
+      },
+      {
+        "from": "n80.output",
+        "to": "n84.b"
+      },
+      {
+        "from": "n11.output",
+        "to": "n85.a"
+      },
+      {
+        "from": "n81.output",
+        "to": "n85.b"
+      },
+      {
+        "from": "n14.output",
+        "to": "n86.a"
+      },
+      {
+        "from": "n82.output",
+        "to": "n86.b"
+      },
+      {
+        "from": "n13.output",
+        "to": "n87.a"
+      },
+      {
+        "from": "n83.output",
+        "to": "n87.b"
+      },
+      {
+        "from": "n12.output",
+        "to": "n88.a"
+      },
+      {
+        "from": "n84.output",
+        "to": "n88.b"
+      },
+      {
+        "from": "n11.output",
+        "to": "n89.a"
+      },
+      {
+        "from": "n85.output",
+        "to": "n89.b"
+      },
+      {
+        "from": "n90.color",
+        "to": "n92.a"
+      },
+      {
+        "from": "n91.output",
+        "to": "n92.b"
+      },
+      {
+        "from": "n92.output",
+        "to": "n93.base"
+      },
+      {
+        "from": "n94.output",
+        "to": "n93.exp"
+      },
+      {
+        "from": "n93.output",
+        "to": "n95.alpha"
+      },
+      {
+        "from": "n73.output",
+        "to": "n96.a"
+      },
+      {
+        "from": "n97.output",
+        "to": "n96.b"
+      },
+      {
+        "from": "n102.output",
+        "to": "n98.input"
+      },
+      {
+        "from": "n64.output",
+        "to": "n100.input"
+      },
+      {
+        "from": "n101.color",
+        "to": "n102.input"
+      },
+      {
+        "from": "n103.color",
+        "to": "n105.a"
+      },
+      {
+        "from": "n104.output",
+        "to": "n105.b"
+      },
+      {
+        "from": "n105.output",
+        "to": "n106.input"
+      },
+      {
+        "from": "n107.color",
+        "to": "n108.input"
+      },
+      {
+        "from": "n108.output",
+        "to": "n109.a"
+      },
+      {
+        "from": "n108.output",
+        "to": "n110.a"
+      },
+      {
+        "from": "n109.output",
+        "to": "n110.b"
+      },
+      {
+        "from": "n110.output",
+        "to": "n111.input"
+      },
+      {
+        "from": "n106.output",
+        "to": "n112.a"
+      },
+      {
+        "from": "n113.output",
+        "to": "n112.b"
+      },
+      {
+        "from": "n111.output",
+        "to": "n113.a"
+      },
+      {
+        "from": "n123.output",
+        "to": "n114.input"
+      },
+      {
+        "from": "n114.output",
+        "to": "n115.input"
+      },
+      {
+        "from": "n117.color",
+        "to": "n118.input"
+      },
+      {
+        "from": "n116.output",
+        "to": "n119.input"
+      },
+      {
+        "from": "n119.output",
+        "to": "n120.input"
+      },
+      {
+        "from": "n122.output",
+        "to": "n121.input"
+      },
+      {
+        "from": "n120.output",
+        "to": "n122.input"
+      },
+      {
+        "from": "n112.output",
+        "to": "n123.a"
+      },
+      {
+        "from": "n113.output",
+        "to": "n123.b"
+      },
+      {
+        "from": "n132.output",
+        "to": "n124.a"
+      },
+      {
+        "from": "n125.output",
+        "to": "n124.b"
+      },
+      {
+        "from": "n126.output",
+        "to": "n124.alpha"
+      },
+      {
+        "from": "n118.output",
+        "to": "n125.input"
+      },
+      {
+        "from": "n127.output",
+        "to": "n125.fraction"
+      },
+      {
+        "from": "n121.output",
+        "to": "n126.a"
+      },
+      {
+        "from": "n86.output",
+        "to": "n128.true"
+      },
+      {
+        "from": "n14.output",
+        "to": "n128.false"
+      },
+      {
+        "from": "n87.output",
+        "to": "n129.true"
+      },
+      {
+        "from": "n13.output",
+        "to": "n129.false"
+      },
+      {
+        "from": "n88.output",
+        "to": "n130.true"
+      },
+      {
+        "from": "n12.output",
+        "to": "n130.false"
+      },
+      {
+        "from": "n89.output",
+        "to": "n131.true"
+      },
+      {
+        "from": "n11.output",
+        "to": "n131.false"
+      },
+      {
+        "from": "n118.output",
+        "to": "n132.a"
+      }
+    ],
+    "comments": [
+      {
+        "title": "OutLine",
+        "x": 60,
+        "y": 2684,
+        "w": 3600,
+        "h": 1472
+      },
+      {
+        "title": "CrissCross",
+        "x": 2108,
+        "y": 60,
+        "w": 807,
+        "h": 509
+      },
+      {
+        "title": "Sahdow extraction",
+        "x": 60,
+        "y": 2188,
+        "w": 1632,
+        "h": 464
+      },
+      {
+        "title": "Color",
+        "x": 1884,
+        "y": 2188,
+        "w": 592,
+        "h": 256
+      }
+    ]
+  }
+}

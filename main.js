@@ -13,6 +13,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initAudioSystem();
   initGoldenMeshCanvas();
   initProjectFilters();
+  initSystemsSection();
   initProjectModal();
   initDevTerminal();
   initContactForm();
@@ -224,6 +225,630 @@ function initProjectFilters() {
       });
     });
   });
+}
+
+/* ==========================================================================
+   3B. SYSTEMS & CRAFT BREAKDOWNS (MECHANICS / UI / SHADERS)
+   Data lives in systems-data.js — this function renders the rows, filters,
+   expand/collapse behavior and lazy video / BlueprintUE embeds.
+   ========================================================================== */
+
+const systemCategoryMeta = {
+  mechanics: {
+    index: '01',
+    label: 'Mechanics',
+    tag: 'MECH',
+    desc: 'Gameplay systems, physics, interaction loops and feel.'
+  },
+  ui: {
+    index: '02',
+    label: 'UI & Interfaces',
+    tag: 'UI',
+    desc: 'HUDs, menus, widget blueprints and in-game interfaces.'
+  },
+  shaders: {
+    index: '03',
+    label: 'Shaders & Materials',
+    tag: 'SHDR',
+    desc: 'Material graphs, VFX shaders and rendering tricks.'
+  }
+};
+
+function initSystemsSection() {
+  const list = document.getElementById('systemsList');
+  const filters = document.getElementById('systemsFilters');
+  const empty = document.getElementById('systemsEmpty');
+  if (!list || !filters) return;
+
+  const data = (typeof systemsData !== 'undefined' && Array.isArray(systemsData) ? systemsData : [])
+    .filter((entry) => entry && typeof entry === 'object')
+    .map((entry) => ({
+      ...entry,
+      category: String(entry.category || '').toLowerCase().trim()
+    }));
+  let activeFilter = 'all';
+
+  const counts = data.reduce((acc, entry) => {
+    acc[entry.category] = (acc[entry.category] || 0) + 1;
+    return acc;
+  }, { all: data.length });
+
+  filters.innerHTML = [
+    { id: 'all', label: 'All Systems', count: data.length },
+    ...Object.entries(systemCategoryMeta).map(([id, meta]) => ({
+      id,
+      label: meta.label,
+      count: counts[id] || 0
+    }))
+  ].map((filter) => `
+    <button type="button" class="systems-filter-btn${filter.id === activeFilter ? ' is-active' : ''}"
+      data-system-filter="${filter.id}" role="tab" aria-selected="${filter.id === activeFilter}">
+      <span class="systems-filter-btn__dot" aria-hidden="true"></span>
+      <span>${escapeHtml(filter.label)}</span>
+      <span class="systems-filter-btn__count">${filter.count}</span>
+    </button>
+  `).join('');
+
+  function esc(value) {
+    return escapeHtml(String(value == null ? '' : value));
+  }
+
+  function escAttr(value) {
+    return esc(value).replace(/"/g, '&quot;');
+  }
+
+  function isSafeUrl(url) {
+    if (typeof url !== 'string') return false;
+    return /^(https?:\/\/|mailto:|\/|\.\/|\.\.\/|assets\/)/i.test(url.trim());
+  }
+
+  function absoluteUrl(src) {
+    if (typeof src !== 'string' || !src.trim()) return null;
+    const value = src.trim();
+    return new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(value) ? value : `https://${value}`);
+  }
+
+  function toYouTubeEmbed(src) {
+    try {
+      const url = absoluteUrl(src);
+      if (!url) return null;
+      let id = '';
+      if (url.hostname === 'youtu.be') id = url.pathname.slice(1).split('/')[0];
+      else if (url.pathname.startsWith('/embed/')) id = url.pathname.split('/')[2];
+      else if (url.pathname.startsWith('/shorts/') || url.pathname.startsWith('/live/')) id = url.pathname.split('/')[2];
+      else id = url.searchParams.get('v') || '';
+      return id ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?rel=0&modestbranding=1` : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function toVimeoEmbed(src) {
+    try {
+      const url = absoluteUrl(src);
+      if (!url) return null;
+      if (!/(^|\.)vimeo\.com$/i.test(url.hostname)) return null;
+      const parts = url.pathname.split('/').filter(Boolean);
+      const index = parts.findIndex((part) => /^\d+$/.test(part));
+      if (index === -1) return null;
+      const id = parts[index];
+      const hash = url.searchParams.get('h') || parts[index + 1] || '';
+      return `https://player.vimeo.com/video/${id}${hash ? `?h=${encodeURIComponent(hash)}` : ''}`;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /* ---- Custom blueprint graph renderer (no external embed service) ----
+     Draws Unreal-style nodes, pins and wires from the `graph` object in
+     systems-data.js. Everything below is plain SVG generated in the page. */
+
+  const BP_HEADER_H = 30;
+  const BP_PIN_TOP = 46;
+  const BP_PIN_GAP = 24;
+  const BP_MIN_W = 150;
+
+  const bpPinColors = {
+    exec: '#d9e1ec',
+    boolean: '#b34a4a',
+    bool: '#b34a4a',
+    float: '#7ab648',
+    int: '#35b6c9',
+    integer: '#35b6c9',
+    string: '#c95fa6',
+    name: '#9a6ee0',
+    object: '#4a86d8',
+    struct: '#5d6fd0',
+    vector: '#d4af37',
+    rotator: '#d4af37',
+    texture: '#c46ad4',
+    material: '#d16ba5',
+    wildcard: '#9aa5b8'
+  };
+
+  const bpNodeColors = {
+    event: '#8d2f35',
+    function: '#2b4c78',
+    pure: '#2f6b4a',
+    get: '#2d5f86',
+    set: '#38506d',
+    flow: '#4a505e',
+    macro: '#5a3f78',
+    material: '#6a3f66',
+    parameter: '#3d6b8a',  // Blue-gray for parameters
+    texture: '#6a3f66',    // Purple-magenta for textures (similar to material)
+    math: '#2d6b4f',       // Green for math nodes
+    default: '#3a4152'
+  };
+
+  let bpMeasureCtx = null;
+
+  function bpTextWidth(text, font) {
+    const value = String(text == null ? '' : text);
+    if (typeof document === 'undefined') return value.length * 6.2;
+    if (!bpMeasureCtx) bpMeasureCtx = document.createElement('canvas').getContext('2d');
+    bpMeasureCtx.font = font;
+    return bpMeasureCtx.measureText(value).width;
+  }
+
+  function bpPinColor(type) {
+    return bpPinColors[String(type || '').toLowerCase()] || '#8b95a8';
+  }
+
+  function bpPinMarkup(pin, edgeX, y, side) {
+    if (!pin) return '';
+    const type = String(pin.type || 'wildcard').toLowerCase();
+    const color = bpPinColor(type);
+    const label = String(pin.name || '');
+    const glyph = type === 'exec'
+      ? (side === 'in'
+        ? `<polygon points="${edgeX},${y - 6} ${edgeX + 9},${y} ${edgeX},${y + 6}" fill="${color}"></polygon>`
+        : `<polygon points="${edgeX - 9},${y - 6} ${edgeX},${y} ${edgeX - 9},${y + 6}" fill="${color}"></polygon>`)
+      : `<circle cx="${edgeX}" cy="${y}" r="4.5" fill="${color}" stroke="#0b0e14" stroke-width="1.4"></circle>`;
+    const labelMarkup = label
+      ? `<text class="bp-pin__label" x="${side === 'in' ? edgeX + 16 : edgeX - 16}" y="${y + 3.5}"${side === 'out' ? ' text-anchor="end"' : ''}>${esc(label)}</text>`
+      : '';
+    return `<g class="bp-pin"><title>${esc(label || type)} · ${esc(type)}</title>${glyph}${labelMarkup}</g>`;
+  }
+
+  function renderBlueprintGraph(graph) {
+    if (!graph || !Array.isArray(graph.nodes) || !graph.nodes.length) return '';
+
+    const nodes = graph.nodes
+      .filter((node) => node && node.id != null)
+      .map((node) => ({
+        ...node,
+        id: String(node.id),
+        title: String(node.title || node.id),
+        kind: String(node.kind || 'default').toLowerCase(),
+        inputs: Array.isArray(node.inputs) ? node.inputs : [],
+        outputs: Array.isArray(node.outputs) ? node.outputs : [],
+        x: Number(node.x) || 0,
+        y: Number(node.y) || 0
+      }));
+
+    if (!nodes.length) return '';
+
+    const comments = (Array.isArray(graph.comments) ? graph.comments : [])
+      .filter((comment) => comment && Number.isFinite(Number(comment.x)) && Number.isFinite(Number(comment.y)))
+      .map((comment) => ({
+        x: Number(comment.x),
+        y: Number(comment.y),
+        w: Math.max(120, Number(comment.w) || 320),
+        h: Math.max(80, Number(comment.h) || 200),
+        title: String(comment.title || comment.text || '')
+      }));
+
+    const pinMap = new Map();
+
+    nodes.forEach((node) => {
+      const inWidth = node.inputs.reduce((max, pin) => Math.max(max, bpTextWidth(pin && pin.name, '10.5px "JetBrains Mono", monospace')), 0);
+      const outWidth = node.outputs.reduce((max, pin) => Math.max(max, bpTextWidth(pin && pin.name, '10.5px "JetBrains Mono", monospace')), 0);
+      const titleWidth = bpTextWidth(node.title, '700 13px "Oxanium", sans-serif') + 48;
+      const bodyWidth = (inWidth ? inWidth + 26 : 0) + (outWidth ? outWidth + 26 : 0) + 30;
+      const rows = Math.max(node.inputs.length, node.outputs.length, 1);
+      node.w = Math.ceil(Math.max(BP_MIN_W, titleWidth, bodyWidth));
+      node.h = BP_PIN_TOP + (rows - 1) * BP_PIN_GAP + 20;
+
+      node.inputs.forEach((pin, index) => {
+        if (!pin || pin.id == null) return;
+        pinMap.set(`${node.id}.${pin.id}`, { x: node.x, y: node.y + BP_PIN_TOP + index * BP_PIN_GAP, type: pin.type });
+      });
+      node.outputs.forEach((pin, index) => {
+        if (!pin || pin.id == null) return;
+        pinMap.set(`${node.id}.${pin.id}`, { x: node.x + node.w, y: node.y + BP_PIN_TOP + index * BP_PIN_GAP, type: pin.type });
+      });
+    });
+
+    const wires = (Array.isArray(graph.wires) ? graph.wires : []).map((wire) => {
+      if (!wire || wire.from == null || wire.to == null) return '';
+      const from = pinMap.get(String(wire.from));
+      const to = pinMap.get(String(wire.to));
+      if (!from || !to) return '';
+      const bend = Math.max(44, Math.min(170, Math.abs(to.x - from.x) * 0.5));
+      const path = `M${from.x},${from.y} C${from.x + bend},${from.y} ${to.x - bend},${to.y} ${to.x},${to.y}`;
+      const isExec = String(from.type || '').toLowerCase() === 'exec';
+      return `<path class="bp-wire" d="${path}" fill="none" stroke="${bpPinColor(from.type)}" stroke-width="${isExec ? 2.4 : 2}" stroke-linecap="round" opacity="0.92"></path>`;
+    }).join('');
+
+    const nodeMarkup = nodes.map((node) => {
+      const headerFill = bpNodeColors[node.kind] || bpNodeColors.default;
+      const pins = node.inputs.map((pin, index) => bpPinMarkup(pin, 0, BP_PIN_TOP + index * BP_PIN_GAP, 'in')).join('')
+        + node.outputs.map((pin, index) => bpPinMarkup(pin, node.w, BP_PIN_TOP + index * BP_PIN_GAP, 'out')).join('');
+      return `<g class="bp-node bp-node--${escAttr(node.kind)}" transform="translate(${node.x} ${node.y})">
+        <rect class="bp-node__body" x="0" y="0" width="${node.w}" height="${node.h}" rx="6"></rect>
+        <path class="bp-node__header" d="M0,6 A6,6 0 0 1 6,0 H${node.w - 6} A6,6 0 0 1 ${node.w},6 V${BP_HEADER_H} H0 Z" fill="${headerFill}"></path>
+        <text class="bp-node__title" x="12" y="20">${esc(node.title)}</text>
+        ${pins}
+      </g>`;
+    }).join('');
+
+    const commentMarkup = comments.map((comment) => {
+      const lines = comment.title.split(/\r?\n/).map((line) => line.trim()).filter(Boolean).slice(0, 4);
+      const label = lines.length
+        ? `<text class="bp-comment__title" x="14" y="22">${lines.map((line, index) => `<tspan x="14" dy="${index ? 17 : 0}">${esc(line)}</tspan>`).join('')}</text>`
+        : '';
+      return `<g class="bp-comment" transform="translate(${comment.x} ${comment.y})">
+        <rect class="bp-comment__body" x="0" y="0" width="${comment.w}" height="${comment.h}" rx="8"></rect>
+        ${label}
+      </g>`;
+    }).join('');
+
+    let maxX = nodes.reduce((max, node) => Math.max(max, node.x + node.w), 0);
+    let maxY = nodes.reduce((max, node) => Math.max(max, node.y + node.h), 0);
+
+    comments.forEach((comment) => {
+      maxX = Math.max(maxX, comment.x + comment.w);
+      maxY = Math.max(maxY, comment.y + comment.h);
+    });
+
+    const width = Math.max(Number(graph.width) || 0, maxX + 70, 420);
+    const height = Math.max(Number(graph.height) || 0, maxY + 70, 280);
+
+    return `<svg class="system-blueprint__svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet"
+      role="img" aria-label="Blueprint graph" data-bp-width="${width}" data-bp-height="${height}">
+      <g class="bp-comments">${commentMarkup}</g>
+      <g class="bp-wires">${wires}</g>
+      <g class="bp-nodes">${nodeMarkup}</g>
+    </svg>`;
+  }
+
+  function mediaError(message) {
+    return `<figure class="system-media system-media--error system-media--wide">
+      <div class="system-media__error">${esc(message)}</div>
+    </figure>`;
+  }
+
+  function mediaItemHtml(item, entry) {
+    if (!item || !item.type) return mediaError('Media item is missing a type.');
+
+    const type = String(item.type).toLowerCase();
+    const caption = item.caption
+      ? `<figcaption class="system-media__caption"><span class="system-media__type">${esc(type.toUpperCase())}</span><span>${esc(item.caption)}</span></figcaption>`
+      : '';
+    const title = item.title || `${entry.title} media`;
+
+    if (type === 'youtube' || type === 'vimeo') {
+      const embed = type === 'youtube' ? toYouTubeEmbed(item.src) : toVimeoEmbed(item.src);
+      if (!embed) return mediaError(`Could not read the ${type} link. Check the URL in systems-data.js.`);
+      return `<figure class="system-media system-media--${type}">
+        <div class="system-media__frame">
+          <iframe data-src="${escAttr(embed)}" title="${escAttr(title)}" loading="lazy"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        </div>
+        ${caption}
+      </figure>`;
+    }
+
+    if (type === 'blueprint') {
+      const svg = renderBlueprintGraph(item.graph);
+      if (!svg) return mediaError('Blueprint graph needs a non-empty nodes array. See systems-data.js for the format.');
+      const graphName = (item.graph && item.graph.title) || title;
+      return `<figure class="system-media system-media--blueprint system-media--wide">
+        <div class="system-media__frame system-blueprint">
+          <div class="system-blueprint__bar">
+            <span class="system-blueprint__dot" aria-hidden="true"></span>
+            <span class="system-blueprint__name">${esc(graphName)}</span>
+            <div class="system-blueprint__tools">
+              <button type="button" data-bp-action="out" aria-label="Zoom out">−</button>
+              <button type="button" class="is-wide" data-bp-action="fit" aria-label="Fit graph to view">Fit</button>
+              <button type="button" data-bp-action="in" aria-label="Zoom in">+</button>
+            </div>
+          </div>
+          <div class="system-blueprint__viewport" tabindex="0"
+            aria-label="${escAttr(graphName)} — drag to pan, use the buttons or Ctrl + scroll to zoom">
+            ${svg}
+          </div>
+        </div>
+        ${caption}
+      </figure>`;
+    }
+
+    if (type === 'video') {
+      if (!isSafeUrl(item.src)) return mediaError('Video path is missing or not a valid relative / https URL.');
+      const poster = item.poster && isSafeUrl(item.poster) ? ` poster="${escAttr(item.poster)}"` : '';
+      return `<figure class="system-media system-media--video">
+        <div class="system-media__frame">
+          <video controls playsinline preload="none"${poster} data-src="${escAttr(item.src)}"></video>
+        </div>
+        ${caption}
+      </figure>`;
+    }
+
+    if (type === 'image') {
+      if (!isSafeUrl(item.src)) return mediaError('Image path is missing or not a valid relative / https URL.');
+      return `<figure class="system-media system-media--image">
+        <div class="system-media__frame">
+          <a class="system-media__image-link" href="${escAttr(item.src)}" target="_blank" rel="noopener noreferrer"
+            aria-label="Open image full size">
+            <img src="${escAttr(item.src)}" alt="${escAttr(item.alt || item.caption || entry.title)}" loading="lazy">
+          </a>
+        </div>
+        ${caption}
+      </figure>`;
+    }
+
+    return mediaError(`Unsupported media type: ${type}`);
+  }
+
+  function entryHtml(entry) {
+    const meta = systemCategoryMeta[entry.category] || { tag: 'SYS', label: 'System' };
+    const bodyId = `system-body-${String(entry.id).replace(/[^A-Za-z0-9_-]/g, '-')}`;
+    const tags = (entry.tags || []).map((tag) => `<span class="system-tag">${esc(tag)}</span>`).join('');
+    const notes = (entry.details || []).map((detail) => `<li>${esc(detail)}</li>`).join('');
+    const media = (entry.media || []).map((item) => mediaItemHtml(item, entry)).join('');
+    const links = (entry.links || [])
+      .filter((link) => link && isSafeUrl(link.url))
+      .map((link) => `<a class="system-link" href="${escAttr(link.url)}" target="_blank" rel="noopener noreferrer">
+        <span>${esc(link.label || 'Open link')}</span><span aria-hidden="true">↗</span>
+      </a>`).join('');
+
+    const mediaBlock = media
+      ? `<div class="system-media-block">
+          <div class="system-panel__label">Media &amp; Breakdowns</div>
+          <div class="system-media-grid">${media}</div>
+        </div>`
+      : `<div class="system-media-empty">Media breakdown coming soon.</div>`;
+
+    return `<article class="system-entry" data-system-id="${escAttr(entry.id)}" data-category="${escAttr(entry.category)}">
+      <div class="system-entry__row">
+        <div class="system-entry__thumb">
+          <span class="system-entry__thumb-badge">${esc(meta.tag)}</span>
+          ${entry.thumb ? `<img src="${escAttr(entry.thumb)}" alt="${escAttr(entry.title)} thumbnail" loading="lazy">` : ''}
+        </div>
+        <div class="system-entry__content">
+          <div class="system-entry__meta">
+            <span class="system-entry__engine">${esc(entry.engine || '')}</span>
+            ${entry.year ? `<span class="system-entry__year">${esc(entry.year)}</span>` : ''}
+          </div>
+          <h4 class="system-entry__title">${esc(entry.title || 'Untitled system')}</h4>
+          <p class="system-entry__summary">${esc(entry.summary || '')}</p>
+          ${tags ? `<div class="system-entry__tags">${tags}</div>` : ''}
+          <button type="button" class="system-entry__toggle" aria-expanded="false" aria-controls="${bodyId}">
+            <span class="system-entry__toggle-icon" aria-hidden="true"></span>
+            <span class="system-entry__toggle-text">More</span>
+          </button>
+        </div>
+      </div>
+      <div class="system-entry__expand" id="${bodyId}" aria-hidden="true" inert>
+        <div class="system-entry__expand-inner">
+          <div class="system-entry__expand-body">
+            ${notes ? `<div class="system-panel__label">System Notes</div><ul class="system-notes">${notes}</ul>` : ''}
+            ${mediaBlock}
+            ${links ? `<div class="system-links">${links}</div>` : ''}
+          </div>
+        </div>
+      </div>
+    </article>`;
+  }
+
+  function activateEmbeds(scope) {
+    scope.querySelectorAll('iframe[data-src], video[data-src]').forEach((element) => {
+      const src = element.getAttribute('data-src');
+      if (!src) return;
+      if (element.tagName === 'IFRAME') {
+        element.setAttribute('src', src);
+      } else {
+        element.setAttribute('src', src);
+        element.load();
+      }
+      element.removeAttribute('data-src');
+    });
+  }
+
+  function bindToggles() {
+    list.querySelectorAll('.system-entry__toggle').forEach((button) => {
+      button.addEventListener('click', () => {
+        const entry = button.closest('.system-entry');
+        if (!entry) return;
+
+        const expand = entry.querySelector('.system-entry__expand');
+        const willOpen = !entry.classList.contains('is-open');
+        entry.classList.toggle('is-open', willOpen);
+        button.setAttribute('aria-expanded', String(willOpen));
+
+        const label = button.querySelector('.system-entry__toggle-text');
+        if (label) label.textContent = willOpen ? 'Less' : 'More';
+
+        if (expand) {
+          expand.setAttribute('aria-hidden', String(!willOpen));
+          if ('inert' in expand) expand.inert = !willOpen;
+          if (willOpen) activateEmbeds(expand);
+        }
+      });
+    });
+  }
+
+  function bindBlueprintViewers() {
+    list.querySelectorAll('.system-blueprint').forEach((viewer) => {
+      if (viewer.dataset.bound === 'true') return;
+      viewer.dataset.bound = 'true';
+
+      const viewport = viewer.querySelector('.system-blueprint__viewport');
+      const svg = viewer.querySelector('svg.system-blueprint__svg');
+      if (!viewport || !svg) return;
+
+      const fullW = Number(svg.dataset.bpWidth) || 1;
+      const fullH = Number(svg.dataset.bpHeight) || 1;
+      const fullView = { x: 0, y: 0, w: fullW, h: fullH };
+      let view = { ...fullView };
+      let panning = false;
+      let lastX = 0;
+      let lastY = 0;
+
+      function applyView() {
+        svg.setAttribute('viewBox', `${view.x.toFixed(2)} ${view.y.toFixed(2)} ${view.w.toFixed(2)} ${view.h.toFixed(2)}`);
+      }
+
+      function clampView() {
+        view.h = view.w * (fullH / fullW);
+        view.x = Math.min(Math.max(view.x, 0), Math.max(fullW - view.w, 0));
+        view.y = Math.min(Math.max(view.y, 0), Math.max(fullH - view.h, 0));
+      }
+
+      function zoom(factor) {
+        const nextW = Math.min(fullW, Math.max(fullW * 0.24, view.w * factor));
+        const cx = view.x + view.w / 2;
+        const cy = view.y + view.h / 2;
+        const nextH = nextW * (fullH / fullW);
+        view = { x: cx - nextW / 2, y: cy - nextH / 2, w: nextW, h: nextH };
+        clampView();
+        applyView();
+      }
+
+      function fit() {
+        view = { ...fullView };
+        applyView();
+      }
+
+      viewport.addEventListener('pointerdown', (event) => {
+        if (event.button !== 0) return;
+        panning = true;
+        lastX = event.clientX;
+        lastY = event.clientY;
+        viewport.classList.add('is-panning');
+        if (viewport.setPointerCapture) {
+          try { viewport.setPointerCapture(event.pointerId); } catch (e) { /* ignore */ }
+        }
+        event.preventDefault();
+      });
+
+      viewport.addEventListener('pointermove', (event) => {
+        if (!panning) return;
+        const rect = viewport.getBoundingClientRect();
+        const dx = (event.clientX - lastX) * (view.w / Math.max(rect.width, 1));
+        const dy = (event.clientY - lastY) * (view.h / Math.max(rect.height, 1));
+        lastX = event.clientX;
+        lastY = event.clientY;
+        view.x -= dx;
+        view.y -= dy;
+        clampView();
+        applyView();
+      });
+
+      function endPan() {
+        panning = false;
+        viewport.classList.remove('is-panning');
+      }
+
+      viewport.addEventListener('pointerup', endPan);
+      viewport.addEventListener('pointercancel', endPan);
+      viewport.addEventListener('pointerleave', endPan);
+
+      viewport.addEventListener('wheel', (event) => {
+        if (!event.ctrlKey && !event.metaKey) return;
+        event.preventDefault();
+        zoom(event.deltaY > 0 ? 1.18 : 0.85);
+      }, { passive: false });
+
+      viewport.addEventListener('keydown', (event) => {
+        if (event.key === '+' || event.key === '=') {
+          zoom(0.8);
+          event.preventDefault();
+        } else if (event.key === '-') {
+          zoom(1.25);
+          event.preventDefault();
+        } else if (event.key === '0') {
+          fit();
+          event.preventDefault();
+        } else if (event.key.indexOf('Arrow') === 0) {
+          const step = view.w * 0.08;
+          if (event.key === 'ArrowLeft') view.x += step;
+          else if (event.key === 'ArrowRight') view.x -= step;
+          else if (event.key === 'ArrowUp') view.y += step;
+          else if (event.key === 'ArrowDown') view.y -= step;
+          clampView();
+          applyView();
+          event.preventDefault();
+        }
+      });
+
+      viewer.querySelectorAll('[data-bp-action]').forEach((button) => {
+        button.addEventListener('click', () => {
+          const action = button.getAttribute('data-bp-action');
+          if (action === 'in') zoom(0.8);
+          else if (action === 'out') zoom(1.25);
+          else fit();
+        });
+      });
+    });
+  }
+
+  function renderSystems() {
+    const categories = Object.keys(systemCategoryMeta)
+      .filter((category) => activeFilter === 'all' || category === activeFilter);
+
+    const html = categories.map((category) => {
+      const entries = data.filter((entry) => entry.category === category);
+      if (!entries.length) return '';
+      const meta = systemCategoryMeta[category];
+      return `<section class="systems-group" aria-labelledby="systems-group-${category}">
+        <div class="systems-group__head">
+          <span class="systems-group__index" aria-hidden="true">${meta.index}</span>
+          <div class="systems-group__copy">
+            <h3 class="systems-group__title" id="systems-group-${category}">${esc(meta.label)}</h3>
+            <p class="systems-group__desc">${esc(meta.desc)}</p>
+          </div>
+          <span class="systems-group__count">${entries.length} ${entries.length === 1 ? 'ENTRY' : 'ENTRIES'}</span>
+        </div>
+        ${entries.map(entryHtml).join('')}
+      </section>`;
+    }).join('');
+
+    list.innerHTML = html;
+    bindToggles();
+    bindBlueprintViewers();
+
+    if (empty) {
+      if (!html) {
+        empty.hidden = false;
+        const message = activeFilter === 'all'
+          ? 'No systems logged yet. Add your first entry to <code>systems-data.js</code>.'
+          : `No ${esc(systemCategoryMeta[activeFilter].label)} entries yet. Add one to <code>systems-data.js</code>.`;
+        const paragraph = empty.querySelector('p');
+        if (paragraph) paragraph.innerHTML = message;
+      } else {
+        empty.hidden = true;
+      }
+    }
+  }
+
+  filters.addEventListener('click', (event) => {
+    const button = event.target.closest('.systems-filter-btn');
+    if (!button) return;
+
+    activeFilter = button.getAttribute('data-system-filter') || 'all';
+    filters.querySelectorAll('.systems-filter-btn').forEach((filterButton) => {
+      const isActive = filterButton === button;
+      filterButton.classList.toggle('is-active', isActive);
+      filterButton.setAttribute('aria-selected', String(isActive));
+    });
+
+    renderSystems();
+  });
+
+  renderSystems();
 }
 
 /* ==========================================================================

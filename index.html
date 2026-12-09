@@ -10,34 +10,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Oxanium:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-  <link rel="icon" type="image/png" href="assets/framework-studio-logo.png">
   
-  <link rel="icon" type="image/png" href="assets/framework-studio-logo.png">
-
   <link rel="stylesheet" href="styles.css">
-  <script>
-    const MY_BIRTH_DATE = "2004-06-05"; // Set to your exact birth date
-
-      function calculateAge(birthDateString) {
-          const birthDate = new Date(birthDateString);
-          const today = new Date();
-          let age = today.getFullYear() - birthDate.getFullYear();
-          const monthDifference = today.getMonth() - birthDate.getMonth();
-          
-          if (monthDifference < 0 || (monthDifference === 0 && today.getDate() < birthDate.getDate())) {
-              age--;
-          }
-          return age;
-      }
-
-      document.addEventListener("DOMContentLoaded", function() {
-          const currentAge = calculateAge(MY_BIRTH_DATE);
-          document.querySelectorAll(".dynamic-age").forEach(element => {
-              element.textContent = currentAge;
-          });
-      });
-  </script>
 </head>
 <body class="light-theme">
   <!-- Subtle Audio State Indicator -->
@@ -112,8 +86,9 @@
       <nav class="nav" id="mainNav">
         <a class="nav__link" href="#hero"><span>01</span> OVERVIEW</a>
         <a class="nav__link" href="#games"><span>02</span> PROJECTS</a>
-        <a class="nav__link" href="#about"><span>03</span> ABOUT</a>
-        <a class="nav__link" href="#contact"><span>04</span> TRANSMISSION</a>
+        <a class="nav__link" href="#systems"><span>03</span> SYSTEMS</a>
+        <a class="nav__link" href="#about"><span>04</span> ABOUT</a>
+        <a class="nav__link" href="#contact"><span>05</span> TRANSMISSION</a>
       </nav>
 
       <div class="header__cta">
@@ -137,7 +112,7 @@
         <div class="hero__content">
           <div class="hero__badge">
             <span class="hero__badge-pulse"></span>
-            <span class="hero__badge-text">GAME DEVELOPER • 3D ANIMATION &amp; VFX ARTIST • <span class="dynamic-age"></span> YRS OLD</span>
+            <span class="hero__badge-text">GAME DEVELOPER • 3D ANIMATION &amp; VFX ARTIST • 22 YRS OLD</span>
           </div>
 
           <h1 class="hero__title">
@@ -145,7 +120,7 @@
           </h1>
 
           <p class="hero__lead">
-            I'm <strong>Anand S Kumar</strong>, a <span class="dynamic-age"></span>-year-old game developer, 3D animator, and VFX artist heading <strong>Framework Studio</strong>. Currently developing <strong>Kuvalamkaattu Ilam</strong> (Unreal Engine 5 first-person folklore horror) and creator of playable titles like <strong>Squishy</strong> and <strong>Road Block</strong> on itch.io. Experienced in <strong>Unity (C#)</strong>, <strong>Unreal Engine</strong>, <strong>Blender</strong>, <strong>Maya</strong>, <strong>Marvelous Designer</strong>, <strong>Substance Painter</strong>, <strong>After Effects</strong>, <strong>Premiere Pro</strong>, and <strong>Photoshop</strong>.
+            I'm <strong>Anand S Kumar</strong>, a 22-year-old game developer, 3D animator, and VFX artist heading <strong>Framework Studio</strong>. Currently developing <strong>Kuvalamkaattu Ilam</strong> (Unreal Engine 5 first-person folklore horror) and creator of playable titles like <strong>Squishy</strong> and <strong>Road Block</strong> on itch.io. Experienced in <strong>Unity (C#)</strong>, <strong>Unreal Engine</strong>, <strong>Blender</strong>, <strong>Maya</strong>, <strong>Marvelous Designer</strong>, <strong>Substance Painter</strong>, <strong>After Effects</strong>, <strong>Premiere Pro</strong>, and <strong>Photoshop</strong>.
           </p>
 
           <div class="hero__actions">
@@ -199,7 +174,7 @@
                 <span class="metric-card__tag">CREATIVE AGE</span>
                 <span class="metric-card__dot metric-card__dot--gold"></span>
               </div>
-              <div class="metric-card__val"><span class="dynamic-age"></span> YRS</div>
+              <div class="metric-card__val">22 YRS</div>
               <div class="metric-card__desc">Game Dev &amp; 3D Visual Artist</div>
             </div>
           </div>
@@ -432,6 +407,45 @@
       </div>
     </section>
 
+    <!-- SECTION: SYSTEMS & CRAFT BREAKDOWNS (MECHANICS / UI / SHADERS) -->
+    <section id="systems" class="section section--systems">
+      <div class="systems-atmosphere" aria-hidden="true">
+        <div class="systems-grid"></div>
+        <div class="systems-glow systems-glow--gold"></div>
+        <div class="systems-glow systems-glow--red"></div>
+        <div class="systems-streaks"></div>
+      </div>
+
+      <div class="container systems-container">
+        <div class="section-heading section-heading--systems">
+          <div class="section-heading__eyebrow">
+            <span class="eyebrow-line"></span>
+            <span class="eyebrow-text">SYSTEMS &amp; CRAFT BREAKDOWNS</span>
+            <span class="eyebrow-line"></span>
+          </div>
+          <h2 class="section-title">Mechanics, <span class="highlight-red">UI</span> &amp; Shaders</h2>
+          <p class="section-subtitle">
+            A closer look at the systems behind the games — gameplay mechanics, in-game interfaces and material work. Open any entry to inspect video, Blueprint graphs and technical notes.
+          </p>
+        </div>
+
+        <div class="systems-filter-bar" id="systemsFilters" role="tablist" aria-label="System categories"></div>
+
+        <div class="systems-list" id="systemsList"></div>
+
+        <div class="systems-empty" id="systemsEmpty" hidden>
+          <span class="systems-empty__code">SYS.NO_DATA</span>
+          <p>No systems logged yet. Add entries to <code>systems-data.js</code>.</p>
+        </div>
+      </div>
+
+      <div class="gold-divider gold-divider--systems">
+        <span class="gold-divider__line"></span>
+        <span class="gold-divider__diamond">◆</span>
+        <span class="gold-divider__line"></span>
+      </div>
+    </section>
+
     <!-- SECTION: ABOUT & CAREER TIMELINE -->
     <section id="about" class="section section--white">
       <div class="container">
@@ -447,10 +461,10 @@
             </div>
 
             <p class="about-lead">
-              I'm <strong>Anand S Kumar</strong>, a <span class="dynamic-age"></span>-year-old game developer, 3D animator, and VFX artist pursuing M.Sc. Game Technology at Backstage Pass.
+              I'm <strong>Anand S Kumar</strong>, a 22-year-old game developer, 3D animator, and VFX artist pursuing M.Sc. Game Technology at Backstage Pass.
             </p>
             <p>
-              With a <strong>B.Sc. in Animation &amp; VFX from Westford Institute of Film Technology (WIFT)</strong>, I worked full-time as a <strong>3D Generalist at Flyfish Studio</strong> during my 6th semester and I contributed to two feature films: <em>Rekhachithram</em> and <em>Emerald</em> (2025) where I worked as a compositer and VFX artist respectively.
+              With a <strong>B.Sc. in Animation &amp; VFX from Westford Institute of Film Technology (WIFT)</strong>, I worked full-time as a <strong>3D Generalist at Flyfish Studio</strong> during my 6th semester, contributing to two feature films: <em>Rekhachithram</em> and <em>Emerald</em> (2025).
             </p>
             <p>
               I build interactive games and experiences in <strong>Unity (C#)</strong>, having created and published titles like <strong>Squishy</strong> and <strong>Road Block</strong> on itch.io. My creative toolchain spans <strong>Blender</strong>, <strong>Autodesk Maya</strong>, <strong>Marvelous Designer</strong>, <strong>Substance Painter</strong>, <strong>Adobe After Effects</strong>, and <strong>Premiere Pro</strong>.
@@ -496,7 +510,7 @@
                 </div>
                 <div class="telemetry-row">
                   <span class="telemetry-label">AGE:</span>
-                  <span class="telemetry-value telemetry-value--red"><span class="dynamic-age"></span> Years Old</span>
+                  <span class="telemetry-value telemetry-value--red">22 Years Old</span>
                 </div>
                 <div class="telemetry-row">
                   <span class="telemetry-label">GAME ENGINES:</span>
@@ -581,21 +595,13 @@
             Open for studio roles, contract 3D animation, realtime VFX simulation, or Unity / Unreal game development projects. Send a transmission below.
           </p>
         </div>
-      
-        <!-- MAIN GRID CONTAINER (Keeps Form/Cards on Left, Terminal on Right) -->
+
         <div class="contact-grid">
-
-          <!-- LEFT COLUMN: Form + Direct Contact Cards -->
+          
+          <!-- Direct Links & Form (Left) -->
           <div class="contact-grid__form-col">
-
-            <!-- UPDATE THIS FORM TAG -->
-            <form action="https://api.web3forms.com/submit" method="POST" id="contactForm" class="contact-form" novalidate>
-
-              <!-- REQUIRED: Your Web3Forms Access Key -->
-              <input type="hidden" name="access_key" value="b51e62b0-ddf5-4587-a9b6-ba48ae935b30">
-              <input type="hidden" name="subject" value="New Transmission from Kuvalamkaattu Ilam Portfolio">
-              <input type="checkbox" name="botcheck" class="hidden" style="display: none;">
             
+            <form id="contactForm" class="contact-form" novalidate>
               <div class="form-row">
                 <div class="form-group">
                   <label for="userName" class="form-label">CALLSIGN / NAME <span class="required-star">*</span></label>
@@ -606,7 +612,7 @@
                   <input type="email" id="userEmail" name="email" required placeholder="recruiter@studio.com" class="form-input">
                 </div>
               </div>
-            
+
               <div class="form-group">
                 <label for="projectType" class="form-label">INQUIRY TYPE</label>
                 <select id="projectType" name="type" class="form-input form-select">
@@ -615,16 +621,14 @@
                   <option value="contract-3d">Contract 3D Animation &amp; Rigging (Maya / Blender)</option>
                   <option value="contract-gameplay">Contract Gameplay Dev (Unity C# / Unreal Engine)</option>
                   <option value="general">General Collaboration / Portfolio Chat</option>
-                  <option value="full-time">Technical artist</option>
-                  <option value="full-time">UE5 game developer</option>
                 </select>
               </div>
-            
+
               <div class="form-group">
                 <label for="userMessage" class="form-label">TRANSMISSION BRIEF <span class="required-star">*</span></label>
                 <textarea id="userMessage" name="message" rows="5" required placeholder="Detail your project timeline, engine, 3D asset needs, or role requirements..." class="form-input"></textarea>
               </div>
-            
+
               <button type="submit" id="submitBtn" class="btn btn--red btn--block btn--lg">
                 <span class="btn__glimmer"></span>
                 <span id="btnText">TRANSMIT MESSAGE</span>
@@ -633,20 +637,20 @@
                   <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
                 </svg>
               </button>
-            
+
               <div id="formFeedback" class="form-feedback" aria-live="polite"></div>
             </form>
-          
-            <!-- DIRECT CONTACT CARDS (Stacked below the form on the left side) -->
+
+            <!-- Direct Contact Links -->
             <div class="contact-cards">
-              <a href="https://mail.google.com/mail/?view=cm&fs=1&to=anandskumarndd@gmail.com&su=Portfolio+Inquiry" target="_blank" rel="noopener noreferrer" class="contact-pill-card">
+              <a href="mailto:anandskumarndd@gmail.com" class="contact-pill-card">
                 <span class="contact-pill-card__icon">✉️</span>
                 <div>
                   <span class="contact-pill-card__label">DIRECT EMAIL</span>
                   <span class="contact-pill-card__value">anandskumarndd@gmail.com</span>
                 </div>
               </a>
-            
+
               <a href="https://anandframeworks.itch.io" target="_blank" rel="noopener noreferrer" class="contact-pill-card">
                 <span class="contact-pill-card__icon">🎮</span>
                 <div>
@@ -654,7 +658,7 @@
                   <span class="contact-pill-card__value">anandframeworks.itch.io</span>
                 </div>
               </a>
-            
+
               <a href="https://www.instagram.com/frameworkstudios.official" target="_blank" rel="noopener noreferrer" class="contact-pill-card">
                 <span class="contact-pill-card__icon">📸</span>
                 <div>
@@ -662,7 +666,7 @@
                   <span class="contact-pill-card__value">@frameworkstudios.official</span>
                 </div>
               </a>
-            
+
               <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="contact-pill-card">
                 <span class="contact-pill-card__icon">🐙</span>
                 <div>
@@ -671,10 +675,10 @@
                 </div>
               </a>
             </div>
-          
-          </div><!-- End of Left Column -->
-        
-          <!-- RIGHT COLUMN: Interactive Sci-Fi Dev Console (Stays untouched on the right) -->
+
+          </div>
+
+          <!-- Interactive Sci-Fi Dev Console (Right) -->
           <div class="contact-grid__terminal-col">
             <div class="terminal-card">
               <div class="terminal-card__top">
@@ -686,15 +690,16 @@
                 <span class="terminal-card__title">bash // anand-creative-dev-v2.2</span>
                 <span class="terminal-badge">LIVE_TERMINAL</span>
               </div>
-            
+
               <div class="terminal-card__screen" id="terminalOutput">
                 <div class="term-line term-line--dim">Initializing developer console handshake [TLS 1.3]...</div>
                 <div class="term-line term-line--gold">Loaded Anand S Kumar Dev &amp; VFX Suite (Unity C# / AE / Premiere / Blender / Maya)</div>
                 <div class="term-line">Type <span class="term-highlight">help</span> or click quick commands below:</div>
                 <div class="term-line term-line--accent">guest@anand-dev:~$ whoami</div>
-                <div class="term-line term-line--out">Anand S Kumar (<span class="dynamic-age"></span>) — Game Developer, 3D Animator &amp; VFX Artist. M.Sc. Game Technology (Backstage Pass) • 3D Generalist @ Flyfish Studio ('Rekhachithram' &amp; 'Emerald', 2025) • B.Sc. Animation &amp; VFX (WIFT). Creator of Squishy &amp; Road Block on Itch.io.</div>
+                <div class="term-line term-line--out">Anand S Kumar (22) — Game Developer, 3D Animator &amp; VFX Artist. M.Sc. Game Technology (Backstage Pass) • 3D Generalist @ Flyfish Studio ('Rekhachithram' &amp; 'Emerald', 2025) • B.Sc. Animation &amp; VFX (WIFT). Creator of Squishy &amp; Road Block on Itch.io.</div>
               </div>
-            
+
+              <!-- Quick Command Pills -->
               <div class="terminal-chips">
                 <button type="button" class="term-chip" data-cmd="help">help</button>
                 <button type="button" class="term-chip" data-cmd="projects">projects</button>
@@ -703,19 +708,13 @@
                 <button type="button" class="term-chip" data-cmd="hire">hire</button>
                 <button type="button" class="term-chip" data-cmd="clear">clear</button>
               </div>
-            
+
+              <!-- Interactive Terminal Input -->
               <form id="terminalForm" class="terminal-form">
                 <span class="terminal-prompt">guest@anand-dev:~$</span>
                 <input type="text" id="terminalInput" class="terminal-input" placeholder="type command (e.g. 'help')..." autocomplete="off" spellcheck="false">
                 <button type="submit" class="terminal-submit-btn" aria-label="Execute command">↵</button>
               </form>
-            </div>
-          </div><!-- End of Right Column -->
-        
-        </div>
-      </div>
-    </section>
-
             </div>
           </div>
 
@@ -738,6 +737,7 @@
       <div class="footer__nav">
         <a href="#hero">Overview</a>
         <a href="#games">Projects</a>
+        <a href="#systems">Systems</a>
         <a href="#about">About</a>
         <a href="#contact">Contact</a>
       </div>
@@ -780,52 +780,7 @@
   </div>
 
   <!-- Scripts -->
+  <script src="systems-data.js"></script>
   <script src="main.js"></script>
-  <script>
-  const contactForm = document.getElementById('contactForm');
-  const btnText = document.getElementById('btnText');
-  const formFeedback = document.getElementById('formFeedback');
-
-  contactForm.addEventListener('submit', function(e) {
-      e.preventDefault();
-      
-      const formData = new FormData(contactForm);
-      const object = Object.fromEntries(formData);
-      const json = JSON.stringify(object);
-
-      // Update button state while transmitting
-      btnText.innerText = "TRANSMITTING...";
-      formFeedback.style.color = "#ccc";
-      formFeedback.innerText = "Establishing secure channel...";
-
-      fetch('https://api.web3forms.com/submit', {
-              method: 'POST',
-              headers: {
-                  'Content-Type': 'application/json',
-                  'Accept': 'application/json'
-              },
-              body: json
-          })
-          .then(async (response) => {
-              let jsonResponse = await response.json();
-              if (response.status == 200) {
-                  formFeedback.style.color = "#4ade80"; // Success Green
-                  formFeedback.innerText = "Transmission received successfully! I will reply soon.";
-                  contactForm.reset();
-              } else {
-                  formFeedback.style.color = "#f87171"; // Error Red
-                  formFeedback.innerText = jsonResponse.message || "Transmission failed. Please try again.";
-              }
-          })
-          .catch(error => {
-              console.log(error);
-              formFeedback.style.color = "#f87171";
-              formFeedback.innerText = "Network error! Please email me directly at anandskumarndd@gmail.com";
-          })
-          .then(function() {
-              btnText.innerText = "TRANSMIT MESSAGE";
-          });
-  });
-</script>
 </body>
 </html>

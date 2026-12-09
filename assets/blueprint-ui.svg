@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 650" fill="none">
+  <defs>
+    <pattern id="uiw-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#5A6475" stroke-opacity=".15" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="uiw-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1A1D24"/>
+      <stop offset="1" stop-color="#14171D"/>
+    </linearGradient>
+    <linearGradient id="uiw-gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#C59B27"/>
+      <stop offset="1" stop-color="#F3D878"/>
+    </linearGradient>
+    <linearGradient id="uiw-scene" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0B0E14"/>
+      <stop offset=".6" stop-color="#16202B"/>
+      <stop offset="1" stop-color="#090B10"/>
+    </linearGradient>
+    <radialGradient id="uiw-lamp" cx=".5" cy=".52" r=".5">
+      <stop offset="0" stop-color="#F3D878" stop-opacity=".34"/>
+      <stop offset="1" stop-color="#C59B27" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1200" height="650" fill="url(#uiw-bg)"/>
+  <rect width="1200" height="650" fill="url(#uiw-grid)"/>
+
+  <!-- Toolbar -->
+  <rect width="1200" height="42" fill="#0E1117"/>
+  <path d="M0 42h1200" stroke="#2C3340"/>
+  <g font-family="'JetBrains Mono', monospace" font-size="10" fill="#8A93A6">
+    <text x="18" y="26" fill="#D4AF37" letter-spacing="2">WIDGET BLUEPRINT // WBP_LANTERN_HUD</text>
+    <text x="1000" y="26">Designer</text>
+    <text x="1080" y="26" fill="#E5252A">● 1080p</text>
+  </g>
+
+  <!-- Left hierarchy panel -->
+  <rect x="0" y="42" width="260" height="608" fill="#161A21"/>
+  <path d="M260 42v608" stroke="#2C3340"/>
+  <text x="18" y="72" font-family="'JetBrains Mono', monospace" font-size="9" fill="#D4AF37" letter-spacing="2">HIERARCHY</text>
+  <g font-family="'Inter', Arial, sans-serif" font-size="12" fill="#B9C2D0">
+    <text x="20" y="104">▾ [Canvas] RootCanvas</text>
+    <text x="34" y="130">▾ HUD_Overlay</text>
+    <text x="48" y="156">◆ Crosshair</text>
+    <text x="48" y="182">◆ CompassStrip</text>
+    <text x="48" y="208">▾ BottomPanel</text>
+    <text x="62" y="234">◆ OilGauge</text>
+    <text x="62" y="260">◆ SanityMeter</text>
+    <text x="62" y="286">◆ InteractionPrompt</text>
+    <text x="48" y="312">◆ Vignette_Overlay</text>
+    <text x="34" y="338">▾ Effects_Layer</text>
+    <text x="48" y="364">◆ DamageFlash</text>
+    <text x="48" y="390">◆ WhisperFade</text>
+  </g>
+
+  <!-- Center viewport -->
+  <rect x="260" y="42" width="700" height="608" fill="#0E1117"/>
+  <rect x="300" y="102" width="620" height="470" fill="url(#uiw-scene)" stroke="#3A4352"/>
+
+  <!-- Scene mock (mansion silhouette) -->
+  <g opacity=".8">
+    <path d="M300 572 L300 420 L380 360 L460 420 L460 572Z" fill="#0A0C11"/>
+    <path d="M520 572 L520 330 L620 250 L720 330 L720 572Z" fill="#0A0C11"/>
+    <path d="M760 572 L760 450 L850 390 L920 450 L920 572Z" fill="#0A0C11"/>
+    <path d="M620 250 L620 572" stroke="#1A2130"/>
+  </g>
+  <circle cx="610" cy="388" r="210" fill="url(#uiw-lamp)"/>
+
+  <!-- HUD in viewport -->
+  <g transform="translate(610 320)">
+    <circle r="24" stroke="#F3D878" stroke-opacity=".75" stroke-width="1.5"/>
+    <circle r="4" fill="#F3D878"/>
+    <path d="M-38 0h12M38 0h12M0 -38v12M0 38v12" stroke="#F3D878" stroke-opacity=".75" stroke-width="1.5"/>
+  </g>
+
+  <g transform="translate(610 384)">
+    <rect x="-140" y="-19" width="280" height="38" fill="#0B0E14" fill-opacity=".75" stroke="#C59B27" stroke-opacity=".8"/>
+    <rect x="-120" y="-10" width="38" height="20" fill="#C59B27"/>
+    <text x="-101" y="4" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="700" fill="#0B0E14">E</text>
+    <text x="10" y="4" font-family="'JetBrains Mono', monospace" font-size="9" fill="#E7ECF5" letter-spacing="2">LIGHT LANTERN</text>
+  </g>
+
+  <g transform="translate(330 420)">
+    <text x="0" y="-6" font-family="'JetBrains Mono', monospace" font-size="8" fill="#D4AF37" letter-spacing="2">OIL</text>
+    <rect x="0" y="2" width="150" height="12" fill="#0B0E14" stroke="#C59B27" stroke-opacity=".7"/>
+    <rect x="3" y="5" width="96" height="6" fill="url(#uiw-gold)"/>
+    <text x="160" y="12" font-family="'JetBrains Mono', monospace" font-size="8" fill="#F3D878">64%</text>
+  </g>
+
+  <g transform="translate(720 420)">
+    <text x="0" y="-6" font-family="'JetBrains Mono', monospace" font-size="8" fill="#D4AF37" letter-spacing="2">SANITY</text>
+    <rect x="0" y="2" width="150" height="12" fill="#0B0E14" stroke="#C59B27" stroke-opacity=".7"/>
+    <rect x="3" y="5" width="62" height="6" fill="#E5252A"/>
+    <text x="160" y="12" font-family="'JetBrains Mono', monospace" font-size="8" fill="#E5252A">41%</text>
+  </g>
+
+  <text x="610" y="530" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="9" fill="#6F7A8C" letter-spacing="2">DESIGNER PREVIEW // 1920 × 1080</text>
+
+  <!-- Right details panel -->
+  <rect x="960" y="42" width="240" height="608" fill="#161A21"/>
+  <path d="M960 42v608" stroke="#2C3340"/>
+  <text x="978" y="72" font-family="'JetBrains Mono', monospace" font-size="9" fill="#D4AF37" letter-spacing="2">DETAILS</text>
+  <g font-family="'JetBrains Mono', monospace" font-size="9" fill="#8A93A6">
+    <text x="978" y="108">NAME</text>
+    <rect x="978" y="116" width="204" height="26" fill="#0E1117" stroke="#3A4352"/>
+    <text x="986" y="133" fill="#E7ECF5">OilGauge</text>
+
+    <text x="978" y="168">ANCHORS</text>
+    <rect x="978" y="176" width="204" height="72" fill="#0E1117" stroke="#3A4352"/>
+    <path d="M1078 212h6M1081 209v6" stroke="#C59B27"/>
+    <text x="1010" y="220" fill="#6F7A8C">Min 0,1 / Max 0,1</text>
+
+    <text x="978" y="280">POSITION</text>
+    <rect x="978" y="288" width="96" height="24" fill="#0E1117" stroke="#3A4352"/>
+    <rect x="1086" y="288" width="96" height="24" fill="#0E1117" stroke="#3A4352"/>
+    <text x="986" y="304" fill="#E7ECF5">X 24</text>
+    <text x="1094" y="304" fill="#E7ECF5">Y −64</text>
+
+    <text x="978" y="342">SIZE</text>
+    <rect x="978" y="350" width="96" height="24" fill="#0E1117" stroke="#3A4352"/>
+    <rect x="1086" y="350" width="96" height="24" fill="#0E1117" stroke="#3A4352"/>
+    <text x="986" y="366" fill="#E7ECF5">150</text>
+    <text x="1094" y="366" fill="#E7ECF5">12</text>
+
+    <text x="978" y="404">COLOR</text>
+    <rect x="978" y="412" width="204" height="26" fill="#C59B27" fill-opacity=".18" stroke="#C59B27"/>
+    <text x="986" y="429" fill="#F3D878">#C59B27</text>
+
+    <text x="978" y="470">VISIBILITY</text>
+    <rect x="978" y="478" width="204" height="26" fill="#0E1117" stroke="#3A4352"/>
+    <text x="986" y="495" fill="#6AD3A2">Visible</text>
+  </g>
+
+  <!-- Footer -->
+  <rect y="600" width="1200" height="50" fill="#0E1117"/>
+  <path d="M0 600h1200" stroke="#2C3340"/>
+  <g font-family="'JetBrains Mono', monospace" font-size="9" fill="#6F7A8C">
+    <text x="18" y="630">Widget: WBP_Lantern_HUD</text>
+    <text x="300" y="630" fill="#6AD3A2">Bindings: 6</text>
+    <text x="1080" y="630" fill="#D4AF37">UI // HUD BREAKDOWN</text>
+  </g>
+</svg>

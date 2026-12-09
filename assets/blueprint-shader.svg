@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 650" fill="none">
+  <defs>
+    <pattern id="sg-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#5A6475" stroke-opacity=".15" stroke-width="1"/>
+      <path d="M 100 0 L 0 0 0 100" fill="none" stroke="#5A6475" stroke-opacity=".24" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="sg-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1A1D24"/>
+      <stop offset="1" stop-color="#14171D"/>
+    </linearGradient>
+    <radialGradient id="sg-orb" cx=".38" cy=".3" r=".72">
+      <stop offset="0" stop-color="#FFF3C4"/>
+      <stop offset=".25" stop-color="#F3D878"/>
+      <stop offset=".55" stop-color="#C59B27"/>
+      <stop offset=".8" stop-color="#7A2F1E"/>
+      <stop offset="1" stop-color="#0B0E14"/>
+    </radialGradient>
+    <filter id="sg-shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#000" flood-opacity=".45"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="650" fill="url(#sg-bg)"/>
+  <rect width="1200" height="650" fill="url(#sg-grid)"/>
+
+  <!-- Toolbar -->
+  <rect width="1200" height="42" fill="#0E1117"/>
+  <path d="M0 42h1200" stroke="#2C3340"/>
+  <g font-family="'JetBrains Mono', monospace" font-size="10" fill="#8A93A6">
+    <text x="18" y="26" fill="#D4AF37" letter-spacing="2">MATERIAL EDITOR // M_EMBER_DISSOLVE</text>
+    <text x="1000" y="26">Stats</text>
+    <text x="1070" y="26" fill="#E5252A">● Preview</text>
+  </g>
+
+  <!-- Node: noise -->
+  <g transform="translate(60 110)" filter="url(#sg-shadow)">
+    <rect width="220" height="106" rx="4" fill="#20242C" stroke="#1F6B4A"/>
+    <rect width="220" height="26" rx="4" fill="#1F6B4A"/>
+    <text x="12" y="18" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="700" fill="#EAF7F1">Noise</text>
+    <text x="12" y="50" font-family="'JetBrains Mono', monospace" font-size="9" fill="#B9C2D0">Position</text>
+    <text x="12" y="72" font-family="'JetBrains Mono', monospace" font-size="9" fill="#B9C2D0">Scale</text>
+    <text x="12" y="94" font-family="'JetBrains Mono', monospace" font-size="9" fill="#6AD3A2">Value</text>
+    <circle cx="0" cy="44" r="5" fill="#8A93A6"/>
+    <circle cx="0" cy="66" r="5" fill="#8A93A6"/>
+    <circle cx="220" cy="88" r="5" fill="#6AD3A2"/>
+  </g>
+
+  <!-- Node: step -->
+  <g transform="translate(370 100)" filter="url(#sg-shadow)">
+    <rect width="210" height="94" rx="4" fill="#20242C" stroke="#1B4D7A"/>
+    <rect width="210" height="26" rx="4" fill="#1B4D7A"/>
+    <text x="12" y="18" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="700" fill="#EAF2FA">Step</text>
+    <text x="12" y="50" font-family="'JetBrains Mono', monospace" font-size="9" fill="#B9C2D0">Edge</text>
+    <text x="12" y="72" font-family="'JetBrains Mono', monospace" font-size="9" fill="#B9C2D0">Value</text>
+    <text x="12" y="90" font-family="'JetBrains Mono', monospace" font-size="9" fill="#6AD3A2">Result</text>
+    <circle cx="0" cy="44" r="5" fill="#8A93A6"/>
+    <circle cx="0" cy="66" r="5" fill="#8A93A6"/>
+    <circle cx="210" cy="84" r="5" fill="#6AD3A2"/>
+  </g>
+
+  <!-- Node: emissive color -->
+  <g transform="translate(370 250)" filter="url(#sg-shadow)">
+    <rect width="210" height="76" rx="4" fill="#20242C" stroke="#6B4A1B"/>
+    <rect width="210" height="26" rx="4" fill="#6B4A1B"/>
+    <text x="12" y="18" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="700" fill="#FBF3DD">Constant3Vector</text>
+    <text x="12" y="48" font-family="'JetBrains Mono', monospace" font-size="9" fill="#B9C2D0">#E5252A</text>
+    <text x="12" y="68" font-family="'JetBrains Mono', monospace" font-size="9" fill="#6AD3A2">RGB</text>
+    <circle cx="210" cy="62" r="5" fill="#6AD3A2"/>
+  </g>
+
+  <!-- Node: multiply -->
+  <g transform="translate(680 150)" filter="url(#sg-shadow)">
+    <rect width="210" height="106" rx="4" fill="#20242C" stroke="#1F6B4A"/>
+    <rect width="210" height="26" rx="4" fill="#1F6B4A"/>
+    <text x="12" y="18" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="700" fill="#EAF7F1">Multiply</text>
+    <text x="12" y="50" font-family="'JetBrains Mono', monospace" font-size="9" fill="#B9C2D0">A</text>
+    <text x="12" y="72" font-family="'JetBrains Mono', monospace" font-size="9" fill="#B9C2D0">B</text>
+    <text x="12" y="94" font-family="'JetBrains Mono', monospace" font-size="9" fill="#6AD3A2">Result</text>
+    <circle cx="0" cy="44" r="5" fill="#8A93A6"/>
+    <circle cx="0" cy="66" r="5" fill="#8A93A6"/>
+    <circle cx="210" cy="88" r="5" fill="#6AD3A2"/>
+  </g>
+
+  <!-- Node: output -->
+  <g transform="translate(950 150)" filter="url(#sg-shadow)">
+    <rect width="205" height="110" rx="4" fill="#20242C" stroke="#7A1A20"/>
+    <rect width="205" height="26" rx="4" fill="#7A1A20"/>
+    <text x="12" y="18" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="700" fill="#FFECEC">Material Output</text>
+    <text x="12" y="50" font-family="'JetBrains Mono', monospace" font-size="9" fill="#B9C2D0">Opacity</text>
+    <text x="12" y="72" font-family="'JetBrains Mono', monospace" font-size="9" fill="#B9C2D0">Emissive</text>
+    <text x="12" y="94" font-family="'JetBrains Mono', monospace" font-size="9" fill="#B9C2D0">Base Color</text>
+    <circle cx="0" cy="44" r="5" fill="#E5252A"/>
+    <circle cx="0" cy="66" r="5" fill="#E5252A"/>
+    <circle cx="0" cy="88" r="5" fill="#E5252A"/>
+  </g>
+
+  <!-- Wires -->
+  <g fill="none" stroke-width="2.2">
+    <path d="M280 198 C 325 198, 325 144, 370 144" stroke="#6AD3A2"/>
+    <path d="M580 184 C 625 184, 625 200, 680 200" stroke="#6AD3A2"/>
+    <path d="M580 312 C 625 312, 625 224, 680 224" stroke="#F3D878"/>
+    <path d="M890 238 C 918 238, 918 194, 950 194" stroke="#6AD3A2"/>
+    <path d="M890 238 C 918 238, 918 216, 950 216" stroke="#6AD3A2" stroke-opacity=".6"/>
+  </g>
+
+  <!-- Preview orb on right bottom -->
+  <g transform="translate(960 380)">
+    <circle cx="70" cy="70" r="94" fill="#000" fill-opacity=".35"/>
+    <circle cx="70" cy="70" r="72" fill="url(#sg-orb)"/>
+    <text x="70" y="176" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="9" fill="#8A93A6" letter-spacing="2">PREVIEW</text>
+  </g>
+
+  <!-- Footer -->
+  <rect y="600" width="1200" height="50" fill="#0E1117"/>
+  <path d="M0 600h1200" stroke="#2C3340"/>
+  <g font-family="'JetBrains Mono', monospace" font-size="9" fill="#6F7A8C">
+    <text x="18" y="630">Material: M_EmberDissolve</text>
+    <text x="320" y="630" fill="#6AD3A2">Shader: Opaque / Masked</text>
+    <text x="1080" y="630" fill="#D4AF37">SHADER GRAPH // EMBED</text>
+  </g>
+</svg>

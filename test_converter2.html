@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Test Converter Using Tool Page</title>
+<style>
+  body { font-family: sans-serif; margin: 20px; }
+  .output { margin: 20px 0; padding: 10px; border: 1px solid #ccc; }
+  iframe { width: 100%; height: 800px; border: 1px solid #333; }
+</style>
+</head>
+<body>
+<h1>Material Graph Converter Test</h1>
+<p>This will load the converter tool page in an iframe and run the sample conversion.</p>
+
+<iframe id="converterFrame" src="tools/material-graph-converter.html"></iframe>
+
+<div class="output" id="output"></div>
+
+<script>
+const iframe = document.getElementById('converterFrame');
+const output = document.getElementById('output');
+
+iframe.onload = function() {
+  console.log('Iframe loaded');
+  const win = iframe.contentWindow;
+
+  // Wait a bit for the page to fully initialize
+  setTimeout(() => {
+    try {
+      // Click the sample button to load the sample data
+      const sampleBtn = win.document.getElementById('sampleBtn');
+      if (sampleBtn) {
+        sampleBtn.click();
+        output.textContent += 'Clicked sample button\n';
+      }
+
+      // Wait for conversion to complete
+      setTimeout(() => {
+        const outputArea = win.document.getElementById('output');
+        if (outputArea && outputArea.value) {
+          try {
+            const result = JSON.parse(outputArea.value);
+            output.textContent += 'Conversion successful!\n\n';
+            output.textContent += JSON.stringify(result.graph, null, 2);
+
+            // Verify specific requirements
+            const nodes = result.graph.nodes;
+            const parameterNode = nodes.find(n => n.kind === 'parameter');
+            const mathNode = nodes.find(n => n.kind === 'math');
+            const textureNode = nodes.find(n => n.kind === 'texture');
+            const knotNode = nodes.find(n => n.kind === 'flow' && n.title !== 'Reroute');
+
+            output.textContent += '\n\n=== VERIFICATION ===\n';
+            output.textContent += 'Parameter node: ' + (parameterNode ? parameterNode.title + ' (kind: ' + parameterNode.kind + ')' : 'NOT FOUND') + '\n';
+            output.textContent += 'Math node: ' + (mathNode ? mathNode.title + ' (kind: ' + mathNode.kind + ')' : 'NOT FOUND') + '\n';
+            output.textContent += 'Texture node: ' + (textureNode ? textureNode.title + ' (kind: ' + textureNode.kind + ')' : 'NOT FOUND') + '\n';
+            output.textContent += 'Knot node title: ' + (knotNode ? knotNode.title : 'NOT FOUND or still "Reroute"') + '\n';
+
+            if (parameterNode && parameterNode.title.includes('Opacity')) {
+              output.textContent += '\n✅ Parameter name "Opacity" preserved correctly\n';
+            }
+
+            if (knotNode && knotNode.title !== 'Reroute') {
+              output.textContent += '✅ Knot renamed from "Reroute" to "' + knotNode.title + '"\n';
+            }
+
+          } catch (e) {
+            output.textContent += 'Error parsing output: ' + e.message;
+          }
+        } else {
+          output.textContent += 'No output generated yet. Check the iframe console.\n';
+        }
+      }, 1000);
+    } catch (e) {
+      output.textContent += 'Error: ' + e.message + '\n' + e.stack;
+    }
+  }, 500);
+};
+</script>
+</body>
+</html>

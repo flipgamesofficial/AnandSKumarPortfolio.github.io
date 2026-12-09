@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <defs>
+    <linearGradient id="mech-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0B0E14"/>
+      <stop offset=".55" stop-color="#121824"/>
+      <stop offset="1" stop-color="#1A2130"/>
+    </linearGradient>
+    <linearGradient id="mech-gold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#C59B27"/>
+      <stop offset=".5" stop-color="#F3D878"/>
+      <stop offset="1" stop-color="#C59B27"/>
+    </linearGradient>
+    <radialGradient id="mech-glow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#E5252A" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#E5252A" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="mech-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#D4AF37" stroke-opacity=".09" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="800" height="500" fill="url(#mech-bg)"/>
+  <rect width="800" height="500" fill="url(#mech-grid)"/>
+
+  <!-- Faint background title -->
+  <text x="32" y="438" font-family="'Oxanium', Arial, sans-serif" font-weight="800" font-size="150" fill="#D4AF37" opacity=".045" letter-spacing="8">MECH</text>
+
+  <!-- Corner brackets -->
+  <path d="M24 24h46M24 24v46M776 24h-46M776 24v46M24 476h46M24 476v-46M776 476h-46M776 476v-46" stroke="#C59B27" stroke-opacity=".6" stroke-width="2"/>
+
+  <!-- HUD labels -->
+  <text x="54" y="48" font-family="'JetBrains Mono', monospace" font-size="11" fill="#D4AF37" letter-spacing="3">SYS // MECHANICS</text>
+  <text x="746" y="48" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="10" fill="#8A93A6" letter-spacing="2">TICK 8.33ms</text>
+
+  <!-- Ground plane -->
+  <path d="M0 372 L800 312" stroke="#D4AF37" stroke-opacity=".22" stroke-width="1"/>
+  <path d="M0 416 L800 356" stroke="#D4AF37" stroke-opacity=".12" stroke-width="1"/>
+
+  <!-- Grapple trajectory -->
+  <path d="M150 400 C 260 190, 420 120, 646 158" stroke="url(#mech-gold)" stroke-width="2.5" stroke-dasharray="10 9" stroke-linecap="round"/>
+  <circle cx="150" cy="400" r="46" fill="url(#mech-glow)"/>
+  <circle cx="646" cy="158" r="26" fill="url(#mech-glow)"/>
+
+  <!-- Anchor node -->
+  <g transform="translate(646 158)">
+    <circle r="17" fill="#0B0E14" stroke="#E5252A" stroke-width="2.5"/>
+    <circle r="6" fill="#E5252A"/>
+    <path d="M-32 0h-12M32 0h12M0 -32v-12M0 32v12" stroke="#E5252A" stroke-width="1.6" stroke-opacity=".8"/>
+  </g>
+
+  <!-- Player capsule -->
+  <g transform="translate(150 400)">
+    <rect x="-18" y="-42" width="36" height="62" rx="17" fill="#151B26" stroke="#D4AF37" stroke-width="2.5"/>
+    <circle cy="-18" r="7" fill="#F3D878"/>
+    <path d="M-18 12h36" stroke="#C59B27" stroke-opacity=".7"/>
+    <line x1="0" y1="-52" x2="0" y2="-94" stroke="#E5252A" stroke-width="2" stroke-dasharray="4 5"/>
+    <circle cy="-100" r="4" fill="#E5252A"/>
+    <text x="0" y="48" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10" fill="#C59B27" letter-spacing="1.5">PLAYER_01</text>
+  </g>
+
+  <!-- Velocity vectors -->
+  <g stroke="#E5252A" stroke-width="2" stroke-linecap="round">
+    <line x1="196" y1="360" x2="250" y2="330"/>
+    <path d="M250 330l-12 1M250 330l-4-11" stroke-width="1.6"/>
+  </g>
+  <text x="256" y="326" font-family="'JetBrains Mono', monospace" font-size="10" fill="#E5252A">V = 14.2</text>
+
+  <!-- Data readouts -->
+  <g font-family="'JetBrains Mono', monospace" font-size="10" fill="#8A93A6" letter-spacing="1">
+    <text x="54" y="342">STATE: <tspan fill="#F3D878">SWING</tspan></text>
+    <text x="54" y="360">CABLE LEN: <tspan fill="#F3D878">12.40m</tspan></text>
+    <text x="54" y="378">IMPULSE: <tspan fill="#E5252A">ON</tspan></text>
+  </g>
+
+  <!-- Crosshair -->
+  <g transform="translate(690 402)" stroke="#C59B27" stroke-width="1.4" opacity=".7">
+    <circle r="16"/>
+    <path d="M-26 0h12M26 0h12M0 -26v12M0 26v12"/>
+  </g>
+</svg>

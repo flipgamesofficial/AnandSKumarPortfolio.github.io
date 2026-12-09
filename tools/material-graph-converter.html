@@ -1,0 +1,2015 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unreal Material Graph → Systems Blueprint Converter</title>
+<style>
+  :root {
+    --bg: #080a0f;
+    --panel: #0d121a;
+    --panel-2: #10161f;
+    --line: rgba(212, 175, 55, 0.18);
+    --line-strong: rgba(212, 175, 55, 0.36);
+    --gold: #d4af37;
+    --gold-bright: #f0d062;
+    --text: #c8d0dd;
+    --muted: #7c8798;
+    --danger: #e06c75;
+    --ok: #7ab648;
+    --mono: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+    --ui: "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--text);
+    background:
+      radial-gradient(1100px 500px at 8% -10%, rgba(212, 175, 55, 0.08), transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, rgba(74, 134, 216, 0.05), transparent 55%),
+      var(--bg);
+    font-family: var(--ui);
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  header {
+    padding: 26px clamp(16px, 4vw, 52px) 22px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 8px;
+    color: var(--gold);
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  .eyebrow::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--gold-bright);
+    box-shadow: 0 0 8px rgba(212, 175, 55, 0.7);
+  }
+
+  h1 {
+    margin: 0;
+    color: #f4f6fb;
+    font-size: clamp(22px, 3vw, 34px);
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+
+  .lede {
+    max-width: 78ch;
+    margin: 10px 0 0;
+    color: var(--muted);
+  }
+
+  .lede strong { color: var(--text); font-weight: 600; }
+
+  main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 18px;
+    padding: 18px clamp(16px, 4vw, 52px) 52px;
+    align-items: start;
+  }
+
+  .panel {
+    border: 1px solid var(--line);
+    background: linear-gradient(180deg, rgba(19, 25, 35, 0.9), rgba(11, 15, 22, 0.94));
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.28);
+  }
+
+  .panel__head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--line);
+    background: rgba(212, 175, 55, 0.035);
+  }
+
+  .panel__head h2 {
+    margin: 0;
+    color: var(--gold-bright);
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .panel__head .hint {
+    margin-left: auto;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.05em;
+  }
+
+  .panel__body { padding: 14px; }
+
+  .field { margin-bottom: 12px; }
+
+  .field > label {
+    display: block;
+    margin-bottom: 5px;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  input[type="text"],
+  textarea {
+    width: 100%;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 2px;
+    background: #080b11;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 12px;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  input[type="text"] { padding: 9px 10px; }
+
+  textarea {
+    padding: 11px;
+    line-height: 1.55;
+    resize: vertical;
+  }
+
+  input[type="text"]:focus,
+  textarea:focus {
+    border-color: var(--line-strong);
+    box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.08);
+  }
+
+  #source { min-height: 360px; }
+
+  .options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .options .field { margin: 0; }
+
+  .checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin: 2px 0 14px;
+    padding: 10px;
+    border: 1px dashed rgba(255, 255, 255, 0.1);
+  }
+
+  .check {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .check input {
+    width: 13px;
+    height: 13px;
+    margin: 0;
+    accent-color: var(--gold);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 34px;
+    padding: 0 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: 2px;
+    background: rgba(212, 175, 55, 0.08);
+    color: var(--gold-bright);
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .btn:hover { background: var(--gold-bright); color: #0b0e14; border-color: var(--gold-bright); }
+
+  .btn--primary {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: #0b0e14;
+  }
+
+  .btn--primary:hover { background: var(--gold-bright); }
+
+  .btn--ghost {
+    border-color: rgba(255, 255, 255, 0.14);
+    background: transparent;
+    color: var(--muted);
+  }
+
+  .btn--ghost:hover { border-color: var(--line-strong); background: rgba(212, 175, 55, 0.08); color: var(--gold-bright); }
+
+  .status {
+    min-height: 20px;
+    margin-top: 10px;
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+
+  .status.is-error { color: var(--danger); }
+  .status.is-ok { color: var(--ok); }
+
+  .stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .stat {
+    padding: 5px 9px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.02);
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+  }
+
+  .stat b {
+    margin-right: 3px;
+    color: var(--gold-bright);
+    font-size: 11px;
+  }
+
+  .preview-wrap {
+    position: relative;
+    height: clamp(340px, 52vh, 520px);
+    overflow: hidden;
+    background-color: #0a0e15;
+    background-image: radial-gradient(circle at 1px 1px, rgba(154, 165, 184, 0.14) 1px, transparent 0);
+    background-size: 22px 22px;
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .preview-wrap.is-panning { cursor: grabbing; }
+
+  .preview-wrap svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    user-select: none;
+  }
+
+  .preview-wrap text { pointer-events: none; }
+
+  .preview-tools {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: auto;
+  }
+
+  .preview-tools button {
+    display: grid;
+    place-items: center;
+    min-width: 27px;
+    height: 25px;
+    padding: 0 8px;
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    background: rgba(212, 175, 55, 0.05);
+    color: var(--gold-bright);
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .preview-tools button:hover { background: var(--gold-bright); color: #0b0e14; }
+
+  .warnings {
+    padding: 10px 14px;
+    border-top: 1px solid var(--line);
+    color: #d7a55a;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    line-height: 1.5;
+  }
+
+  .warnings:empty { display: none; }
+
+  .warnings ul { margin: 0; padding-left: 16px; }
+
+  .output-panel { grid-column: 1 / -1; }
+
+  #output {
+    min-height: 320px;
+    max-height: 620px;
+    white-space: pre;
+  }
+
+  .output-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .output-foot code {
+    padding: 1px 5px;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    background: #080b11;
+    color: var(--gold-bright);
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+
+  .bp-node__body { fill: #161b26; stroke: #2b3342; stroke-width: 1; }
+  .bp-node__title { fill: #f4f6fb; font-family: "Oxanium", var(--ui); font-size: 13px; font-weight: 700; }
+  .bp-pin__label { fill: #aab4c4; font-family: var(--mono); font-size: 10.5px; }
+  .bp-comment__body {
+    fill: rgba(212, 175, 55, 0.035);
+    stroke: rgba(212, 175, 55, 0.2);
+    stroke-width: 1;
+    stroke-dasharray: 5 5;
+  }
+  .bp-comment__title {
+    fill: rgba(229, 197, 91, 0.62);
+    font-family: "Oxanium", var(--ui);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 1000px) {
+    main { grid-template-columns: minmax(0, 1fr); }
+    .options { grid-template-columns: 1fr; }
+    #source { min-height: 260px; }
+  }
+
+  @media (max-width: 620px) {
+    header { padding-top: 20px; }
+    .panel__head .hint { display: none; }
+    .preview-wrap { height: 320px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <p class="eyebrow">Systems &amp; Craft Breakdowns · Local Tool</p>
+  <h1>Unreal Material Graph → Portfolio Blueprint</h1>
+  <p class="lede">
+    In the Unreal Material Editor, select the nodes you want and press <strong>Ctrl+C</strong>,
+    then paste the copied text below. The converter builds the <code>nodes</code>, <code>wires</code>
+    and <code>comments</code> used by the in-page blueprint viewer — no BlueprintUE or external embed.
+  </p>
+</header>
+
+<main>
+  <section class="panel">
+    <div class="panel__head">
+      <h2>01 · Source</h2>
+      <span class="hint">Ctrl+V your Material Editor copy</span>
+    </div>
+    <div class="panel__body">
+      <div class="field">
+        <label for="source">Unreal material graph dump</label>
+        <textarea id="source" spellcheck="false" placeholder="Begin Object Class=/Script/UnrealEd.MaterialGraphNode Name=&quot;MaterialGraphNode_0&quot;&#10;   Begin Object Class=/Script/UnrealEd.MaterialGraphNode_Pin Name=&quot;MaterialGraphNode_Pin_0&quot;&#10;      PinName=&quot;Base Color&quot;&#10;      LinkedTo=(MaterialGraphNode_3 1A2B3C4D5E6F7A8B,)&#10;      PinType=(PinCategory=&quot;materialinput&quot;)&#10;   End Object&#10;   ..."></textarea>
+      </div>
+
+      <div class="options">
+        <div class="field">
+          <label for="titleInput">Graph title</label>
+          <input id="titleInput" type="text" value="MPP_Cel · Material Graph">
+        </div>
+        <div class="field">
+          <label for="captionInput">Caption (optional)</label>
+          <input id="captionInput" type="text" placeholder="Generated from an Unreal material graph export.">
+        </div>
+      </div>
+
+      <div class="checks">
+        <label class="check"><input id="optComments" type="checkbox" checked> Include comment boxes</label>
+        <label class="check"><input id="optKnots" type="checkbox"> Keep reroute knots</label>
+        <label class="check"><input id="optUnconnected" type="checkbox" checked> Keep unconnected nodes</label>
+        <label class="check"><input id="optMedia" type="checkbox" checked> Output full media item</label>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn btn--primary" id="convertBtn">Convert graph</button>
+        <button type="button" class="btn btn--ghost" id="fileBtn">Load .copy file</button>
+        <input type="file" id="fileInput" accept=".copy,.txt,.t3d,text/plain" hidden>
+        <button type="button" class="btn btn--ghost" id="sampleBtn">Load sample</button>
+        <button type="button" class="btn btn--ghost" id="clearBtn">Clear</button>
+      </div>
+
+      <div class="status" id="status" role="status" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel__head">
+      <h2>02 · Preview</h2>
+      <div class="preview-tools">
+        <button type="button" data-preview-action="out" aria-label="Zoom out">−</button>
+        <button type="button" data-preview-action="fit" aria-label="Fit graph">Fit</button>
+        <button type="button" data-preview-action="in" aria-label="Zoom in">+</button>
+      </div>
+    </div>
+    <div class="stats" id="stats">
+      <span class="stat"><b>0</b>Nodes</span>
+      <span class="stat"><b>0</b>Wires</span>
+      <span class="stat"><b>0</b>Comments</span>
+    </div>
+    <div class="preview-wrap" id="previewWrap" tabindex="0" aria-label="Material graph preview. Drag to pan, Ctrl + scroll to zoom.">
+      <div class="preview-empty" style="display:grid;place-items:center;height:100%;color:#5f6a7c;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;">
+        Paste a graph and press Convert
+      </div>
+    </div>
+    <div class="warnings" id="warnings"></div>
+  </section>
+
+  <section class="panel output-panel">
+    <div class="panel__head">
+      <h2>03 · Generated media object</h2>
+      <div class="preview-tools">
+        <button type="button" id="copyBtn">Copy</button>
+        <button type="button" id="downloadBtn">Download .json</button>
+      </div>
+    </div>
+    <div class="panel__body">
+      <textarea id="output" readonly spellcheck="false" placeholder="The generated JavaScript object appears here."></textarea>
+      <div class="output-foot">
+        Paste it inside the <code>media: [ ... ]</code> array of the matching entry in
+        <code>systems-data.js</code>. Quoted JSON keys are valid JavaScript.
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ======================================================================
+     T3D PARSER
+     ====================================================================== */
+
+  var BEGIN_RE = /^\s*Begin\s+Object\s+(?:Class=(?:"([^"]+)"|'([^']+)'|([^\s]+))\s+)?Name=(?:"([^"]*)"|'([^']*)'|([^\s]+))/i;
+  var END_RE = /^\s*End\s+Object\b/i;
+
+  function addProperty(object, key, value) {
+    if (object.props[key] === undefined) {
+      object.props[key] = value;
+    } else if (Array.isArray(object.props[key])) {
+      object.props[key].push(value);
+    } else {
+      object.props[key] = [object.props[key], value];
+    }
+  }
+
+  function isBalanced(value) {
+    var depth = 0;
+    var quote = '';
+    for (var i = 0; i < value.length; i += 1) {
+      var ch = value.charAt(i);
+      if (quote) {
+        if (ch === '\\') { i += 1; continue; }
+        if (ch === quote) quote = '';
+        continue;
+      }
+      if (ch === '"' || ch === "'") quote = ch;
+      else if (ch === '(') depth += 1;
+      else if (ch === ')') depth -= 1;
+    }
+    return depth <= 0 && !quote;
+  }
+
+  function parseT3D(text) {
+    var lines = String(text || '').replace(/\r\n?/g, '\n').split('\n');
+    var root = { class: '', name: '', props: {}, children: [] };
+    var stack = [root];
+    var i = 0;
+
+    while (i < lines.length) {
+      var raw = lines[i];
+      var line = raw.trim();
+
+      if (!line || line.charAt(0) === ';') { i += 1; continue; }
+
+      var begin = BEGIN_RE.exec(raw);
+      if (begin) {
+        var obj = {
+          class: begin[1] || begin[2] || begin[3] || '',
+          name: begin[4] || begin[5] || begin[6] || '',
+          props: {},
+          children: []
+        };
+        stack[stack.length - 1].children.push(obj);
+        stack.push(obj);
+        i += 1;
+        continue;
+      }
+
+      if (END_RE.test(raw)) {
+        if (stack.length > 1) stack.pop();
+        i += 1;
+        continue;
+      }
+
+      // Pins are written as an inline property list, so the first "=" inside
+      // the parentheses is not a property separator.
+      var pinLine = /^\s*CustomProperties\s+Pin\s+(\(.*)$/i.exec(raw);
+      if (pinLine) {
+        var pinValue = pinLine[1];
+        while (!isBalanced(pinValue) && i + 1 < lines.length) {
+          i += 1;
+          pinValue += '\n' + lines[i];
+        }
+        addProperty(stack[stack.length - 1], 'CustomProperties Pin', pinValue);
+        i += 1;
+        continue;
+      }
+
+      var eq = raw.indexOf('=');
+      if (eq === -1) { i += 1; continue; }
+
+      var key = raw.slice(0, eq).trim();
+      if (!key) { i += 1; continue; }
+
+      var value = raw.slice(eq + 1).trim();
+      while (!isBalanced(value) && i + 1 < lines.length) {
+        i += 1;
+        value += '\n' + lines[i];
+      }
+
+      addProperty(stack[stack.length - 1], key, value);
+      i += 1;
+    }
+
+    return root;
+  }
+
+  // Unreal writes each pin as an inline property list:
+  // CustomProperties Pin (PinId=...,PinName="A",...,LinkedTo=(MaterialGraphNode_0 GUID,),...)
+  function splitTopLevel(value, separator) {
+    var parts = [];
+    var depth = 0;
+    var quote = '';
+    var start = 0;
+
+    for (var i = 0; i < value.length; i += 1) {
+      var ch = value.charAt(i);
+      if (quote) {
+        if (ch === '\\') { i += 1; continue; }
+        if (ch === quote) quote = '';
+        continue;
+      }
+      if (ch === '"' || ch === "'") { quote = ch; continue; }
+      if (ch === '(' || ch === '[' || ch === '{') depth += 1;
+      else if (ch === ')' || ch === ']' || ch === '}') depth -= 1;
+      else if (ch === separator && depth === 0) {
+        parts.push(value.slice(start, i));
+        start = i + 1;
+      }
+    }
+
+    parts.push(value.slice(start));
+    return parts;
+  }
+
+  function indexOfTopLevel(value, needle) {
+    var depth = 0;
+    var quote = '';
+
+    for (var i = 0; i < value.length; i += 1) {
+      var ch = value.charAt(i);
+      if (quote) {
+        if (ch === '\\') { i += 1; continue; }
+        if (ch === quote) quote = '';
+        continue;
+      }
+      if (ch === '"' || ch === "'") { quote = ch; continue; }
+      if (ch === '(' || ch === '[' || ch === '{') depth += 1;
+      else if (ch === ')' || ch === ']' || ch === '}') depth -= 1;
+      else if (ch === needle && depth === 0) return i;
+    }
+
+    return -1;
+  }
+
+  function parseInlineProperties(value) {
+    var text = String(value == null ? '' : value).trim();
+    if (text.charAt(0) === '(' && text.charAt(text.length - 1) === ')') {
+      text = text.slice(1, -1);
+    }
+
+    var props = {};
+    splitTopLevel(text, ',').forEach(function (part) {
+      var eq = indexOfTopLevel(part, '=');
+      if (eq === -1) return;
+      var key = part.slice(0, eq).trim();
+      if (!key) return;
+      props[key] = part.slice(eq + 1).trim();
+    });
+    return props;
+  }
+
+  function collectPins(object) {
+    var pins = [];
+
+    object.children.forEach(function (child) {
+      if (isPinObject(child)) pins.push({ props: child.props });
+    });
+
+    var inline = object.props['CustomProperties Pin'];
+    if (inline != null) {
+      if (!Array.isArray(inline)) inline = [inline];
+      inline.forEach(function (value) {
+        pins.push({ props: parseInlineProperties(value) });
+      });
+    }
+
+    return pins;
+  }
+
+  function walk(object, visit) {
+    object.children.forEach(function (child) {
+      visit(child);
+      walk(child, visit);
+    });
+  }
+
+  function shortClass(className) {
+    var parts = String(className || '').split(/[./]/);
+    return parts[parts.length - 1] || '';
+  }
+
+  function unquote(value) {
+    var text = String(value == null ? '' : value).trim();
+    if ((text.charAt(0) === '"' && text.charAt(text.length - 1) === '"') ||
+        (text.charAt(0) === "'" && text.charAt(text.length - 1) === "'")) {
+      text = text.slice(1, -1);
+    }
+    return text
+      .replace(/\\n/g, '\n')
+      .replace(/\\r/g, '')
+      .replace(/\\"/g, '"')
+      .replace(/\\\\/g, '\\');
+  }
+
+  function readNumber(object, key, fallback) {
+    if (!object || !object.props || object.props[key] == null) return fallback;
+    var number = Number(object.props[key]);
+    return Number.isFinite(number) ? number : fallback;
+  }
+
+  function getExpression(object) {
+    var candidates = [];
+    object.children.forEach(function (child) {
+      if (shortClass(child.class).indexOf('MaterialExpression') === 0 || /^MaterialExpression/.test(child.name)) {
+        candidates.push(child);
+      }
+    });
+
+    // Unreal writes an empty class stub followed by a second object holding the
+    // expression properties, so prefer the richer copy.
+    for (var i = 0; i < candidates.length; i += 1) {
+      if (Object.keys(candidates[i].props).length) return candidates[i];
+    }
+    return candidates[0] || null;
+  }
+
+  function getExpressionClass(object) {
+    var expression = getExpression(object);
+    if (expression && expression.class) return expression.class;
+
+    for (var i = 0; i < object.children.length; i += 1) {
+      var cls = shortClass(object.children[i].class);
+      if (cls.indexOf('MaterialExpression') === 0) return cls;
+    }
+
+    if (expression) return shortClass(expression.name).replace(/_\d+$/, '');
+    return '';
+  }
+
+  function getEditorPosition(object) {
+    var expression = getExpression(object);
+    return {
+      x: readNumber(object, 'NodePosX', readNumber(expression, 'MaterialExpressionEditorX', readNumber(object, 'MaterialExpressionEditorX', 0))),
+      y: readNumber(object, 'NodePosY', readNumber(expression, 'MaterialExpressionEditorY', readNumber(object, 'MaterialExpressionEditorY', 0)))
+    };
+  }
+
+  function isPinObject(object) {
+    var cls = shortClass(object.class);
+    return cls === 'MaterialGraphNode_Pin' || /^MaterialGraphNode_Pin_/.test(object.name);
+  }
+
+  function isRootObject(object) {
+    return /^MaterialGraphNode_Root(?:_|$)/.test(object.name);
+  }
+
+  function isKnotObject(object) {
+    return /^MaterialGraphNode_Knot(?:_|$)/.test(object.name);
+  }
+
+  function isCommentObject(object) {
+    return /^MaterialGraphNode_Comment(?:_|$)/.test(object.name) ||
+      shortClass(object.class) === 'MaterialGraphNode_Comment';
+  }
+
+  function isGraphNodeObject(object) {
+    if (!object || isPinObject(object)) return false;
+    if (shortClass(object.class).indexOf('MaterialExpression') === 0) return false;
+    return shortClass(object.class) === 'MaterialGraphNode' || /^MaterialGraphNode_/.test(object.name);
+  }
+
+  function parseLinkEntries(value) {
+    var text = String(value || '');
+    var entries = [];
+    var re = /(MaterialGraphNode_[A-Za-z0-9_]+)\s+([0-9A-Fa-f]{32})/g;
+    var match;
+
+    while ((match = re.exec(text))) {
+      entries.push({ node: match[1], pinGuid: match[2].toUpperCase() });
+    }
+
+    // Older dumps only record the node name, so fall back to that.
+    if (!entries.length) {
+      var nameRe = /MaterialGraphNode_[A-Za-z0-9_]+/g;
+      while ((match = nameRe.exec(text))) entries.push({ node: match[0], pinGuid: null });
+    }
+
+    return entries;
+  }
+
+  function parseLinks(value) {
+    return parseLinkEntries(value).map(function (entry) { return entry.node; });
+  }
+
+  function pinIsHidden(pin) {
+    return /^true$/i.test(String(pin.props.bHidden || '').trim()) ||
+      /^true$/i.test(String(pin.props.bNotConnectable || '').trim());
+  }
+
+  function pinDirection(pin) {
+    var raw = pin.props.Direction || pin.props.PinDirection || pin.props.bOutput || pin.props.bIsOutput || '';
+    var text = unquote(raw).toLowerCase();
+    if (text.indexOf('output') !== -1 || text === 'true' || text === '1') return 'out';
+    return 'in';
+  }
+
+  function rawPinType(pin) {
+    if (pin.props['PinType.PinCategory'] != null) {
+      return unquote(pin.props['PinType.PinCategory']);
+    }
+    var value = String(pin.props.PinType || pin.props.PinCategory || '');
+    var match = /PinCategory\s*=\s*"?([^",)]+)"?/i.exec(value);
+    if (match) return match[1].trim();
+    match = /^\s*\(?\s*"?([A-Za-z0-9_]+)"?/.exec(value);
+    return match ? match[1] : '';
+  }
+
+  function rawPinSubType(pin) {
+    if (pin.props['PinType.PinSubCategory'] != null) {
+      return unquote(pin.props['PinType.PinSubCategory']);
+    }
+    var value = String(pin.props.PinType || '');
+    var match = /PinSubCategory\s*=\s*"?([^",)]*)"?/i.exec(value);
+    return match ? match[1].trim() : '';
+  }
+
+  function pinScriptType(pin, className) {
+    var category = String(rawPinType(pin) || '').toLowerCase();
+    var sub = String(rawPinSubType(pin) || '').toLowerCase();
+
+    if (category === 'mask') {
+      if (sub === 'rgba' || sub === 'rgb' || sub === 'color' || sub === 'vector') return 'vector';
+      if (/red|green|blue|alpha/.test(sub)) return 'float';
+      return inferOutputType(className);
+    }
+
+    if (category === 'materialinput') return 'material';
+    return mapPinType(category) || inferOutputType(className);
+  }
+
+  var TYPE_MAP = {
+    exec: 'exec',
+    boolean: 'boolean',
+    bool: 'boolean',
+    staticbool: 'boolean',
+    float: 'float',
+    float1: 'float',
+    scalar: 'float',
+    double: 'float',
+    int: 'int',
+    int32: 'int',
+    integer: 'int',
+    string: 'string',
+    name: 'name',
+    text: 'string',
+    object: 'object',
+    class: 'object',
+    struct: 'struct',
+    vector: 'vector',
+    vector2: 'vector',
+    vector3: 'vector',
+    vector4: 'vector',
+    float2: 'vector',
+    float3: 'vector',
+    float4: 'vector',
+    linearcolor: 'vector',
+    color: 'vector',
+    rotator: 'vector',
+    texture: 'texture',
+    texture2d: 'texture',
+    texturecube: 'texture',
+    texture2darray: 'texture',
+    textureobject: 'texture',
+    material: 'material',
+    materialinput: 'material',
+    materialattributes: 'material',
+    required: 'material',
+    optional: 'material'
+  };
+
+  function mapPinType(rawType) {
+    var key = String(rawType || '').toLowerCase().replace(/[^a-z0-9_]/g, '');
+    if (!key) return '';
+    if (TYPE_MAP[key]) return TYPE_MAP[key];
+    if (key.indexOf('bool') !== -1) return 'boolean';
+    if (key.indexOf('texture') !== -1) return 'texture';
+    if (key.indexOf('int') !== -1) return 'int';
+    if (key.indexOf('string') !== -1) return 'string';
+    if (key.indexOf('float') !== -1) return /\d/.test(key) ? 'vector' : 'float';
+    if (key.indexOf('vector') !== -1 || key.indexOf('color') !== -1) return 'vector';
+    if (key.indexOf('material') !== -1) return 'material';
+    if (key.indexOf('object') !== -1) return 'object';
+    return 'material';
+  }
+
+  function expressionName(className) {
+    return shortClass(className).replace(/^MaterialExpression/, '');
+  }
+
+  function inferOutputType(className) {
+    var name = expressionName(className);
+
+    if (/TextureSample|TextureObject|Texture2D|SceneTexture|SpriteTexture|CurveAtlasRowParameter/i.test(name)) return 'texture';
+    if (/StaticBool|StaticSwitch/i.test(name)) return 'boolean';
+
+    if (/Constant2Vector|Constant3Vector|Constant4Vector|VectorParameter|VertexNormal|VertexTangent|VertexBinormal|PixelNormal|CameraVector|ReflectionVector|LightVector|WorldPosition|ObjectPosition|ActorPosition|WorldNormal|Fresnel|AppendVector|ComponentMask|CrossProduct|Transform|Panner|Rotator|VertexColor|ParticleColor|ScreenPosition|ViewSize|LightmapUVs|Decal|SphereMask|Noise|Voronoi|BumpOffset|Parallax/i.test(name)) {
+      return 'vector';
+    }
+
+    if (/Constant|ScalarParameter|Time|Sine|Cosine|Fmod|Fraction|Power|DotProduct|Distance|OneMinus|Saturate|Clamp|Abs|Floor|Ceil|Round|SquareRoot|Length|Min|Max|Add|Subtract|Multiply|Divide|Lerp|Step|SmoothStep|If|Switch|PixelDepth|SceneDepth/i.test(name)) {
+      return 'float';
+    }
+
+    return 'material';
+  }
+
+  var TITLE_ALIASES = {
+    Constant: 'Constant',
+    Constant2Vector: 'Constant 2 Vector',
+    Constant3Vector: 'Constant 3 Vector',
+    Constant4Vector: 'Constant 4 Vector',
+    ScalarParameter: 'Scalar Parameter',
+    VectorParameter: 'Vector Parameter',
+    TextureSample: 'Texture Sample',
+    TextureSampleParameter2D: 'Texture Sample 2D',
+    TextureSampleParameterCube: 'Texture Sample Cube',
+    TextureObjectParameter: 'Texture Object Parameter',
+    VertexNormalWS: 'Vertex Normal WS',
+    PixelNormalWS: 'Pixel Normal WS',
+    CameraVectorWS: 'Camera Vector WS',
+    WorldPosition: 'World Position',
+    ObjectPositionWS: 'Object Position WS',
+    ActorPositionWS: 'Actor Position WS',
+    LightVectorWS: 'Light Vector WS',
+    ReflectionVectorWS: 'Reflection Vector WS',
+    ScreenPosition: 'Screen Position',
+    TextureCoordinate: 'Texture Coordinate',
+    Panner: 'Panner',
+    Rotator: 'Rotator',
+    Fresnel: 'Fresnel',
+    ComponentMask: 'Component Mask',
+    AppendVector: 'Append Vector',
+    DotProduct: 'Dot Product',
+    CrossProduct: 'Cross Product',
+    OneMinus: 'One Minus',
+    Power: 'Power',
+    Fmod: 'Fmod',
+    Fraction: 'Fraction',
+    SquareRoot: 'Square Root',
+    SmoothStep: 'Smooth Step',
+    StaticSwitchParameter: 'Static Switch Parameter',
+    StaticBoolParameter: 'Static Bool Parameter'
+  };
+
+  function expressionTitle(className, props) {
+    var name = expressionName(className);
+    var base = TITLE_ALIASES[name] || name
+      .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+      .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    var parameter = '';
+    Object.keys(props || {}).some(function (key) {
+      if (/ParameterName$/.test(key) && props[key]) {
+        parameter = unquote(props[key]);
+        return true;
+      }
+      return false;
+    });
+
+    if (!parameter && /Parameter/.test(name) && props && props.ParameterName) {
+      parameter = unquote(props.ParameterName);
+    }
+
+    if (!parameter && /TextureSample/.test(name) && props && props.Texture) {
+      parameter = shortClass(unquote(props.Texture)).replace(/^[A-Za-z0-9_]+'/, '').replace(/'$/, '');
+    }
+
+    return parameter && base !== parameter ? base + ': ' + parameter : base;
+  }
+
+  function nodeKind(className, isRoot) {
+    if (isRoot) return 'material';
+    var name = expressionName(className);
+    if (/Parameter/i.test(name)) return 'parameter';
+    if (/Constant/i.test(name)) return 'get';
+    if (/TextureSample|TextureObject/i.test(name)) return 'texture';
+    if (/Custom|FunctionCall/i.test(name)) return 'macro';
+    if (/Add|Subtract|Multiply|Divide|Lerp|Clamp|Saturate|Abs|Floor|Ceil|Round|SquareRoot|Power|DotProduct|Distance|Length|Min|Max|OneMinus|Append|ComponentMask/i.test(name)) return 'math';
+    if (/If|Switch|StaticSwitch/i.test(name)) return 'flow';
+    return 'function';
+  }
+
+  function slugify(value, fallback) {
+    var slug = String(value || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '_')
+      .replace(/^_+|_+$/g, '');
+    return slug || fallback;
+  }
+
+  function makeResolver(byName, keepKnots) {
+    if (keepKnots) {
+      return function (link) {
+        var name = typeof link === 'string' ? link : link.node;
+        var pinGuid = typeof link === 'string' ? null : link.pinGuid;
+        return byName.has(name) ? { name: name, pinGuid: pinGuid } : null;
+      };
+    }
+
+    var cache = {};
+    return function resolve(link, seen) {
+      var name = typeof link === 'string' ? link : link.node;
+      var pinGuid = typeof link === 'string' ? null : link.pinGuid;
+      if (cache[name]) return cache[name];
+
+      var object = byName.get(name);
+      if (!object) return null;
+      if (!isKnotObject(object)) return { name: name, pinGuid: pinGuid };
+
+      seen = seen || {};
+      if (seen[name]) return null;
+      seen[name] = true;
+
+      var pins = collectPins(object);
+      for (var i = 0; i < pins.length; i += 1) {
+        if (pinDirection(pins[i]) === 'out') continue;
+        var entries = parseLinkEntries(pins[i].props.LinkedTo);
+        for (var j = 0; j < entries.length; j += 1) {
+          var upstream = resolve(entries[j], Object.assign({}, seen));
+          if (upstream) {
+            cache[name] = upstream;
+            return upstream;
+          }
+        }
+      }
+      return null;
+    };
+  }
+
+  /* ======================================================================
+     CONVERTER
+     ====================================================================== */
+
+  function convert(text, options) {
+    var root = parseT3D(text);
+    var objects = [];
+    walk(root, function (object) { objects.push(object); });
+
+    var graphObjects = objects.filter(isGraphNodeObject);
+    if (!graphObjects.length) {
+      throw new Error('No MaterialGraphNode blocks found. Copy the nodes from the Unreal Material Editor and paste the copied text here.');
+    }
+
+    var warnings = [];
+    var byName = new Map();
+    graphObjects.forEach(function (object) {
+      if (!byName.has(object.name)) byName.set(object.name, object);
+    });
+
+    var nodes = [];
+    var comments = [];
+    var nodeByOuterName = new Map();
+    var usedIds = new Set();
+    var knotCount = 0;
+
+    function uniqueId(base) {
+      var id = base;
+      var n = 2;
+      while (usedIds.has(id)) {
+        id = base + '_' + n;
+        n += 1;
+      }
+      usedIds.add(id);
+      return id;
+    }
+
+    function uniquePinId(pin, fallback, used) {
+      var base = slugify(pin.props.PinName, fallback);
+      var id = base;
+      var n = 2;
+      while (used.has(id)) {
+        id = base + '_' + n;
+        n += 1;
+      }
+      used.add(id);
+      return id;
+    }
+
+    graphObjects.forEach(function (object) {
+      if (isCommentObject(object)) {
+        var commentExpression = getExpression(object);
+        var commentPosition = getEditorPosition(object);
+        comments.push({
+          title: unquote(
+            (commentExpression && (commentExpression.props.Text || commentExpression.props.NodeComment)) ||
+            object.props.NodeComment || object.props.Comment || ''
+          ),
+          x: commentPosition.x,
+          y: commentPosition.y,
+          w: Math.max(140, readNumber(commentExpression, 'SizeX', readNumber(object, 'NodeWidth', 360))),
+          h: Math.max(90, readNumber(commentExpression, 'SizeY', readNumber(object, 'NodeHeight', 220)))
+        });
+        return;
+      }
+
+      var isRoot = isRootObject(object);
+      var isKnot = isKnotObject(object);
+      if (isKnot && !options.keepKnots) {
+        knotCount += 1;
+        return;
+      }
+
+      var expression = getExpression(object);
+      var position = getEditorPosition(object);
+      var className = expression ? getExpressionClass(object) : '';
+      var props = expression ? expression.props : object.props;
+
+      var id;
+      if (isRoot) id = uniqueId('root');
+      else if (isKnot) id = uniqueId('knot_' + (nodeByOuterName.size + 1));
+      else {
+        var numberMatch = /_(\d+)$/.exec(object.name);
+        id = uniqueId(numberMatch ? 'n' + numberMatch[1] : slugify(object.name, 'node'));
+      }
+
+      var title = isRoot
+        ? 'Material Output'
+        : isKnot
+          ? 'Reroute'
+          : expression
+            ? expressionTitle(className, props)
+            : (object.name || 'Material Node');
+
+      var node = {
+        id: id,
+        kind: isKnot ? 'flow' : nodeKind(className, isRoot),
+        title: title,
+        x: position.x,
+        y: position.y,
+        exprClass: className,
+        inputs: [],
+        outputs: [],
+        outputsByGuid: {}
+      };
+
+      // Store pins for later knot naming (after all nodes are created)
+      if (isKnot) {
+        node.knotPins = collectPins(object).filter(function (pin) { return !pinIsHidden(pin); });
+      }
+
+      if (!expression && !isRoot && !isKnot) {
+        warnings.push('No MaterialExpression was found inside ' + object.name + '; using its outer name.');
+      }
+
+      // Editor-only pins (mask toggles, enum pickers, constant fields) are not
+      // connectable, so leaving them out keeps the breakdown readable.
+      var pins = collectPins(object).filter(function (pin) {
+        return !pinIsHidden(pin);
+      });
+      var usedPins = new Set();
+
+      // Output pins declared in the dump come first so their ids are reserved.
+      pins.forEach(function (pin) {
+        if (pinDirection(pin) !== 'out') return;
+        var pinId = uniquePinId(pin, 'out', usedPins);
+        var pinName = unquote(pin.props.PinName || '');
+        var type = pinScriptType(pin, className);
+        if (/^(Color|Size|InvSize|Dimensions|UVs|ScreenPosition|WorldNormal|Normal)$/i.test(pinName)) {
+          type = 'vector';
+        } else if (/^(Depth|Opacity|Roughness|Metallic|Specular)$/i.test(pinName)) {
+          type = 'float';
+        }
+        if (/^output$/i.test(pinName)) pinName = '';
+        var entry = {
+          id: pinId,
+          name: pinName,
+          type: type,
+          genericType: !rawPinType(pin) || /materialinput|required|optional/i.test(rawPinType(pin))
+        };
+        node.outputs.push(entry);
+        if (pin.props.PinId) node.outputsByGuid[unquote(pin.props.PinId).toUpperCase()] = entry;
+      });
+
+      // In material-graph dumps every recorded pin is an input socket unless
+      // it is explicitly marked EGPD_Output.
+      pins.forEach(function (pin) {
+        if (pinDirection(pin) === 'out') return;
+        var pinId = uniquePinId(pin, 'in', usedPins);
+        var rawType = rawPinType(pin);
+        var type = mapPinType(rawType) || 'material';
+        node.inputs.push({
+          id: pinId,
+          name: unquote(pin.props.PinName || ''),
+          type: type,
+          genericType: !rawType || /materialinput|required|optional/i.test(rawType),
+          linkEntries: parseLinkEntries(pin.props.LinkedTo)
+        });
+      });
+
+      // Keep the material output node compact: only wired inputs matter.
+      if (isRoot) {
+        node.inputs = node.inputs.filter(function (pin) {
+          return pin.linkEntries && pin.linkEntries.length;
+        });
+      }
+
+      if (!isRoot && !node.outputs.length) {
+        var outputId = usedPins.has('out') ? uniquePinId({ props: { PinName: 'Result' } }, 'result', usedPins) : 'out';
+        usedPins.add(outputId);
+        node.outputs.push({
+          id: outputId,
+          name: '',
+          type: inferOutputType(className),
+          genericType: false
+        });
+      }
+
+      nodes.push(node);
+      nodeByOuterName.set(object.name, node);
+    });
+
+    var resolve = makeResolver(byName, options.keepKnots);
+    var wires = [];
+    var wireKeys = new Set();
+    var missingLinks = new Set();
+    var nodeById = new Map();
+    nodes.forEach(function (node) { nodeById.set(node.id, node); });
+
+    nodes.forEach(function (node) {
+      node.inputs.forEach(function (pin) {
+        (pin.linkEntries || []).forEach(function (link) {
+          var source = resolve(link);
+          if (!source) {
+            missingLinks.add(link.node);
+            return;
+          }
+
+          var sourceNode = nodeByOuterName.get(source.name);
+          if (!sourceNode || sourceNode === node) return;
+
+          // Use the recorded output-pin GUID when the dump supplies one so
+          // multi-output nodes (Scene Texture, Vector Parameter) connect right.
+          var outPin = (source.pinGuid && sourceNode.outputsByGuid[source.pinGuid]) || sourceNode.outputs[0];
+          if (!outPin) return;
+
+          var from = sourceNode.id + '.' + outPin.id;
+          var to = node.id + '.' + pin.id;
+          var key = from + '->' + to;
+          if (wireKeys.has(key)) return;
+          wireKeys.add(key);
+          wires.push({ from: from, to: to });
+
+          if (pin.genericType && outPin.type && outPin.type !== 'material') {
+            pin.type = outPin.type;
+          }
+        });
+      });
+    });
+
+    if (!wires.length) {
+      warnings.push('No LinkedTo wires were found. Make sure the copied nodes include their input connections.');
+    }
+    if (missingLinks.size) {
+      warnings.push(missingLinks.size + ' link(s) point to nodes that are not in this dump (for example a function input or another graph). They were skipped.');
+    }
+
+    refineTypes(nodes, wires);
+
+    // Name knots/reroutes based on connected pins
+    nodes.forEach(function (node) {
+      if (node.kind === 'flow' && node.knotPins) {
+        // Find connected wires using node's actual inputs/outputs (which have generated IDs)
+        var knotInput = node.inputs[0]; // knots typically have one input
+        var knotOutput = node.outputs[0]; // and one output
+
+        // Find the connected wire to get the source pin name
+        var inputWire = knotInput ? wires.find(function (w) { return w.to === node.id + '.' + knotInput.id; }) : null;
+        var outputWire = knotOutput ? wires.find(function (w) { return w.from === node.id + '.' + knotOutput.id; }) : null;
+
+        // Try to get a meaningful name from connected pins
+        var name = '';
+        if (inputWire) {
+          var fromParts = inputWire.from.split('.');
+          var fromNode = nodeById.get(fromParts[0]);
+          var fromPin = fromNode && fromNode.outputs.find(function (p) { return p.id === fromParts[1]; });
+          if (fromPin && fromPin.name) name = fromPin.name;
+        }
+        if (!name && outputWire) {
+          var toParts = outputWire.to.split('.');
+          var toNode = nodeById.get(toParts[0]);
+          var toPin = toNode && toNode.inputs.find(function (p) { return p.id === toParts[1]; });
+          if (toPin && toPin.name) name = toPin.name;
+        }
+        if (name) node.title = name;
+      }
+    });
+
+    if (!options.keepUnconnected && wires.length) {
+      var connected = new Set();
+      wires.forEach(function (wire) {
+        connected.add(wire.from.split('.')[0]);
+        connected.add(wire.to.split('.')[0]);
+      });
+      nodes = nodes.filter(function (node) {
+        return connected.has(node.id) || isRootObject(byName.get(node.id) || {});
+      });
+    }
+
+    // Normalise negative Unreal coordinates into a padded positive canvas.
+    var minX = Infinity;
+    var minY = Infinity;
+    var maxX = -Infinity;
+    var maxY = -Infinity;
+
+    function includeRect(x, y, w, h) {
+      minX = Math.min(minX, x);
+      minY = Math.min(minY, y);
+      maxX = Math.max(maxX, x + w);
+      maxY = Math.max(maxY, y + h);
+    }
+
+    nodes.forEach(function (node) {
+      var estimate = estimateNodeSize(node);
+      includeRect(node.x, node.y, estimate.w, estimate.h);
+    });
+    if (options.includeComments) {
+      comments.forEach(function (comment) {
+        includeRect(comment.x, comment.y, comment.w, comment.h);
+      });
+    }
+    if (!Number.isFinite(minX)) { minX = 0; minY = 0; maxX = 600; maxY = 400; }
+
+    var padding = 60;
+    var dx = padding - minX;
+    var dy = padding - minY;
+    nodes.forEach(function (node) {
+      node.x = Math.round(node.x + dx);
+      node.y = Math.round(node.y + dy);
+    });
+    comments.forEach(function (comment) {
+      comment.x = Math.round(comment.x + dx);
+      comment.y = Math.round(comment.y + dy);
+      comment.w = Math.round(comment.w);
+      comment.h = Math.round(comment.h);
+    });
+
+    var graph = {
+      title: options.title || 'Material Graph',
+      width: Math.round(maxX + dx + padding),
+      height: Math.round(maxY + dy + padding),
+      nodes: nodes.map(function (node) {
+        return {
+          id: node.id,
+          kind: node.kind,
+          title: node.title,
+          x: node.x,
+          y: node.y,
+          inputs: node.inputs.map(function (pin) {
+            return { id: pin.id, name: pin.name, type: pin.type };
+          }),
+          outputs: node.outputs.map(function (pin) {
+            return { id: pin.id, name: pin.name, type: pin.type };
+          })
+        };
+      }),
+      wires: wires
+    };
+
+    if (options.includeComments && comments.length) {
+      graph.comments = comments.map(function (comment) {
+        return {
+          title: comment.title,
+          x: comment.x,
+          y: comment.y,
+          w: comment.w,
+          h: comment.h
+        };
+      });
+    }
+
+    return {
+      graph: graph,
+      stats: {
+        nodes: nodes.length,
+        wires: wires.length,
+        comments: options.includeComments ? comments.length : 0,
+        knots: knotCount
+      },
+      warnings: warnings
+    };
+  }
+
+  var TYPE_PROPAGATORS = /^(Add|Subtract|Multiply|Divide|Lerp|Clamp|Saturate|OneMinus|Abs|Power|Min|Max|Fmod|Fraction|Sine|Cosine|SquareRoot|Step|SmoothStep|If|Switch|AppendVector|ComponentMask|CrossProduct|Transform|TransformPosition|Panner|Rotator|VertexColor|ParticleColor|Custom)$/;
+
+  function refineTypes(nodes, wires) {
+    var byId = new Map();
+    nodes.forEach(function (node) { byId.set(node.id, node); });
+
+    function endpoint(ref) {
+      var dot = String(ref).lastIndexOf('.');
+      if (dot === -1) return null;
+      var node = byId.get(String(ref).slice(0, dot));
+      if (!node) return null;
+      var pinId = String(ref).slice(dot + 1);
+      var pin = node.inputs.find(function (item) { return item.id === pinId; }) ||
+        node.outputs.find(function (item) { return item.id === pinId; });
+      return pin ? { node: node, pin: pin } : null;
+    }
+
+    var rank = { float: 1, boolean: 1, int: 1, string: 1, name: 1, texture: 2, vector: 3, object: 3, struct: 3, material: 0 };
+
+    for (var pass = 0; pass < 4; pass += 1) {
+      var changed = false;
+
+      wires.forEach(function (wire) {
+        var from = endpoint(wire.from);
+        var to = endpoint(wire.to);
+        if (!from || !to) return;
+        if (!to.pin.genericType) return;
+        if (!from.pin.type || from.pin.type === 'material') return;
+        if (to.pin.type !== from.pin.type) {
+          to.pin.type = from.pin.type;
+          changed = true;
+        }
+      });
+
+      nodes.forEach(function (node) {
+        if (!node.outputs.length) return;
+        if (!TYPE_PROPAGATORS.test(expressionName(node.exprClass))) return;
+
+        var best = 'material';
+        var bestRank = 0;
+        node.inputs.forEach(function (pin) {
+          var score = rank[pin.type] || 0;
+          if (score > bestRank) {
+            best = pin.type;
+            bestRank = score;
+          }
+        });
+
+        if (!bestRank) return;
+        node.outputs.forEach(function (output) {
+          if (!output.genericType) return;
+          if (output.type !== best) {
+            output.type = best;
+            changed = true;
+          }
+        });
+      });
+
+      if (!changed) break;
+    }
+  }
+
+  function estimateNodeSize(node) {    var inWidth = 0;
+    var outWidth = 0;
+    node.inputs.forEach(function (pin) {
+      inWidth = Math.max(inWidth, String(pin.name || '').length * 6.2);
+    });
+    node.outputs.forEach(function (pin) {
+      outWidth = Math.max(outWidth, String(pin.name || '').length * 6.2);
+    });
+    var titleWidth = String(node.title || '').length * 7.4 + 48;
+    var bodyWidth = (inWidth ? inWidth + 26 : 0) + (outWidth ? outWidth + 26 : 0) + 30;
+    var rows = Math.max(node.inputs.length, node.outputs.length, 1);
+    return {
+      w: Math.ceil(Math.max(150, titleWidth, bodyWidth)),
+      h: 46 + (rows - 1) * 24 + 20
+    };
+  }
+
+  /* ======================================================================
+     PREVIEW RENDERER (matches main.js)
+     ====================================================================== */
+
+  var PIN_COLORS = {
+    exec: '#d9e1ec', boolean: '#b34a4a', bool: '#b34a4a', float: '#7ab648',
+    int: '#35b6c9', integer: '#35b6c9', string: '#c95fa6', name: '#9a6ee0',
+    object: '#4a86d8', struct: '#5d6fd0', vector: '#d4af37', rotator: '#d4af37',
+    texture: '#c46ad4', material: '#d16ba5', wildcard: '#9aa5b8'
+  };
+
+  var NODE_COLORS = {
+    event: '#8d2f35', function: '#2b4c78', pure: '#2f6b4a', get: '#2d5f86',
+    set: '#38506d', flow: '#4a505e', macro: '#5a3f78', material: '#6a3f66',
+    default: '#3a4152'
+  };
+
+  var HEADER_H = 30;
+  var PIN_TOP = 46;
+  var PIN_GAP = 24;
+  var MIN_W = 150;
+
+  var measureContext = null;
+
+  function textWidth(text, font) {
+    var value = String(text == null ? '' : text);
+    if (!measureContext) measureContext = document.createElement('canvas').getContext('2d');
+    measureContext.font = font;
+    return measureContext.measureText(value).width;
+  }
+
+  function pinColor(type) {
+    return PIN_COLORS[String(type || '').toLowerCase()] || '#8b95a8';
+  }
+
+  function escapeHtml(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+    });
+  }
+
+  function pinMarkup(pin, edgeX, y, side) {
+    var type = String(pin.type || 'wildcard').toLowerCase();
+    var color = pinColor(type);
+    var label = String(pin.name || '');
+    var glyph = type === 'exec'
+      ? (side === 'in'
+        ? '<polygon points="' + edgeX + ',' + (y - 6) + ' ' + (edgeX + 9) + ',' + y + ' ' + edgeX + ',' + (y + 6) + '" fill="' + color + '"></polygon>'
+        : '<polygon points="' + (edgeX - 9) + ',' + (y - 6) + ' ' + edgeX + ',' + y + ' ' + (edgeX - 9) + ',' + (y + 6) + '" fill="' + color + '"></polygon>')
+      : '<circle cx="' + edgeX + '" cy="' + y + '" r="4.5" fill="' + color + '" stroke="#0b0e14" stroke-width="1.4"></circle>';
+    var labelMarkup = label
+      ? '<text class="bp-pin__label" x="' + (side === 'in' ? edgeX + 16 : edgeX - 16) + '" y="' + (y + 3.5) + '"' +
+        (side === 'out' ? ' text-anchor="end"' : '') + '>' + escapeHtml(label) + '</text>'
+      : '';
+    return '<g class="bp-pin"><title>' + escapeHtml(label || type) + ' · ' + escapeHtml(type) + '</title>' + glyph + labelMarkup + '</g>';
+  }
+
+  function renderGraph(graph) {
+    var nodes = (graph.nodes || []).filter(function (node) {
+      return node && node.id != null;
+    }).map(function (node) {
+      return {
+        id: String(node.id),
+        title: String(node.title || node.id),
+        kind: String(node.kind || 'default').toLowerCase(),
+        inputs: Array.isArray(node.inputs) ? node.inputs : [],
+        outputs: Array.isArray(node.outputs) ? node.outputs : [],
+        x: Number(node.x) || 0,
+        y: Number(node.y) || 0
+      };
+    });
+
+    if (!nodes.length) return '';
+
+    var comments = (Array.isArray(graph.comments) ? graph.comments : []).filter(function (comment) {
+      return comment && Number.isFinite(Number(comment.x)) && Number.isFinite(Number(comment.y));
+    }).map(function (comment) {
+      return {
+        x: Number(comment.x),
+        y: Number(comment.y),
+        w: Math.max(120, Number(comment.w) || 320),
+        h: Math.max(80, Number(comment.h) || 200),
+        title: String(comment.title || comment.text || '')
+      };
+    });
+
+    var pinMap = new Map();
+
+    nodes.forEach(function (node) {
+      var inWidth = node.inputs.reduce(function (max, pin) {
+        return Math.max(max, textWidth(pin && pin.name, '10.5px "JetBrains Mono", monospace'));
+      }, 0);
+      var outWidth = node.outputs.reduce(function (max, pin) {
+        return Math.max(max, textWidth(pin && pin.name, '10.5px "JetBrains Mono", monospace'));
+      }, 0);
+      var titleWidth = textWidth(node.title, '700 13px "Oxanium", sans-serif') + 48;
+      var bodyWidth = (inWidth ? inWidth + 26 : 0) + (outWidth ? outWidth + 26 : 0) + 30;
+      var rows = Math.max(node.inputs.length, node.outputs.length, 1);
+      node.w = Math.ceil(Math.max(MIN_W, titleWidth, bodyWidth));
+      node.h = PIN_TOP + (rows - 1) * PIN_GAP + 20;
+
+      node.inputs.forEach(function (pin, index) {
+        if (!pin || pin.id == null) return;
+        pinMap.set(node.id + '.' + pin.id, { x: node.x, y: node.y + PIN_TOP + index * PIN_GAP, type: pin.type });
+      });
+      node.outputs.forEach(function (pin, index) {
+        if (!pin || pin.id == null) return;
+        pinMap.set(node.id + '.' + pin.id, { x: node.x + node.w, y: node.y + PIN_TOP + index * PIN_GAP, type: pin.type });
+      });
+    });
+
+    var wires = (Array.isArray(graph.wires) ? graph.wires : []).map(function (wire) {
+      if (!wire || wire.from == null || wire.to == null) return '';
+      var from = pinMap.get(String(wire.from));
+      var to = pinMap.get(String(wire.to));
+      if (!from || !to) return '';
+      var bend = Math.max(44, Math.min(170, Math.abs(to.x - from.x) * 0.5));
+      var path = 'M' + from.x + ',' + from.y + ' C' + (from.x + bend) + ',' + from.y + ' ' + (to.x - bend) + ',' + to.y + ' ' + to.x + ',' + to.y;
+      var isExec = String(from.type || '').toLowerCase() === 'exec';
+      return '<path class="bp-wire" d="' + path + '" fill="none" stroke="' + pinColor(from.type) + '" stroke-width="' + (isExec ? 2.4 : 2) + '" stroke-linecap="round" opacity="0.92"></path>';
+    }).join('');
+
+    var nodeMarkup = nodes.map(function (node) {
+      var headerFill = NODE_COLORS[node.kind] || NODE_COLORS.default;
+      var pins = node.inputs.map(function (pin, index) {
+        return pinMarkup(pin, 0, PIN_TOP + index * PIN_GAP, 'in');
+      }).join('') + node.outputs.map(function (pin, index) {
+        return pinMarkup(pin, node.w, PIN_TOP + index * PIN_GAP, 'out');
+      }).join('');
+      return '<g class="bp-node" transform="translate(' + node.x + ' ' + node.y + ')">' +
+        '<rect class="bp-node__body" x="0" y="0" width="' + node.w + '" height="' + node.h + '" rx="6"></rect>' +
+        '<path d="M0,6 A6,6 0 0 1 6,0 H' + (node.w - 6) + ' A6,6 0 0 1 ' + node.w + ',6 V' + HEADER_H + ' H0 Z" fill="' + headerFill + '"></path>' +
+        '<text class="bp-node__title" x="12" y="20">' + escapeHtml(node.title) + '</text>' +
+        pins +
+        '</g>';
+    }).join('');
+
+    var commentMarkup = comments.map(function (comment) {
+      var lines = comment.title.split(/\r?\n/).map(function (line) { return line.trim(); }).filter(Boolean).slice(0, 4);
+      var label = lines.length
+        ? '<text class="bp-comment__title" x="14" y="22">' + lines.map(function (line, index) {
+          return '<tspan x="14" dy="' + (index ? 17 : 0) + '">' + escapeHtml(line) + '</tspan>';
+        }).join('') + '</text>'
+        : '';
+      return '<g transform="translate(' + comment.x + ' ' + comment.y + ')">' +
+        '<rect class="bp-comment__body" x="0" y="0" width="' + comment.w + '" height="' + comment.h + '" rx="8"></rect>' +
+        label +
+        '</g>';
+    }).join('');
+
+    var maxX = nodes.reduce(function (max, node) { return Math.max(max, node.x + node.w); }, 0);
+    var maxY = nodes.reduce(function (max, node) { return Math.max(max, node.y + node.h); }, 0);
+    comments.forEach(function (comment) {
+      maxX = Math.max(maxX, comment.x + comment.w);
+      maxY = Math.max(maxY, comment.y + comment.h);
+    });
+
+    var width = Math.max(Number(graph.width) || 0, maxX + 70, 420);
+    var height = Math.max(Number(graph.height) || 0, maxY + 70, 280);
+
+    return '<svg class="bp-svg" viewBox="0 0 ' + width + ' ' + height + '" preserveAspectRatio="xMidYMid meet" ' +
+      'data-bp-width="' + width + '" data-bp-height="' + height + '">' +
+      '<g>' + commentMarkup + '</g>' +
+      '<g>' + wires + '</g>' +
+      '<g>' + nodeMarkup + '</g>' +
+      '</svg>';
+  }
+
+  /* ======================================================================
+     PAGE WIRING
+     ====================================================================== */
+
+  var source = document.getElementById('source');
+  var titleInput = document.getElementById('titleInput');
+  var captionInput = document.getElementById('captionInput');
+  var optComments = document.getElementById('optComments');
+  var optKnots = document.getElementById('optKnots');
+  var optUnconnected = document.getElementById('optUnconnected');
+  var optMedia = document.getElementById('optMedia');
+  var convertBtn = document.getElementById('convertBtn');
+  var sampleBtn = document.getElementById('sampleBtn');
+  var clearBtn = document.getElementById('clearBtn');
+  var fileBtn = document.getElementById('fileBtn');
+  var fileInput = document.getElementById('fileInput');
+  var status = document.getElementById('status');
+  var stats = document.getElementById('stats');
+  var previewWrap = document.getElementById('previewWrap');
+  var warnings = document.getElementById('warnings');
+  var output = document.getElementById('output');
+  var copyBtn = document.getElementById('copyBtn');
+  var downloadBtn = document.getElementById('downloadBtn');
+
+  var currentResult = null;
+  var currentGraph = null;
+  var previewView = null;
+
+  function setStatus(message, kind) {
+    status.textContent = message || '';
+    status.className = 'status' + (kind ? ' is-' + kind : '');
+  }
+
+  function buildMedia(graph) {
+    var caption = captionInput.value.trim();
+    return {
+      type: 'blueprint',
+      caption: caption || (graph.title + ' — generated from an Unreal material graph export.'),
+      graph: graph
+    };
+  }
+
+  function updateOutput() {
+    if (!currentGraph) {
+      output.value = '';
+      return;
+    }
+    var payload = optMedia.checked ? buildMedia(currentGraph) : currentGraph;
+    output.value = JSON.stringify(payload, null, 2);
+  }
+
+  function renderStats(result) {
+    stats.innerHTML =
+      '<span class="stat"><b>' + result.stats.nodes + '</b>Nodes</span>' +
+      '<span class="stat"><b>' + result.stats.wires + '</b>Wires</span>' +
+      '<span class="stat"><b>' + result.stats.comments + '</b>Comments</span>' +
+      (result.stats.knots ? '<span class="stat"><b>' + result.stats.knots + '</b>Knots merged</span>' : '');
+  }
+
+  function renderWarnings(list) {
+    if (!list.length) {
+      warnings.innerHTML = '';
+      return;
+    }
+    warnings.innerHTML = '<ul>' + list.map(function (item) {
+      return '<li>' + escapeHtml(item) + '</li>';
+    }).join('') + '</ul>';
+  }
+
+  function updatePreview(graph) {
+    var svg = renderGraph(graph);
+    previewWrap.innerHTML = svg || '<div style="display:grid;place-items:center;height:100%;color:#5f6a7c;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;">No nodes to preview</div>';
+    bindPreview();
+  }
+
+  function bindPreview() {
+    var svg = previewWrap.querySelector('svg');
+    if (!svg) return;
+
+    var fullW = Number(svg.getAttribute('data-bp-width')) || 1;
+    var fullH = Number(svg.getAttribute('data-bp-height')) || 1;
+    var view = { x: 0, y: 0, w: fullW, h: fullH };
+    var panning = false;
+    var lastX = 0;
+    var lastY = 0;
+
+    function apply() {
+      svg.setAttribute('viewBox', view.x.toFixed(2) + ' ' + view.y.toFixed(2) + ' ' + view.w.toFixed(2) + ' ' + view.h.toFixed(2));
+    }
+
+    function clamp() {
+      view.h = view.w * (fullH / fullW);
+      view.x = Math.min(Math.max(view.x, 0), Math.max(fullW - view.w, 0));
+      view.y = Math.min(Math.max(view.y, 0), Math.max(fullH - view.h, 0));
+    }
+
+    function zoom(factor) {
+      var nextW = Math.min(fullW, Math.max(fullW * 0.24, view.w * factor));
+      var cx = view.x + view.w / 2;
+      var cy = view.y + view.h / 2;
+      var nextH = nextW * (fullH / fullW);
+      view = { x: cx - nextW / 2, y: cy - nextH / 2, w: nextW, h: nextH };
+      clamp();
+      apply();
+    }
+
+    previewView = { zoom: zoom, fit: function () { view = { x: 0, y: 0, w: fullW, h: fullH }; apply(); } };
+
+    previewWrap.addEventListener('pointerdown', function (event) {
+      if (event.button !== 0) return;
+      panning = true;
+      lastX = event.clientX;
+      lastY = event.clientY;
+      previewWrap.classList.add('is-panning');
+      if (previewWrap.setPointerCapture) {
+        try { previewWrap.setPointerCapture(event.pointerId); } catch (error) { /* ignore */ }
+      }
+      event.preventDefault();
+    });
+
+    previewWrap.addEventListener('pointermove', function (event) {
+      if (!panning) return;
+      var rect = previewWrap.getBoundingClientRect();
+      var dx = (event.clientX - lastX) * (view.w / Math.max(rect.width, 1));
+      var dy = (event.clientY - lastY) * (view.h / Math.max(rect.height, 1));
+      lastX = event.clientX;
+      lastY = event.clientY;
+      view.x -= dx;
+      view.y -= dy;
+      clamp();
+      apply();
+    });
+
+    function endPan() {
+      panning = false;
+      previewWrap.classList.remove('is-panning');
+    }
+
+    previewWrap.addEventListener('pointerup', endPan);
+    previewWrap.addEventListener('pointercancel', endPan);
+    previewWrap.addEventListener('pointerleave', endPan);
+
+    previewWrap.addEventListener('wheel', function (event) {
+      if (!event.ctrlKey && !event.metaKey) return;
+      event.preventDefault();
+      zoom(event.deltaY > 0 ? 1.18 : 0.85);
+    }, { passive: false });
+
+    previewWrap.addEventListener('keydown', function (event) {
+      if (event.key === '+' || event.key === '=') { zoom(0.8); event.preventDefault(); }
+      else if (event.key === '-') { zoom(1.25); event.preventDefault(); }
+      else if (event.key === '0') { previewView.fit(); event.preventDefault(); }
+      else if (event.key.indexOf('Arrow') === 0) {
+        var step = view.w * 0.08;
+        if (event.key === 'ArrowLeft') view.x += step;
+        else if (event.key === 'ArrowRight') view.x -= step;
+        else if (event.key === 'ArrowUp') view.y += step;
+        else if (event.key === 'ArrowDown') view.y -= step;
+        clamp();
+        apply();
+        event.preventDefault();
+      }
+    });
+
+    document.querySelectorAll('[data-preview-action]').forEach(function (button) {
+      button.onclick = function () {
+        var action = button.getAttribute('data-preview-action');
+        if (action === 'in') zoom(0.8);
+        else if (action === 'out') zoom(1.25);
+        else previewView.fit();
+      };
+    });
+  }
+
+  function runConversion() {
+    if (!source.value.trim()) {
+      setStatus('Paste an Unreal material graph dump first.', 'error');
+      return;
+    }
+
+    setStatus('Converting…');
+    try {
+      var result = convert(source.value, {
+        title: titleInput.value.trim() || 'Material Graph',
+        includeComments: optComments.checked,
+        keepKnots: optKnots.checked,
+        keepUnconnected: optUnconnected.checked
+      });
+
+      currentResult = result;
+      currentGraph = result.graph;
+      renderStats(result);
+      renderWarnings(result.warnings);
+      updatePreview(result.graph);
+      updateOutput();
+      setStatus('Converted ' + result.stats.nodes + ' nodes and ' + result.stats.wires + ' wires.', 'ok');
+    } catch (error) {
+      currentResult = null;
+      currentGraph = null;
+      stats.innerHTML = '<span class="stat"><b>0</b>Nodes</span><span class="stat"><b>0</b>Wires</span><span class="stat"><b>0</b>Comments</span>';
+      warnings.innerHTML = '';
+      previewWrap.innerHTML = '<div style="display:grid;place-items:center;height:100%;color:#5f6a7c;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:20px;text-align:center;">' + escapeHtml(error.message) + '</div>';
+      output.value = '';
+      setStatus(error.message, 'error');
+    }
+  }
+
+  convertBtn.addEventListener('click', runConversion);
+
+  optMedia.addEventListener('change', updateOutput);
+
+  document.querySelectorAll('#optComments, #optKnots, #optUnconnected').forEach(function (input) {
+    input.addEventListener('change', function () {
+      if (currentGraph) runConversion();
+    });
+  });
+
+  clearBtn.addEventListener('click', function () {
+    source.value = '';
+    currentResult = null;
+    currentGraph = null;
+    output.value = '';
+    warnings.innerHTML = '';
+    stats.innerHTML = '<span class="stat"><b>0</b>Nodes</span><span class="stat"><b>0</b>Wires</span><span class="stat"><b>0</b>Comments</span>';
+    previewWrap.innerHTML = '<div style="display:grid;place-items:center;height:100%;color:#5f6a7c;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;">Paste a graph and press Convert</div>';
+    setStatus('');
+    source.focus();
+  });
+
+  fileBtn.addEventListener('click', function () {
+    fileInput.click();
+  });
+
+  fileInput.addEventListener('change', function () {
+    var file = fileInput.files && fileInput.files[0];
+    if (!file) return;
+
+    var reader = new FileReader();
+    reader.onload = function () {
+      source.value = String(reader.result || '');
+      if (!captionInput.value.trim()) {
+        captionInput.value = file.name.replace(/\.(copy|txt|t3d)$/i, '') + ' — material graph.';
+      }
+      runConversion();
+    };
+    reader.onerror = function () {
+      setStatus('Could not read that file.', 'error');
+    };
+    reader.readAsText(file);
+    fileInput.value = '';
+  });
+
+  copyBtn.addEventListener('click', function () {
+    if (!output.value) { setStatus('Nothing to copy yet.', 'error'); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(output.value).then(function () {
+        setStatus('Copied the generated media object.', 'ok');
+      }, function () {
+        output.select();
+        document.execCommand('copy');
+        setStatus('Copied the generated media object.', 'ok');
+      });
+    } else {
+      output.select();
+      document.execCommand('copy');
+      setStatus('Copied the generated media object.', 'ok');
+    }
+  });
+
+  downloadBtn.addEventListener('click', function () {
+    if (!output.value || !currentGraph) { setStatus('Nothing to download yet.', 'error'); return; }
+    var blob = new Blob([output.value], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = slugify(currentGraph.title, 'material-graph') + '.json';
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+  });
+
+  var SAMPLE = [
+    'Begin Object Class=/Script/UnrealEd.MaterialGraphNode_Comment Name="MaterialGraphNode_Comment_0"',
+    '   NodeComment="Cel Shading\\nBase colour x Fresnel, opacity from a scalar parameter"',
+    '   NodePosX=200',
+    '   NodePosY=40',
+    '   NodeWidth=980',
+    '   NodeHeight=720',
+    'End Object',
+    'Begin Object Class=/Script/UnrealEd.MaterialGraphNode Name="MaterialGraphNode_Root_0"',
+    '   Begin Object Class=/Script/UnrealEd.MaterialGraphNode_Pin Name="MaterialGraphNode_Pin_0"',
+    '      PinName="Base Color"',
+    '      LinkedTo=(MaterialGraphNode_3 1A2B3C4D5E6F7A8B,)',
+    '      PinType=(PinCategory="materialinput")',
+    '   End Object',
+    '   Begin Object Class=/Script/UnrealEd.MaterialGraphNode_Pin Name="MaterialGraphNode_Pin_1"',
+    '      PinName="Opacity"',
+    '      LinkedTo=(MaterialGraphNode_4 8B7A6C5D4E3F2A1B,)',
+    '      PinType=(PinCategory="materialinput")',
+    '   End Object',
+    '   MaterialExpressionEditorX=940',
+    '   MaterialExpressionEditorY=260',
+    'End Object',
+    'Begin Object Class=/Script/UnrealEd.MaterialGraphNode Name="MaterialGraphNode_3"',
+    '   Begin Object Class=/Script/UnrealEd.MaterialGraphNode_Pin Name="MaterialGraphNode_Pin_0"',
+    '      PinName="A"',
+    '      LinkedTo=(MaterialGraphNode_1 0D9273C09D7A9C5C,)',
+    '   End Object',
+    '   Begin Object Class=/Script/UnrealEd.MaterialGraphNode_Pin Name="MaterialGraphNode_Pin_1"',
+    '      PinName="B"',
+    '      LinkedTo=(MaterialGraphNode_2 55AA66BB77CC88DD,)',
+    '   End Object',
+    '   Begin Object Class=/Script/Engine.MaterialExpressionMultiply Name="MaterialExpressionMultiply_0"',
+    '      MaterialExpressionEditorX=620',
+    '      MaterialExpressionEditorY=230',
+    '   End Object',
+    'End Object',
+    'Begin Object Class=/Script/UnrealEd.MaterialGraphNode Name="MaterialGraphNode_1"',
+    '   Begin Object Class=/Script/Engine.MaterialExpressionConstant3Vector Name="MaterialExpressionConstant3Vector_0"',
+    '      MaterialExpressionEditorX=290',
+    '      MaterialExpressionEditorY=140',
+    '      Constant=(R=0.32,G=0.08,B=0.5,A=1)',
+    '   End Object',
+    'End Object',
+    'Begin Object Class=/Script/UnrealEd.MaterialGraphNode Name="MaterialGraphNode_2"',
+    '   Begin Object Class=/Script/Engine.MaterialExpressionFresnel Name="MaterialExpressionFresnel_0"',
+    '      MaterialExpressionEditorX=300',
+    '      MaterialExpressionEditorY=330',
+    '      Exponent=4',
+    '   End Object',
+    'End Object',
+    'Begin Object Class=/Script/UnrealEd.MaterialGraphNode Name="MaterialGraphNode_4"',
+    '   Begin Object Class=/Script/Engine.MaterialExpressionScalarParameter Name="MaterialExpressionScalarParameter_0"',
+    '      MaterialExpressionEditorX=320',
+    '      MaterialExpressionEditorY=560',
+    '      ParameterName="Opacity"',
+    '      DefaultValue=1',
+    '   End Object',
+    'End Object',
+    'Begin Object Class=/Script/UnrealEd.MaterialGraphNode_Knot Name="MaterialGraphNode_Knot_0"',
+    '   Begin Object Class=/Script/UnrealEd.MaterialGraphNode_Pin Name="MaterialGraphNode_Pin_0"',
+    '      PinName="Input"',
+    '      LinkedTo=(MaterialGraphNode_2 99AA88BB77CC66DD,)',
+    '   End Object',
+    '   MaterialExpressionEditorX=500',
+    '   MaterialExpressionEditorY=390',
+    'End Object'
+  ].join('\n');
+
+  sampleBtn.addEventListener('click', function () {
+    source.value = SAMPLE;
+    runConversion();
+  });
+
+  // Expose convert for external testing (e.g., Node.js test script)
+  if (typeof window !== 'undefined') {
+    window.convert = convert;
+  }
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { convert };
+  }
+
+  // Ctrl/Cmd + Enter converts from anywhere in the source box.
+  source.addEventListener('keydown', function (event) {
+    if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+      event.preventDefault();
+      runConversion();
+    }
+  });
+})();
+</script>
+</body>
+</html>
