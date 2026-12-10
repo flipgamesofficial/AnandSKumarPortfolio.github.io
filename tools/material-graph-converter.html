@@ -960,6 +960,17 @@
       .replace(/\s+/g, ' ')
       .trim();
 
+    if (name === 'NamedRerouteDeclaration') {
+      var declName = props && props.Name ? unquote(props.Name) : '';
+      return declName ? 'Named Reroute: ' + declName : 'Named Reroute';
+    }
+    if (name === 'NamedRerouteUsage') return 'Named Reroute Usage';
+
+    if (name === 'MaterialFunctionCall' && props && props.MaterialFunction) {
+      var fnMatch = /\.([^.'\/]+)'?\s*$/.exec(unquote(props.MaterialFunction).replace(/'+\s*$/, ''));
+      if (fnMatch) return 'Function: ' + fnMatch[1];
+    }
+
     var parameter = '';
     Object.keys(props || {}).some(function (key) {
       if (/ParameterName$/.test(key) && props[key]) {
@@ -990,6 +1001,21 @@
     if (/Add|Subtract|Multiply|Divide|Lerp|Clamp|Saturate|Abs|Floor|Ceil|Round|SquareRoot|Power|DotProduct|Distance|Length|Min|Max|OneMinus|Append|ComponentMask/i.test(name)) return 'math';
     if (/If|Switch|StaticSwitch/i.test(name)) return 'flow';
     return 'function';
+  }
+
+  function parseNodeColor(value) {
+    var m = /R=([\d.]+),\s*G=([\d.]+),\s*B=([\d.]+)/i.exec(String(value || ''));
+    if (!m) return '';
+    // Darken so white header text stays readable.
+    var ch = [m[1], m[2], m[3]].map(function (v) {
+      var n = Math.max(0, Math.min(1, parseFloat(v))) * 0.55;
+      return ('0' + Math.round(n * 255).toString(16)).slice(-2);
+    });
+    return '#' + ch.join('');
+  }
+
+  function normGuid(value) {
+    return unquote(value || '').replace(/[^0-9a-f]/gi, '').toUpperCase();
   }
 
   function slugify(value, fallback) {
@@ -1135,7 +1161,7 @@
 
       var node = {
         id: id,
-        kind: isKnot ? 'flow' : nodeKind(className, isRoot),
+        kind: isKnot || /^NamedReroute/.test(expressionName(className)) ? 'flow' : nodeKind(className, isRoot),
         title: title,
         x: position.x,
         y: position.y,
@@ -1144,6 +1170,18 @@
         outputs: [],
         outputsByGuid: {}
       };
+
+      var exprName = expressionName(className);
+      if (exprName === 'NamedRerouteDeclaration') {
+        node.rerouteName = props.Name ? unquote(props.Name) : '';
+        node.declGuid = normGuid(props.VariableGuid);
+        var declColor = parseNodeColor(props.NodeColor);
+        if (declColor) node.color = declColor;
+      } else if (exprName === 'NamedRerouteUsage') {
+        node.usageGuid = normGuid(props.DeclarationGuid);
+        var declRef = /(MaterialGraphNode_\d+)/.exec(String(props.Declaration || ''));
+        node.usageDeclOuter = declRef ? declRef[1] : '';
+      }
 
       // Store pins for later knot naming (after all nodes are created)
       if (isKnot) {
@@ -1220,6 +1258,25 @@
       nodes.push(node);
       nodeByOuterName.set(object.name, node);
     });
+
+    // Named reroutes: give every Usage the name of its Declaration.
+    var declByGuid = new Map();
+    nodes.forEach(function (n) { if (n.declGuid) declByGuid.set(n.declGuid, n); });
+    var unresolvedReroutes = 0;
+    nodes.forEach(function (n) {
+      if (n.usageGuid === undefined) return;
+      var decl = (n.usageGuid && declByGuid.get(n.usageGuid)) ||
+        (n.usageDeclOuter && nodeByOuterName.get(n.usageDeclOuter)) || null;
+      if (decl && decl.rerouteName) {
+        n.title = 'Reroute: ' + decl.rerouteName;
+        if (decl.color) n.color = decl.color;
+      } else {
+        unresolvedReroutes += 1;
+      }
+    });
+    if (unresolvedReroutes) {
+      warnings.push(unresolvedReroutes + ' named reroute usage(s) point to a declaration that is not in this dump, so they keep the generic name.');
+    }
 
     var resolve = makeResolver(byName, options.keepKnots);
     var wires = [];
@@ -1357,6 +1414,7 @@
           title: node.title,
           x: node.x,
           y: node.y,
+          color: node.color || undefined,
           inputs: node.inputs.map(function (pin) {
             return { id: pin.id, name: pin.name, type: pin.type };
           }),
@@ -1485,7 +1543,7 @@
   var NODE_COLORS = {
     event: '#8d2f35', function: '#2b4c78', pure: '#2f6b4a', get: '#2d5f86',
     set: '#38506d', flow: '#4a505e', macro: '#5a3f78', material: '#6a3f66',
-    default: '#3a4152'
+    parameter: '#2d5f86', default: '#3a4152'
   };
 
   var HEADER_H = 30;
@@ -1536,6 +1594,7 @@
         id: String(node.id),
         title: String(node.title || node.id),
         kind: String(node.kind || 'default').toLowerCase(),
+        color: /^#[0-9a-f]{3,8}$/i.test(String(node.color || '')) ? String(node.color) : '',
         inputs: Array.isArray(node.inputs) ? node.inputs : [],
         outputs: Array.isArray(node.outputs) ? node.outputs : [],
         x: Number(node.x) || 0,
@@ -1594,7 +1653,7 @@
     }).join('');
 
     var nodeMarkup = nodes.map(function (node) {
-      var headerFill = NODE_COLORS[node.kind] || NODE_COLORS.default;
+      var headerFill = node.color || NODE_COLORS[node.kind] || NODE_COLORS.default;
       var pins = node.inputs.map(function (pin, index) {
         return pinMarkup(pin, 0, PIN_TOP + index * PIN_GAP, 'in');
       }).join('') + node.outputs.map(function (pin, index) {
