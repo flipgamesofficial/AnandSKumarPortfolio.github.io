@@ -513,6 +513,344 @@ function initSystemsSection() {
     </svg>`;
   }
 
+  /* ---- Source-code viewer (file-backed mini IDE, no pasted snippets) ---- */
+
+  const CODE_LANGUAGE_ALIASES = {
+    cs: 'csharp', csharp: 'csharp', 'c#': 'csharp',
+    cpp: 'cpp', 'c++': 'cpp', c: 'cpp', h: 'cpp', hpp: 'cpp', cc: 'cpp',
+    hlsl: 'hlsl', usf: 'hlsl', ush: 'hlsl', shader: 'hlsl',
+    glsl: 'glsl', frag: 'glsl', vert: 'glsl',
+    js: 'javascript', javascript: 'javascript', mjs: 'javascript',
+    ts: 'typescript', typescript: 'typescript',
+    py: 'python', python: 'python',
+    gd: 'gdscript', gdscript: 'gdscript',
+    json: 'json', lua: 'lua', java: 'java', css: 'css', html: 'html', xml: 'xml',
+    yaml: 'yaml', yml: 'yaml', md: 'markdown', markdown: 'markdown', txt: 'text'
+  };
+
+  const CODE_LANGUAGE_LABELS = {
+    csharp: 'C#', cpp: 'C++', hlsl: 'HLSL', glsl: 'GLSL', shader: 'Shader',
+    javascript: 'JavaScript', typescript: 'TypeScript', python: 'Python',
+    gdscript: 'GDScript', json: 'JSON', lua: 'Lua', java: 'Java', css: 'CSS',
+    html: 'HTML', xml: 'XML', yaml: 'YAML', markdown: 'Markdown', text: 'Text'
+  };
+
+  function keywordSet(words) {
+    return new Set(String(words).split(/\s+/).filter(Boolean));
+  }
+
+  const CODE_FAMILIES = {
+    csharp: {
+      lineComment: '//', blockComment: true, preprocessor: true,
+      keywords: keywordSet('abstract as async await base break case catch checked class const continue default delegate do else enum event explicit extern false finally fixed for foreach goto if implicit in interface internal is lock namespace new null operator out override params private protected public readonly record ref return sealed sizeof stackalloc static struct switch this throw true try typeof unchecked unsafe using var virtual void volatile while yield get set value partial where when nameof with init'),
+      types: keywordSet('bool byte char decimal double float int long object sbyte short string uint ulong ushort Vector2 Vector3 Vector4 Quaternion Color Mathf GameObject Transform Rigidbody MonoBehaviour ScriptableObject Coroutine WaitForSeconds Debug Time Input Physics')
+    },
+    cpp: {
+      lineComment: '//', blockComment: true, preprocessor: true,
+      keywords: keywordSet('alignas alignof auto bool break case catch char class const constexpr continue decltype default delete do double else enum explicit export extern false float for friend goto if inline int long mutable namespace new noexcept nullptr operator private protected public register return short signed sizeof static struct switch template this throw true try typedef typename union unsigned using virtual void volatile while'),
+      types: keywordSet('uint int8_t int16_t int32_t int64_t uint8_t uint16_t uint32_t uint64_t size_t string vector float2 float3 float4 int2 int3 int4 half matrix Texture2D SamplerState')
+    },
+    hlsl: {
+      lineComment: '//', blockComment: true, preprocessor: true,
+      keywords: keywordSet('break case cbuffer class const continue default discard do else extern false for if in inline inout int matrix namespace out packoffset pass return sampler sampler1D sampler2D sampler3D samplerCUBE sampler_state shared static string struct switch technique texture texture1D texture2D texture3D textureCube true typedef uniform unsigned vector vertexshader pixelshader void volatile while'),
+      types: keywordSet('bool double dword float half int uint float2 float3 float4 int2 int3 int4 half2 half3 half4 float2x2 float3x3 float4x4 Texture2D Texture2DArray TextureCube SamplerState SV_Position SV_Target SV_Depth')
+    },
+    glsl: {
+      lineComment: '//', blockComment: true, preprocessor: true,
+      keywords: keywordSet('attribute break case const continue default discard do else false for if in inout layout out return sampler2D samplerCube smooth struct switch true uniform varying void while'),
+      types: keywordSet('bool float int uint vec2 vec3 vec4 ivec2 ivec3 ivec4 uvec2 uvec3 uvec4 mat2 mat3 mat4 sampler2D samplerCube gl_FragColor gl_Position gl_FragCoord')
+    },
+    javascript: {
+      lineComment: '//', blockComment: true, preprocessor: false, template: true,
+      keywords: keywordSet('as async await break case catch class const continue debugger default delete do else export extends false finally for from function get if import in instanceof let new null of return set static super switch this throw true try typeof undefined var void while with yield interface type enum implements public private protected readonly namespace declare abstract'),
+      types: keywordSet('Array Boolean Date Error Function Map Math Number Object Promise RegExp Set String Symbol JSON console document window')
+    },
+    typescript: {
+      lineComment: '//', blockComment: true, preprocessor: false, template: true,
+      keywords: keywordSet('as async await break case catch class const continue debugger default delete do else export extends false finally for from function get if import in instanceof interface implements let namespace new null of private protected public readonly return set static super switch this throw true try type typeof undefined var void while with yield enum declare abstract keyof infer'),
+      types: keywordSet('Array Boolean Date Error Function Map Math Number Object Promise RegExp Set String Symbol JSON console document window')
+    },
+    python: {
+      lineComment: '#', blockComment: false, preprocessor: false,
+      keywords: keywordSet('and as assert async await break class continue def del elif else except False finally for from global if import in is lambda None nonlocal not or pass raise return True try while with yield self'),
+      types: keywordSet('bool bytearray bytes dict float frozenset int list object set str tuple type')
+    },
+    gdscript: {
+      lineComment: '#', blockComment: false, preprocessor: false,
+      keywords: keywordSet('and as assert await break breakpoint class class_name const continue elif else enum extends false for func if in is match not null or pass preload return self signal static super tool true var void while yield'),
+      types: keywordSet('bool Dictionary float int Array Vector2 Vector3 Vector4 Node Node2D Node3D KinematicBody2D RigidBody2D CharacterBody2D Sprite Texture Rect2 Color Transform2D Transform3D Basis Quaternion')
+    },
+    json: {
+      lineComment: '', blockComment: false, preprocessor: false,
+      keywords: keywordSet('true false null'),
+      types: new Set()
+    },
+    lua: {
+      lineComment: '--', blockComment: false, preprocessor: false,
+      keywords: keywordSet('and break do else elseif end false for function goto if in local nil not or repeat return then true until while'),
+      types: keywordSet('string number boolean table function thread userdata vector Color Vector2 Vector3')
+    },
+    java: {
+      lineComment: '//', blockComment: true, preprocessor: false,
+      keywords: keywordSet('abstract assert boolean break byte case catch char class const continue default do double else enum extends false final finally float for goto if implements import instanceof int interface long native new null package private protected public return short static strictfp super switch synchronized this throw throws transient true try void volatile while var record'),
+      types: keywordSet('String Object Integer Double Float Boolean List Map Set ArrayList HashMap')
+    },
+    text: {
+      lineComment: '', blockComment: false, preprocessor: false,
+      keywords: new Set(), types: new Set()
+    }
+  };
+
+  CODE_FAMILIES.shader = CODE_FAMILIES.hlsl;
+  CODE_FAMILIES.css = { lineComment: '', blockComment: true, preprocessor: false, keywords: new Set(), types: new Set() };
+  CODE_FAMILIES.html = { lineComment: '', blockComment: true, preprocessor: false, keywords: new Set(), types: new Set() };
+  CODE_FAMILIES.xml = CODE_FAMILIES.html;
+  CODE_FAMILIES.yaml = { lineComment: '#', blockComment: false, preprocessor: false, keywords: keywordSet('true false null yes no on off'), types: new Set() };
+  CODE_FAMILIES.markdown = { lineComment: '', blockComment: false, preprocessor: false, keywords: new Set(), types: new Set() };
+
+  function codeLanguageInfo(item, fileName) {
+    const raw = String(item.language || '').trim().toLowerCase();
+    let key = CODE_LANGUAGE_ALIASES[raw] || raw;
+    if (!key) {
+      const ext = (/\.([A-Za-z0-9]+)$/.exec(String(fileName || '')) || [])[1];
+      key = CODE_LANGUAGE_ALIASES[String(ext || '').toLowerCase()] || String(ext || '').toLowerCase();
+    }
+    if (!CODE_FAMILIES[key]) key = 'text';
+    return {
+      key,
+      label: CODE_LANGUAGE_LABELS[key] || (raw ? raw.toUpperCase() : 'Text')
+    };
+  }
+
+  function codeFileName(item) {
+    if (item.filename) return String(item.filename);
+    if (item.title) return String(item.title);
+    const clean = String(item.src || '').split(/[?#]/)[0];
+    const name = clean.split('/').filter(Boolean).pop() || 'script';
+    try { return decodeURIComponent(name); } catch (e) { return name; }
+  }
+
+  function isSafeCodeSrc(src) {
+    if (typeof src !== 'string' || !src.trim()) return false;
+    const value = src.trim();
+    if (/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(value)) return /^https:\/\//i.test(value);
+    return !value.startsWith('//');
+  }
+
+  function formatCodeBytes(length) {
+    if (length < 1024) return `${length} B`;
+    if (length < 1024 * 1024) return `${(length / 1024).toFixed(1)} KB`;
+    return `${(length / (1024 * 1024)).toFixed(1)} MB`;
+  }
+
+  function highlightCode(text, languageKey) {
+    const config = CODE_FAMILIES[languageKey] || CODE_FAMILIES.text;
+    const lines = text.split('\n');
+    let inBlockComment = false;
+
+    return lines.map((line, index) => {
+      let html = '';
+      let plain = '';
+      let i = 0;
+
+      function flushPlain() {
+        if (plain) {
+          html += esc(plain);
+          plain = '';
+        }
+      }
+
+      function token(cls, value) {
+        flushPlain();
+        html += `<span class="tok-${cls}">${esc(value)}</span>`;
+      }
+
+      while (i < line.length) {
+        if (inBlockComment) {
+          const close = line.indexOf('*/', i);
+          if (close === -1) {
+            token('comment', line.slice(i));
+            i = line.length;
+            break;
+          }
+          token('comment', line.slice(i, close + 2));
+          i = close + 2;
+          inBlockComment = false;
+          continue;
+        }
+
+        if (config.preprocessor && line[i] === '#' && /^\s*$/.test(line.slice(0, i))) {
+          token('meta', line.slice(i));
+          i = line.length;
+          break;
+        }
+
+        if (config.lineComment && line.startsWith(config.lineComment, i)) {
+          token('comment', line.slice(i));
+          i = line.length;
+          break;
+        }
+
+        if (config.blockComment && line.startsWith('/*', i)) {
+          const close = line.indexOf('*/', i + 2);
+          if (close === -1) {
+            token('comment', line.slice(i));
+            inBlockComment = true;
+            i = line.length;
+            break;
+          }
+          token('comment', line.slice(i, close + 2));
+          i = close + 2;
+          continue;
+        }
+
+        const ch = line[i];
+        if (ch === '"' || ch === "'" || (ch === '`' && config.template)) {
+          let j = i + 1;
+          while (j < line.length) {
+            if (line[j] === '\\') { j += 2; continue; }
+            if (line[j] === ch) { j += 1; break; }
+            j += 1;
+          }
+          token('string', line.slice(i, j));
+          i = j;
+          continue;
+        }
+
+        if (/[0-9]/.test(ch) && (i === 0 || !/[A-Za-z0-9_$]/.test(line[i - 1]))) {
+          const number = /^\d+(?:\.\d+)?(?:[eE][+-]?\d+)?[fFuUlL]*/.exec(line.slice(i));
+          if (number) {
+            token('number', number[0]);
+            i += number[0].length;
+            continue;
+          }
+        }
+
+        if (/[A-Za-z_$]/.test(ch)) {
+          const wordMatch = /^[A-Za-z_$][\w$]*/.exec(line.slice(i));
+          const word = wordMatch[0];
+          const rest = line.slice(i + word.length);
+          let cls = '';
+          if (config.keywords.has(word)) cls = 'keyword';
+          else if (/^\s*\(/.test(rest)) cls = 'function';
+          else if (config.types.has(word)) cls = 'type';
+
+          if (cls) token(cls, word);
+          else plain += word;
+          i += word.length;
+          continue;
+        }
+
+        plain += ch;
+        i += 1;
+      }
+
+      flushPlain();
+      return { number: index + 1, html };
+    });
+  }
+
+  function loadCodeViewer(viewer) {
+    if (!viewer || viewer.dataset.codeState === 'loading' || viewer.dataset.codeState === 'ready') return;
+
+    const src = viewer.getAttribute('data-code-src');
+    const linesEl = viewer.querySelector('[data-code-lines]');
+    const meta = viewer.querySelector('[data-code-meta]');
+    const copy = viewer.querySelector('[data-code-action="copy"]');
+    const name = viewer.getAttribute('data-code-name') || 'script';
+    if (!src || !linesEl) return;
+
+    viewer.dataset.codeState = 'loading';
+    linesEl.innerHTML = `<div class="system-code__placeholder">Loading ${esc(name)}…</div>`;
+
+    fetch(src, { credentials: 'same-origin', cache: 'no-cache' })
+      .then((response) => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.text();
+      })
+      .then((text) => {
+        const normalized = text.replace(/\r\n?/g, '\n');
+        const language = viewer.getAttribute('data-code-language') || 'text';
+        const highlighted = normalized.length > 300000
+          ? normalized.split('\n').map((line, index) => ({ number: index + 1, html: esc(line) }))
+          : highlightCode(normalized, language);
+        const lineCount = highlighted.length;
+
+        linesEl.innerHTML = highlighted.map((entry) => `<div class="system-code__line">` +
+          `<span class="system-code__num" aria-hidden="true">${entry.number}</span>` +
+          `<span class="system-code__text">${entry.html || ' '}</span>` +
+          `</div>`).join('');
+
+        viewer._codeText = normalized;
+        viewer.dataset.codeState = 'ready';
+        if (meta) meta.textContent = `${lineCount} lines · ${formatCodeBytes(normalized.length)}`;
+        if (copy) {
+          copy.disabled = false;
+          copy.textContent = 'Copy';
+        }
+      })
+      .catch((error) => {
+        const openedFromDisk = window.location.protocol === 'file:';
+        const hint = openedFromDisk
+          ? 'This page was opened directly from disk (file://). Start a local server in the project folder, for example: python -m http.server 8768 — then open http://127.0.0.1:8768/index.html.'
+          : 'Serve the site over HTTP and check the exact path and file name in systems-data.js. Paths are case-sensitive on GitHub Pages.';
+        viewer.dataset.codeState = 'error';
+        linesEl.innerHTML = `<div class="system-code__placeholder is-error">` +
+          `Could not load <strong>${esc(src)}</strong>.<br>` +
+          `<span>${esc(error.message || 'Request failed')}. ${esc(hint)}</span>` +
+          `</div>`;
+        if (meta) meta.textContent = 'Unavailable';
+      });
+  }
+
+  function fallbackCopyText(text, done, fail) {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.top = '-1000px';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    try {
+      if (document.execCommand('copy')) done();
+      else fail();
+    } catch (e) {
+      fail();
+    }
+    document.body.removeChild(area);
+  }
+
+  function bindCodeViewers() {
+    list.querySelectorAll('.system-code').forEach((viewer) => {
+      if (viewer.dataset.copyBound === 'true') return;
+      viewer.dataset.copyBound = 'true';
+
+      const button = viewer.querySelector('[data-code-action="copy"]');
+      if (!button) return;
+
+      button.addEventListener('click', () => {
+        const text = viewer._codeText;
+        if (!text) return;
+
+        const done = () => {
+          button.textContent = 'Copied';
+          window.setTimeout(() => { button.textContent = 'Copy'; }, 1600);
+        };
+        const fail = () => {
+          button.textContent = 'Copy failed';
+          window.setTimeout(() => { button.textContent = 'Copy'; }, 1600);
+        };
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopyText(text, done, fail));
+        } else {
+          fallbackCopyText(text, done, fail);
+        }
+      });
+    });
+  }
+
   function mediaError(message) {
     return `<figure class="system-media system-media--error system-media--wide">
       <div class="system-media__error">${esc(message)}</div>
@@ -559,6 +897,32 @@ function initSystemsSection() {
           <div class="system-blueprint__viewport" tabindex="0"
             aria-label="${escAttr(graphName)} — drag to pan, use the buttons or Ctrl + scroll to zoom">
             ${svg}
+          </div>
+        </div>
+        ${caption}
+      </figure>`;
+    }
+
+    if (type === 'code') {
+      if (!isSafeCodeSrc(item.src)) return mediaError('Code file path is missing or not a valid relative / https URL.');
+      const codeName = codeFileName(item);
+      const language = codeLanguageInfo(item, codeName);
+      return `<figure class="system-media system-media--code system-media--wide">
+        <div class="system-media__frame system-code" data-code-src="${escAttr(item.src)}"
+          data-code-language="${escAttr(language.key)}" data-code-name="${escAttr(codeName)}">
+          <div class="system-code__bar">
+            <span class="system-code__lights" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="system-code__name">${esc(codeName)}</span>
+            <span class="system-code__lang">${esc(language.label)}</span>
+            <div class="system-code__tools">
+              <span class="system-code__meta" data-code-meta>Not loaded</span>
+              <button type="button" class="system-code__copy" data-code-action="copy" disabled>Copy</button>
+            </div>
+          </div>
+          <div class="system-code__scroll" tabindex="0" role="region" aria-label="Source code: ${escAttr(codeName)}">
+            <div class="system-code__lines" data-code-lines>
+              <div class="system-code__placeholder">Loading ${esc(codeName)}…</div>
+            </div>
           </div>
         </div>
         ${caption}
@@ -654,6 +1018,10 @@ function initSystemsSection() {
         element.load();
       }
       element.removeAttribute('data-src');
+    });
+
+    scope.querySelectorAll('.system-code[data-code-src]').forEach((viewer) => {
+      loadCodeViewer(viewer);
     });
   }
 
@@ -819,6 +1187,7 @@ function initSystemsSection() {
     list.innerHTML = html;
     bindToggles();
     bindBlueprintViewers();
+    bindCodeViewers();
 
     if (empty) {
       if (!html) {

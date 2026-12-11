@@ -14,11 +14,12 @@
      details  array of paragraphs / bullet notes shown when expanded
      media    array of media items (can be empty, one, or many — mix freely)
 
-   MEDIA TYPES (mix YouTube + Vimeo + local video + custom blueprint + image)
+   MEDIA TYPES (mix YouTube + Vimeo + local video + custom blueprint + code + image)
      { type: 'youtube',   src: 'https://www.youtube.com/watch?v=VIDEO_ID', caption: '...' }
      { type: 'vimeo',     src: 'https://vimeo.com/123456789',              caption: '...' }
      { type: 'video',     src: 'assets/videos/clip.mp4', poster: 'assets/thumb.png', caption: '...' }
      { type: 'blueprint', graph: { title, nodes, wires },                  caption: '...' }
+     { type: 'code',      src: 'assets/code/PlayerController.cs', language: 'csharp', caption: '...' }
      { type: 'image',     src: 'assets/blueprint-shot.png',                caption: '...' }
 
    CUSTOM BLUEPRINT GRAPHS (rendered in-page — no BlueprintUE or embed site)
@@ -66,6 +67,27 @@
      • Paste an Unreal material graph export into
        tools/material-graph-converter.html to generate `nodes`, `wires` and
        `comments` automatically.
+
+   CODE FILES (file-backed mini IDE - no pasted code)
+     Point at the real script in the project instead of pasting its contents:
+
+       { type: 'code', src: 'assets/code/PlayerController.cs',
+         language: 'csharp', title: 'PlayerController.cs',
+         caption: 'The actual movement script behind this system.' }
+
+     • `src` is any relative path in the project (or an https URL that allows
+       cross-origin requests). Copy the script into the project first (for
+       example assets/code/PlayerController.cs). The file is fetched only when
+       the entry is expanded, then shown in a fixed-height window with line
+       numbers, syntax colouring, horizontal + vertical scrollbars and a Copy
+       button.
+     • `language` is optional - it is inferred from the file extension.
+       Supported: csharp, cpp, hlsl/shader, glsl, javascript, typescript,
+       python, gdscript, json, lua, java, css, html, xml, yaml, markdown, text.
+     • `title` is optional and sets the tab name; otherwise the file name is used.
+     • Serve the site over HTTP (localhost or GitHub Pages) so the browser is
+       allowed to fetch the file. Opening index.html via file:// will show an
+       error in the code window.
 
    NOTES
      • For a local video, drop the .mp4 / .webm inside assets/videos/ first.
@@ -128,8 +150,88 @@ const systemsData = [
       // { type: 'video', src: 'assets/videos/hud-demo.mp4', poster: 'assets/system-ui.svg', caption: 'Local clip' },
       // { type: 'blueprint', graph: { /* copy the full nodes + wires graph from the Mechanics entry */ }, caption: 'Widget Blueprint graph' },
       // { type: 'image', src: 'assets/wblueprint-ui.svg', caption: 'Widget Blueprint — hierarchy, designer preview and bindings.' }
+      //{ type: 'code',      src: 'assets/code/PlayerController.cs', language: 'csharp', caption: '...' }
+
     ],
     links: []
+  },
+
+  {
+    id: 'Squishy - Click to Jump',
+    category: 'mechanics',
+    title: 'Squishy - Click to Jump',
+    engine: 'Unity C#',
+    year: '2026',
+    thumb: 'assets/Works/Clicking MechanicThumb.jpg',
+    summary: 'Click and Jump mechanic made for my game using unity C#',
+    tags: ['Unity C#'],
+    details: [
+      'The system made in Unity C# takes the mouse position for direction and mouse hold duration for power',
+      'It jump using the rigidbody2d Component'
+    ],
+    media: [
+      // ---- You can mix any of these in the same entry ----
+      //{ type: 'youtube', src: 'https://www.youtube.com/watch?v=YOUR_VIDEO_ID', caption: 'Lantern loop gameplay capture' },
+      { type: 'vimeo', src: 'https://vimeo.com/1254566786?share=copy&fl=sv&fe=ci', caption: 'Clicking Mechanic' },
+      // { type: 'code', src: 'assets/code/ClickJump.cs', language: 'csharp', title: 'ClickJump.cs', caption: 'The actual Unity C# script behind the click + hold jump mechanic.' },
+      //{ type: 'video', src: 'assets/videos/lantern-loop.mp4', poster: 'assets/system-mechanic.svg', caption: 'Local MP4 / WebM clip' },
+      //{ type: 'image', src: 'assets/blueprint-mechanic.svg', caption: 'Static graph screenshot' },
+    ],
+    links: [
+      // { label: 'READ THE BREAKDOWN', url: 'https://example.com/case-study' }
+    ]
+  },
+
+  {
+    id: 'Squishy - Background generation',
+    category: 'mechanics',
+    title: 'Squishy - Background generation',
+    engine: 'Unity C#',
+    year: '2026',
+    thumb: 'assets/Works/SquishyBackgroundGenerationThumb.jpg',
+    summary: 'Background generation for my endless casual game',
+    tags: ['Unity C#'],
+    details: [
+      'The system made in Unity C# it takes prebuild levels and spawn that according the player height.',
+      'The levels are divided into 3 types easy, medium and hard.',
+      'The level genration is triggered when the player gets inside a box collider that will spawn sets above and disables all the sets that player has passed and turn it one when the the player gets back there. '
+    ],
+    media: [
+      // ---- You can mix any of these in the same entry ----
+      //{ type: 'youtube', src: 'https://www.youtube.com/watch?v=YOUR_VIDEO_ID', caption: 'Lantern loop gameplay capture' },
+      { type: 'vimeo', src: 'https://vimeo.com/1254569072?fl=tl&fe=ec', caption: 'Background generation' },
+      //{ type: 'video', src: 'assets/videos/lantern-loop.mp4', poster: 'assets/system-mechanic.svg', caption: 'Local MP4 / WebM clip' },
+      //{ type: 'image', src: 'assets/blueprint-mechanic.svg', caption: 'Static graph screenshot' },
+    ],
+    links: [
+      // { label: 'READ THE BREAKDOWN', url: 'https://example.com/case-study' }
+    ]
+  },
+
+  {
+    id: 'RoadBlock - Unity ai agent',
+    category: 'mechanics',
+    title: 'RoadBlock - Unity ai agent',
+    engine: 'Unity C#',
+    year: '2026',
+    thumb: 'assets/Works/RoadBlockGameplay.jpg',
+    summary: 'The dog follows the path to its goal if the path is broken it jump and need to restart',
+    tags: ['Unity C#'],
+    details: [
+      'The system made in Unity C# it takes use of unity ai agent and use it to control the dog it walks through the blocks which will upadte when the block is moved',
+      ''
+    ],
+    media: [
+      // ---- You can mix any of these in the same entry ----
+      //{ type: 'youtube', src: 'https://www.youtube.com/watch?v=YOUR_VIDEO_ID', caption: 'Lantern loop gameplay capture' },
+      { type: 'vimeo', src: 'https://vimeo.com/1254635053?share=copy&fl=sv&fe=ci', caption: 'AI agent' },
+      { type: 'code', src: 'assets/Scripts/AIAgent.cs', language: 'csharp', caption: 'AI Agent' },
+      //{ type: 'video', src: 'assets/videos/lantern-loop.mp4', poster: 'assets/system-mechanic.svg', caption: 'Local MP4 / WebM clip' },
+      //{ type: 'image', src: 'assets/blueprint-mechanic.svg', caption: 'Static graph screenshot' },
+    ],
+    links: [
+      // { label: 'READ THE BREAKDOWN', url: 'https://example.com/case-study' }
+    ]
   },
 
   {
@@ -155,6 +257,31 @@ const systemsData = [
   },
 
   {
+    id: 'Shop UI unity',
+    category: 'ui',
+    title: 'Shop UI unity',
+    engine: 'Unity',
+    year: '2026',
+    thumb: 'assets/Works/RoadBlockUIThumb.jpg',
+    summary: 'Shop UI with purchase functionality with unique price for each objects',
+    tags: ['Unity C#'],
+    details: [
+      'Shop UI with purchase functionality with unique price for each objects.',
+      'Each object data stored in scriptable objects with there data like price, if it has been purchased or not, equipped or not, and thumbnail',
+      'Each new upgrades needs just be plced under the shop UI script and it will place it based on it category and order'
+    ],
+    media: [
+      // { type: 'youtube', src: 'https://www.youtube.com/watch?v=YOUR_VIDEO_ID', caption: 'HUD walkthrough' },
+      { type: 'vimeo', src: 'https://vimeo.com/1254626185?fl=ip&fe=ec', caption: 'Shop UI' },
+      // { type: 'video', src: 'assets/videos/hud-demo.mp4', poster: 'assets/system-ui.svg', caption: 'Local clip' },
+      { type: 'code', src: 'assets/Scripts/Shop_UI.cs', language: 'csharp', caption: 'Script for Shop UI' },
+      // { type: 'blueprint', graph: { /* copy the full nodes + wires graph from the Mechanics entry */ }, caption: 'Widget Blueprint graph' },
+      // { type: 'image', src: 'assets/wblueprint-ui.svg', caption: 'Widget Blueprint — hierarchy, designer preview and bindings.' },
+    ],
+    links: []
+  },
+
+  {
     id: 'Toon Shader with Outine',
     category: 'shaders',
     title: 'Toon Shader with Outine',
@@ -169,7 +296,10 @@ const systemsData = [
     media: [
       // { type: 'youtube', src: 'https://www.youtube.com/watch?v=YOUR_VIDEO_ID', caption: 'Shader breakdown' },
       { type: 'vimeo', src: 'https://vimeo.com/1253842961?share=copy&fl=sv&fe=ci', caption: 'Shader' },
+      // { type: 'code', src: 'assets/code/CelOutline.hlsl', language: 'hlsl', title: 'CelOutline.hlsl', caption: 'The HLSL outline pass used by this shader.' },
       // { type: 'video', src: 'assets/videos/dissolve-demo.mp4', poster: 'assets/system-shader.svg', caption: 'Local clip' },
+      { type: 'image', src: 'assets/Works/ToonShaderThumbnail.png', caption: 'Postproscess Shader and Material shahder for meshs working together' },
+      { type: 'image', src: 'assets/Works/ToonShaderExample01.png', caption: 'Thickness variation for mesh outline' },
       {
       "type": "blueprint",
       "caption": "MF_Cel · Material function for mesh material.",
@@ -6632,9 +6762,49 @@ const systemsData = [
             }
           ]
         }
-      },
-      { type: 'image', src: 'assets/Works/ToonShaderThumbnail.png', caption: 'Postproscess Shader and Material shahder for meshs working together' },
-      { type: 'image', src: 'assets/Works/ToonShaderExample01.png', caption: 'Thickness variation for mesh outline' }
+      }
+    ],
+    links: []
+  },
+
+  {
+    id: 'Gobo Shader in unity',
+    category: 'shaders',
+    title: 'Gobo Shader in Unity',
+    engine: 'Unity',
+    year: '2026',
+    thumb: 'assets/Works/TreeLightShaderGraph.png',
+    summary: 'Gobo shader made using Unity shader graph',
+    tags: ['Material Graph'],
+    details: [
+      'Gobo shader using unity material graph to add patches of light in the objects. Using noise function and multipying that with the original texture'
+    ],
+    media: [
+      // { type: 'youtube', src: 'https://www.youtube.com/watch?v=YOUR_VIDEO_ID', caption: 'Shader breakdown' },
+      { type: 'vimeo', src: 'https://vimeo.com/1254567635?fl=tl&fe=ec', caption: 'Shader' },
+      // { type: 'video', src: 'assets/videos/dissolve-demo.mp4', poster: 'assets/system-shader.svg', caption: 'Local clip' },
+      { type: 'image', src: 'assets/Works/TreeLightShaderGraph.png', caption: 'Shader graph in unity' }
+    ],
+    links: []
+  },
+
+  {
+    id: 'Wind Shader in unity',
+    category: 'shaders',
+    title: 'Wind Shader in Unity',
+    engine: 'Unity',
+    year: '2026',
+    thumb: 'assets/Works/WindShaderGraph.png',
+    summary: 'Wind shader made using Unity shader graph',
+    tags: ['Material Graph'],
+    details: [
+      'Wind shader uses noise function and multiplied with gradient texture to only work in the leaves and added to the Position '
+    ],
+    media: [
+      // { type: 'youtube', src: 'https://www.youtube.com/watch?v=YOUR_VIDEO_ID', caption: 'Shader breakdown' },
+      { type: 'vimeo', src: 'https://vimeo.com/1254567637?fl=tl&fe=ec', caption: 'Shader' },
+      // { type: 'video', src: 'assets/videos/dissolve-demo.mp4', poster: 'assets/system-shader.svg', caption: 'Local clip' },
+      { type: 'image', src: 'assets/Works/WindShaderGraph.png', caption: 'Wind graph in unity' }
     ],
     links: []
   }
