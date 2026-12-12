@@ -235,6 +235,31 @@ const systemsData = [
   },
 
   {
+    id: 'Pan movement using touch interaction',
+    category: 'mechanics',
+    title: 'Pan movement using touch interaction',
+    engine: 'Unity C#',
+    year: '2026',
+    thumb: 'assets/Works/PanTossThumb.jpg',
+    summary: 'The dog follows the path to its goal if the path is broken it jump and need to restart',
+    tags: ['Unity C#'],
+    details: [
+      'The system made in Unity C# it takes use of unity ai agent and use it to control the dog it walks through the blocks which will upadte when the block is moved'
+    ],
+    media: [
+      // ---- You can mix any of these in the same entry ----
+      //{ type: 'youtube', src: 'https://www.youtube.com/watch?v=YOUR_VIDEO_ID', caption: 'Lantern loop gameplay capture' },
+      { type: 'vimeo', src: 'https://vimeo.com/1254635053?share=copy&fl=sv&fe=ci', caption: 'AI agent' },
+      { type: 'code', src: 'assets/Scripts/Pan_Movement.cs', language: 'csharp', caption: 'Pan movemnt script' },
+      //{ type: 'video', src: 'assets/videos/lantern-loop.mp4', poster: 'assets/system-mechanic.svg', caption: 'Local MP4 / WebM clip' },
+      { type: 'image', src: 'assets/Works/PanTossThumb.jpg', caption: 'pan tossing gameplay' },
+    ],
+    links: [
+      // { label: 'READ THE BREAKDOWN', url: 'https://example.com/case-study' }
+    ]
+  },
+
+  {
     id: 'Inventory Wheel',
     category: 'ui',
     title: 'Inventory Wheel',
