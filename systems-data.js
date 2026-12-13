@@ -173,7 +173,7 @@ const systemsData = [
       // ---- You can mix any of these in the same entry ----
       //{ type: 'youtube', src: 'https://www.youtube.com/watch?v=YOUR_VIDEO_ID', caption: 'Lantern loop gameplay capture' },
       { type: 'vimeo', src: 'https://vimeo.com/1254566786?share=copy&fl=sv&fe=ci', caption: 'Clicking Mechanic' },
-      // { type: 'code', src: 'assets/code/ClickJump.cs', language: 'csharp', title: 'ClickJump.cs', caption: 'The actual Unity C# script behind the click + hold jump mechanic.' },
+      { type: 'code', src: 'assets/Scripts/Player.cs', language: 'csharp', title: 'Player.cs', caption: 'The actual Unity C# script behind the click + hold jump mechanic.' },
       //{ type: 'video', src: 'assets/videos/lantern-loop.mp4', poster: 'assets/system-mechanic.svg', caption: 'Local MP4 / WebM clip' },
       //{ type: 'image', src: 'assets/blueprint-mechanic.svg', caption: 'Static graph screenshot' },
     ],
@@ -200,6 +200,7 @@ const systemsData = [
       // ---- You can mix any of these in the same entry ----
       //{ type: 'youtube', src: 'https://www.youtube.com/watch?v=YOUR_VIDEO_ID', caption: 'Lantern loop gameplay capture' },
       { type: 'vimeo', src: 'https://vimeo.com/1254569072?fl=tl&fe=ec', caption: 'Background generation' },
+      { type: 'code', src: 'assets/Scripts/BG_Spawn.cs', language: 'csharp', title: 'Background Generation', caption: 'The actual Unity C# script behind the Background Generation' },
       //{ type: 'video', src: 'assets/videos/lantern-loop.mp4', poster: 'assets/system-mechanic.svg', caption: 'Local MP4 / WebM clip' },
       //{ type: 'image', src: 'assets/blueprint-mechanic.svg', caption: 'Static graph screenshot' },
     ],
@@ -241,18 +242,48 @@ const systemsData = [
     engine: 'Unity C#',
     year: '2026',
     thumb: 'assets/Works/PanTossThumb.jpg',
-    summary: 'The dog follows the path to its goal if the path is broken it jump and need to restart',
+    summary: 'The pan move using the touch input from the player and interacts with the softbody object using Obi soft body physics system',
     tags: ['Unity C#'],
     details: [
-      'The system made in Unity C# it takes use of unity ai agent and use it to control the dog it walks through the blocks which will upadte when the block is moved'
+      'The system made in Unity C# it takes touch information and translate that to an empty controlling the pan.',
+      'The movemnt in x controlls the pan movement in x axis and movement in y controlls the rotation in X',
+      'The object uses Obi soft body system'
     ],
     media: [
       // ---- You can mix any of these in the same entry ----
       //{ type: 'youtube', src: 'https://www.youtube.com/watch?v=YOUR_VIDEO_ID', caption: 'Lantern loop gameplay capture' },
-      { type: 'vimeo', src: 'https://vimeo.com/1254635053?share=copy&fl=sv&fe=ci', caption: 'AI agent' },
+      { type: 'vimeo', src: 'https://vimeo.com/1254755115?share=copy&fl=sv&fe=ci', caption: 'Pan toss movement' },
       { type: 'code', src: 'assets/Scripts/Pan_Movement.cs', language: 'csharp', caption: 'Pan movemnt script' },
       //{ type: 'video', src: 'assets/videos/lantern-loop.mp4', poster: 'assets/system-mechanic.svg', caption: 'Local MP4 / WebM clip' },
       { type: 'image', src: 'assets/Works/PanTossThumb.jpg', caption: 'pan tossing gameplay' },
+    ],
+    links: [
+      // { label: 'READ THE BREAKDOWN', url: 'https://example.com/case-study' }
+    ]
+  },
+
+  {
+    id: 'VehicleMaker',
+    category: 'mechanics',
+    title: 'Custom Vehicle Maker',
+    engine: 'Unity C#',
+    year: '2026',
+    thumb: 'assets/Works/CustomVehicleMaker.jpg',
+    summary: 'Custom Vehicle Maker where the vehcile can be made by simply placing the objects in the grid',
+    tags: ['Unity C#'],
+    details: [
+      'The system made in Unity C# it can make Custom Vehicle where the vehcile can be made by simply placing the objects in the grid',
+      'The Arm and wheel of the vehicle is made using IK chain rig'
+    ],
+    media: [
+      // ---- You can mix any of these in the same entry ----
+      //{ type: 'youtube', src: 'https://www.youtube.com/watch?v=YOUR_VIDEO_ID', caption: 'Lantern loop gameplay capture' },
+      { type: 'image', src: 'assets/Works/CustomVehicleMaker.jpg', caption: 'Custom Vehicle Maker UI' },
+      { type: 'vimeo', src: 'https://vimeo.com/1254940859?fl=tl&fe=ec', caption: 'VehicleMaker' },
+      { type: 'code', src: 'assets/Scripts/VehicleMaker/Spawn_Rover.cs', language: 'csharp', caption: 'Rover Spawning script' },
+      { type: 'code', src: 'assets/Scripts/VehicleMaker/Component_Slots.cs', language: 'csharp', caption: 'Component slot script' },
+      { type: 'code', src: 'assets/Scripts/VehicleMaker/Component_ID.cs', language: 'csharp', caption: 'Component ID script' },
+      //{ type: 'video', src: 'assets/videos/lantern-loop.mp4', poster: 'assets/system-mechanic.svg', caption: 'Local MP4 / WebM clip' },
     ],
     links: [
       // { label: 'READ THE BREAKDOWN', url: 'https://example.com/case-study' }
@@ -300,6 +331,33 @@ const systemsData = [
       { type: 'vimeo', src: 'https://vimeo.com/1254626185?fl=ip&fe=ec', caption: 'Shop UI' },
       // { type: 'video', src: 'assets/videos/hud-demo.mp4', poster: 'assets/system-ui.svg', caption: 'Local clip' },
       { type: 'code', src: 'assets/Scripts/Shop_UI.cs', language: 'csharp', caption: 'Script for Shop UI' },
+      // { type: 'blueprint', graph: { /* copy the full nodes + wires graph from the Mechanics entry */ }, caption: 'Widget Blueprint graph' },
+      // { type: 'image', src: 'assets/wblueprint-ui.svg', caption: 'Widget Blueprint — hierarchy, designer preview and bindings.' },
+    ],
+    links: []
+  },
+
+  {
+    id: 'Looping UI unity',
+    category: 'ui',
+    title: 'Looping UI unity',
+    engine: 'Unity',
+    year: '2026',
+    thumb: 'assets/Works/LoopinUI.jpg',
+    summary: 'LoopinUI UI with purchase functionality with unique price for each objects',
+    tags: ['Unity C#'],
+    details: [
+      'Shop UI with purchase functionality with unique price for each objects.',
+      'Cookie clicker functionality and looping background'
+    ],
+    media: [
+      // { type: 'youtube', src: 'https://www.youtube.com/watch?v=YOUR_VIDEO_ID', caption: 'HUD walkthrough' },
+      { type: 'vimeo', src: 'https://vimeo.com/1254940860?fl=ip&fe=ec', caption: 'Shop UI' },
+      // { type: 'video', src: 'assets/videos/hud-demo.mp4', poster: 'assets/system-ui.svg', caption: 'Local clip' },
+      { type: 'code', src: 'assets/Scripts/Clicker/Tea_Gen.cs', language: 'csharp', caption: 'IceCream Generater' },
+      { type: 'code', src: 'assets/Scripts/Clicker/Object_Price.cs', language: 'csharp', caption: 'IceCream price' },
+      { type: 'code', src: 'assets/Scripts/Clicker/BG.cs', language: 'csharp', caption: 'Background' },
+      { type: 'code', src: 'assets/Scripts/Clicker/Tea.cs', language: 'csharp', caption: 'IceCream' },
       // { type: 'blueprint', graph: { /* copy the full nodes + wires graph from the Mechanics entry */ }, caption: 'Widget Blueprint graph' },
       // { type: 'image', src: 'assets/wblueprint-ui.svg', caption: 'Widget Blueprint — hierarchy, designer preview and bindings.' },
     ],

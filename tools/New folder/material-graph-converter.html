@@ -1,0 +1,3252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unreal &amp; Unity Graph → Systems Blueprint Converter</title>
+<style>
+  :root {
+    --bg: #080a0f;
+    --panel: #0d121a;
+    --panel-2: #10161f;
+    --line: rgba(212, 175, 55, 0.18);
+    --line-strong: rgba(212, 175, 55, 0.36);
+    --gold: #d4af37;
+    --gold-bright: #f0d062;
+    --text: #c8d0dd;
+    --muted: #7c8798;
+    --danger: #e06c75;
+    --ok: #7ab648;
+    --mono: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+    --ui: "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--text);
+    background:
+      radial-gradient(1100px 500px at 8% -10%, rgba(212, 175, 55, 0.08), transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, rgba(74, 134, 216, 0.05), transparent 55%),
+      var(--bg);
+    font-family: var(--ui);
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  header {
+    padding: 26px clamp(16px, 4vw, 52px) 22px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 8px;
+    color: var(--gold);
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  .eyebrow::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--gold-bright);
+    box-shadow: 0 0 8px rgba(212, 175, 55, 0.7);
+  }
+
+  h1 {
+    margin: 0;
+    color: #f4f6fb;
+    font-size: clamp(22px, 3vw, 34px);
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+
+  .lede {
+    max-width: 78ch;
+    margin: 10px 0 0;
+    color: var(--muted);
+  }
+
+  .lede strong { color: var(--text); font-weight: 600; }
+
+  main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 18px;
+    padding: 18px clamp(16px, 4vw, 52px) 52px;
+    align-items: start;
+  }
+
+  .panel {
+    border: 1px solid var(--line);
+    background: linear-gradient(180deg, rgba(19, 25, 35, 0.9), rgba(11, 15, 22, 0.94));
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.28);
+  }
+
+  .panel__head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--line);
+    background: rgba(212, 175, 55, 0.035);
+  }
+
+  .panel__head h2 {
+    margin: 0;
+    color: var(--gold-bright);
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .panel__head .hint {
+    margin-left: auto;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.05em;
+  }
+
+  .panel__body { padding: 14px; }
+
+  .field { margin-bottom: 12px; }
+
+  .field > label {
+    display: block;
+    margin-bottom: 5px;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  input[type="text"],
+  textarea {
+    width: 100%;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 2px;
+    background: #080b11;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 12px;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  input[type="text"] { padding: 9px 10px; }
+
+  textarea {
+    padding: 11px;
+    line-height: 1.55;
+    resize: vertical;
+  }
+
+  input[type="text"]:focus,
+  textarea:focus {
+    border-color: var(--line-strong);
+    box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.08);
+  }
+
+  #source { min-height: 360px; }
+
+  .options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .options .field { margin: 0; }
+
+  .checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin: 2px 0 14px;
+    padding: 10px;
+    border: 1px dashed rgba(255, 255, 255, 0.1);
+  }
+
+  .check {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .check input {
+    width: 13px;
+    height: 13px;
+    margin: 0;
+    accent-color: var(--gold);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 34px;
+    padding: 0 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: 2px;
+    background: rgba(212, 175, 55, 0.08);
+    color: var(--gold-bright);
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .btn:hover { background: var(--gold-bright); color: #0b0e14; border-color: var(--gold-bright); }
+
+  .btn--primary {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: #0b0e14;
+  }
+
+  .btn--primary:hover { background: var(--gold-bright); }
+
+  .btn--ghost {
+    border-color: rgba(255, 255, 255, 0.14);
+    background: transparent;
+    color: var(--muted);
+  }
+
+  .btn--ghost:hover { border-color: var(--line-strong); background: rgba(212, 175, 55, 0.08); color: var(--gold-bright); }
+
+  .status {
+    min-height: 20px;
+    margin-top: 10px;
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+
+  .status.is-error { color: var(--danger); }
+  .status.is-ok { color: var(--ok); }
+
+  .stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .stat {
+    padding: 5px 9px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.02);
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+  }
+
+  .stat b {
+    margin-right: 3px;
+    color: var(--gold-bright);
+    font-size: 11px;
+  }
+
+  .preview-wrap {
+    position: relative;
+    height: clamp(340px, 52vh, 520px);
+    overflow: hidden;
+    background-color: #0a0e15;
+    background-image: radial-gradient(circle at 1px 1px, rgba(154, 165, 184, 0.14) 1px, transparent 0);
+    background-size: 22px 22px;
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .preview-wrap.is-panning { cursor: grabbing; }
+
+  .preview-wrap svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    user-select: none;
+  }
+
+  .preview-wrap text { pointer-events: none; }
+
+  .preview-tools {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: auto;
+  }
+
+  .preview-tools button {
+    display: grid;
+    place-items: center;
+    min-width: 27px;
+    height: 25px;
+    padding: 0 8px;
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    background: rgba(212, 175, 55, 0.05);
+    color: var(--gold-bright);
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .preview-tools button:hover { background: var(--gold-bright); color: #0b0e14; }
+
+  .warnings {
+    padding: 10px 14px;
+    border-top: 1px solid var(--line);
+    color: #d7a55a;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    line-height: 1.5;
+  }
+
+  .warnings:empty { display: none; }
+
+  .warnings ul { margin: 0; padding-left: 16px; }
+
+  .output-panel { grid-column: 1 / -1; }
+
+  #output {
+    min-height: 320px;
+    max-height: 620px;
+    white-space: pre;
+  }
+
+  .output-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .output-foot code {
+    padding: 1px 5px;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    background: #080b11;
+    color: var(--gold-bright);
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+
+  /* Node, pin and comment styling is drawn inline by the renderer. */
+
+  @media (max-width: 1000px) {
+    main { grid-template-columns: minmax(0, 1fr); }
+    .options { grid-template-columns: 1fr; }
+    #source { min-height: 260px; }
+  }
+
+  @media (max-width: 620px) {
+    header { padding-top: 20px; }
+    .panel__head .hint { display: none; }
+    .preview-wrap { height: 320px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <p class="eyebrow">Systems &amp; Craft Breakdowns · Local Tool</p>
+  <h1>Unreal &amp; Unity Graph → Portfolio Blueprint</h1>
+  <p class="lede">
+    In the Unreal Material Editor, any Unreal Blueprint graph (actor, widget, animation, function…) or Unity Shader Graph,
+    select the nodes you want and press <strong>Ctrl+C</strong>, then paste the copied text below. The converter builds the <code>nodes</code>, <code>wires</code>
+    and <code>comments</code> used by the in-page blueprint viewer — no BlueprintUE or external embed.
+  </p>
+</header>
+
+<main>
+  <section class="panel">
+    <div class="panel__head">
+      <h2>01 · Source</h2>
+      <span class="hint">Ctrl+V your Material, Blueprint or Shader Graph copy</span>
+    </div>
+    <div class="panel__body">
+      <div class="field">
+        <label for="source">Graph dump (Unreal Material / Blueprint or Unity Shader Graph)</label>
+        <textarea id="source" spellcheck="false" placeholder="Begin Object Class=/Script/UnrealEd.MaterialGraphNode Name=&quot;MaterialGraphNode_0&quot;&#10;   Begin Object Class=/Script/UnrealEd.MaterialGraphNode_Pin Name=&quot;MaterialGraphNode_Pin_0&quot;&#10;      PinName=&quot;Base Color&quot;&#10;      LinkedTo=(MaterialGraphNode_3 1A2B3C4D5E6F7A8B,)&#10;      PinType=(PinCategory=&quot;materialinput&quot;)&#10;   End Object&#10;   ..."></textarea>
+      </div>
+
+      <div class="options">
+        <div class="field">
+          <label for="titleInput">Graph title</label>
+          <input id="titleInput" type="text" value="MPP_Cel · Material Graph">
+        </div>
+        <div class="field">
+          <label for="captionInput">Caption (optional)</label>
+          <input id="captionInput" type="text" placeholder="Generated from an Unreal material graph export.">
+        </div>
+      </div>
+
+      <div class="checks">
+        <label class="check"><input id="optComments" type="checkbox" checked> Include comment boxes</label>
+        <label class="check"><input id="optKnots" type="checkbox"> Keep reroute knots</label>
+        <label class="check"><input id="optDefaults" type="checkbox" checked> Show pin default values (Blueprint)</label>
+        <label class="check"><input id="optUnconnected" type="checkbox" checked> Keep unconnected nodes</label>
+        <label class="check"><input id="optMedia" type="checkbox" checked> Output full media item</label>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn btn--primary" id="convertBtn">Convert graph</button>
+        <button type="button" class="btn btn--ghost" id="fileBtn">Load .copy file</button>
+        <input type="file" id="fileInput" accept=".copy,.txt,.t3d,text/plain" hidden>
+        <button type="button" class="btn btn--ghost" id="sampleBtn">Load material sample</button>
+        <button type="button" class="btn btn--ghost" id="sampleBpBtn">Load blueprint sample</button>
+        <button type="button" class="btn btn--ghost" id="sampleSgBtn">Load Shader Graph sample</button>
+        <button type="button" class="btn btn--ghost" id="clearBtn">Clear</button>
+      </div>
+
+      <div class="status" id="status" role="status" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel__head">
+      <h2>02 · Preview</h2>
+      <div class="preview-tools">
+        <button type="button" data-preview-action="out" aria-label="Zoom out">−</button>
+        <button type="button" data-preview-action="fit" aria-label="Fit graph">Fit</button>
+        <button type="button" data-preview-action="in" aria-label="Zoom in">+</button>
+      </div>
+    </div>
+    <div class="stats" id="stats">
+      <span class="stat"><b>0</b>Nodes</span>
+      <span class="stat"><b>0</b>Wires</span>
+      <span class="stat"><b>0</b>Comments</span>
+    </div>
+    <div class="preview-wrap" id="previewWrap" tabindex="0" aria-label="Graph preview. Drag to pan, Ctrl + scroll to zoom.">
+      <div class="preview-empty" style="display:grid;place-items:center;height:100%;color:#5f6a7c;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;">
+        Paste a graph and press Convert
+      </div>
+    </div>
+    <div class="warnings" id="warnings"></div>
+  </section>
+
+  <section class="panel output-panel">
+    <div class="panel__head">
+      <h2>03 · Generated media object</h2>
+      <div class="preview-tools">
+        <button type="button" id="copyBtn">Copy</button>
+        <button type="button" id="downloadBtn">Download .json</button>
+      </div>
+    </div>
+    <div class="panel__body">
+      <textarea id="output" readonly spellcheck="false" placeholder="The generated JavaScript object appears here."></textarea>
+      <div class="output-foot">
+        Paste it inside the <code>media: [ ... ]</code> array of the matching entry in
+        <code>systems-data.js</code>. Quoted JSON keys are valid JavaScript.
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ======================================================================
+     T3D PARSER
+     ====================================================================== */
+
+  var BEGIN_RE = /^\s*Begin\s+Object\s+(?:Class=(?:"([^"]+)"|'([^']+)'|([^\s]+))\s+)?Name=(?:"([^"]*)"|'([^']*)'|([^\s]+))/i;
+  var END_RE = /^\s*End\s+Object\b/i;
+
+  function addProperty(object, key, value) {
+    if (object.props[key] === undefined) {
+      object.props[key] = value;
+    } else if (Array.isArray(object.props[key])) {
+      object.props[key].push(value);
+    } else {
+      object.props[key] = [object.props[key], value];
+    }
+  }
+
+  function isBalanced(value) {
+    var depth = 0;
+    var quote = '';
+    for (var i = 0; i < value.length; i += 1) {
+      var ch = value.charAt(i);
+      if (quote) {
+        if (ch === '\\') { i += 1; continue; }
+        if (ch === quote) quote = '';
+        continue;
+      }
+      if (ch === '"' || ch === "'") quote = ch;
+      else if (ch === '(') depth += 1;
+      else if (ch === ')') depth -= 1;
+    }
+    return depth <= 0 && !quote;
+  }
+
+  function parseT3D(text) {
+    var lines = String(text || '').replace(/\r\n?/g, '\n').split('\n');
+    var root = { class: '', name: '', props: {}, children: [] };
+    var stack = [root];
+    var i = 0;
+
+    while (i < lines.length) {
+      var raw = lines[i];
+      var line = raw.trim();
+
+      if (!line || line.charAt(0) === ';') { i += 1; continue; }
+
+      var begin = BEGIN_RE.exec(raw);
+      if (begin) {
+        var obj = {
+          class: begin[1] || begin[2] || begin[3] || '',
+          name: begin[4] || begin[5] || begin[6] || '',
+          props: {},
+          children: []
+        };
+        stack[stack.length - 1].children.push(obj);
+        stack.push(obj);
+        i += 1;
+        continue;
+      }
+
+      if (END_RE.test(raw)) {
+        if (stack.length > 1) stack.pop();
+        i += 1;
+        continue;
+      }
+
+      // Pins are written as an inline property list, so the first "=" inside
+      // the parentheses is not a property separator.
+      var pinLine = /^\s*CustomProperties\s+Pin\s+(\(.*)$/i.exec(raw);
+      if (pinLine) {
+        var pinValue = pinLine[1];
+        while (!isBalanced(pinValue) && i + 1 < lines.length) {
+          i += 1;
+          pinValue += '\n' + lines[i];
+        }
+        addProperty(stack[stack.length - 1], 'CustomProperties Pin', pinValue);
+        i += 1;
+        continue;
+      }
+
+      var eq = raw.indexOf('=');
+      if (eq === -1) { i += 1; continue; }
+
+      var key = raw.slice(0, eq).trim();
+      if (!key) { i += 1; continue; }
+
+      var value = raw.slice(eq + 1).trim();
+      while (!isBalanced(value) && i + 1 < lines.length) {
+        i += 1;
+        value += '\n' + lines[i];
+      }
+
+      addProperty(stack[stack.length - 1], key, value);
+      i += 1;
+    }
+
+    return root;
+  }
+
+  // Unreal writes each pin as an inline property list:
+  // CustomProperties Pin (PinId=...,PinName="A",...,LinkedTo=(MaterialGraphNode_0 GUID,),...)
+  function splitTopLevel(value, separator) {
+    var parts = [];
+    var depth = 0;
+    var quote = '';
+    var start = 0;
+
+    for (var i = 0; i < value.length; i += 1) {
+      var ch = value.charAt(i);
+      if (quote) {
+        if (ch === '\\') { i += 1; continue; }
+        if (ch === quote) quote = '';
+        continue;
+      }
+      if (ch === '"' || ch === "'") { quote = ch; continue; }
+      if (ch === '(' || ch === '[' || ch === '{') depth += 1;
+      else if (ch === ')' || ch === ']' || ch === '}') depth -= 1;
+      else if (ch === separator && depth === 0) {
+        parts.push(value.slice(start, i));
+        start = i + 1;
+      }
+    }
+
+    parts.push(value.slice(start));
+    return parts;
+  }
+
+  function indexOfTopLevel(value, needle) {
+    var depth = 0;
+    var quote = '';
+
+    for (var i = 0; i < value.length; i += 1) {
+      var ch = value.charAt(i);
+      if (quote) {
+        if (ch === '\\') { i += 1; continue; }
+        if (ch === quote) quote = '';
+        continue;
+      }
+      if (ch === '"' || ch === "'") { quote = ch; continue; }
+      if (ch === '(' || ch === '[' || ch === '{') depth += 1;
+      else if (ch === ')' || ch === ']' || ch === '}') depth -= 1;
+      else if (ch === needle && depth === 0) return i;
+    }
+
+    return -1;
+  }
+
+  function parseInlineProperties(value) {
+    var text = String(value == null ? '' : value).trim();
+    if (text.charAt(0) === '(' && text.charAt(text.length - 1) === ')') {
+      text = text.slice(1, -1);
+    }
+
+    var props = {};
+    splitTopLevel(text, ',').forEach(function (part) {
+      var eq = indexOfTopLevel(part, '=');
+      if (eq === -1) return;
+      var key = part.slice(0, eq).trim();
+      if (!key) return;
+      props[key] = part.slice(eq + 1).trim();
+    });
+    return props;
+  }
+
+  function collectPins(object) {
+    var pins = [];
+
+    object.children.forEach(function (child) {
+      if (isPinObject(child)) pins.push({ props: child.props });
+    });
+
+    var inline = object.props['CustomProperties Pin'];
+    if (inline != null) {
+      if (!Array.isArray(inline)) inline = [inline];
+      inline.forEach(function (value) {
+        pins.push({ props: parseInlineProperties(value) });
+      });
+    }
+
+    return pins;
+  }
+
+  function walk(object, visit) {
+    object.children.forEach(function (child) {
+      visit(child);
+      walk(child, visit);
+    });
+  }
+
+  function shortClass(className) {
+    var parts = String(className || '').split(/[./]/);
+    return parts[parts.length - 1] || '';
+  }
+
+  function unquote(value) {
+    var text = String(value == null ? '' : value).trim();
+    if ((text.charAt(0) === '"' && text.charAt(text.length - 1) === '"') ||
+        (text.charAt(0) === "'" && text.charAt(text.length - 1) === "'")) {
+      text = text.slice(1, -1);
+    }
+    return text
+      .replace(/\\n/g, '\n')
+      .replace(/\\r/g, '')
+      .replace(/\\"/g, '"')
+      .replace(/\\\\/g, '\\');
+  }
+
+  function readNumber(object, key, fallback) {
+    if (!object || !object.props || object.props[key] == null) return fallback;
+    var number = Number(object.props[key]);
+    return Number.isFinite(number) ? number : fallback;
+  }
+
+  function getExpression(object) {
+    var candidates = [];
+    object.children.forEach(function (child) {
+      if (shortClass(child.class).indexOf('MaterialExpression') === 0 || /^MaterialExpression/.test(child.name)) {
+        candidates.push(child);
+      }
+    });
+
+    // Unreal writes an empty class stub followed by a second object holding the
+    // expression properties, so prefer the richer copy.
+    for (var i = 0; i < candidates.length; i += 1) {
+      if (Object.keys(candidates[i].props).length) return candidates[i];
+    }
+    return candidates[0] || null;
+  }
+
+  function getExpressionClass(object) {
+    var expression = getExpression(object);
+    if (expression && expression.class) return expression.class;
+
+    for (var i = 0; i < object.children.length; i += 1) {
+      var cls = shortClass(object.children[i].class);
+      if (cls.indexOf('MaterialExpression') === 0) return cls;
+    }
+
+    if (expression) return shortClass(expression.name).replace(/_\d+$/, '');
+    return '';
+  }
+
+  function getEditorPosition(object) {
+    var expression = getExpression(object);
+    return {
+      x: readNumber(object, 'NodePosX', readNumber(expression, 'MaterialExpressionEditorX', readNumber(object, 'MaterialExpressionEditorX', 0))),
+      y: readNumber(object, 'NodePosY', readNumber(expression, 'MaterialExpressionEditorY', readNumber(object, 'MaterialExpressionEditorY', 0)))
+    };
+  }
+
+  function isPinObject(object) {
+    var cls = shortClass(object.class);
+    return cls === 'MaterialGraphNode_Pin' || /^MaterialGraphNode_Pin_/.test(object.name);
+  }
+
+  function isRootObject(object) {
+    return /^MaterialGraphNode_Root(?:_|$)/.test(object.name);
+  }
+
+  function isKnotObject(object) {
+    return /^(?:MaterialGraphNode_Knot|K2Node_Knot)(?:_|$)/.test(object.name) ||
+      shortClass(object.class) === 'K2Node_Knot';
+  }
+
+  function isCommentObject(object) {
+    return /^MaterialGraphNode_Comment(?:_|$)/.test(object.name) ||
+      shortClass(object.class) === 'MaterialGraphNode_Comment' ||
+      /^EdGraphNode_Comment(?:_|$)/.test(object.name) ||
+      shortClass(object.class) === 'EdGraphNode_Comment';
+  }
+
+  function isGraphNodeObject(object) {
+    if (!object || isPinObject(object)) return false;
+    if (shortClass(object.class).indexOf('MaterialExpression') === 0) return false;
+    if (shortClass(object.class) === 'MaterialGraphNode' || /^MaterialGraphNode_/.test(object.name)) return true;
+    return isBlueprintNodeObject(object);
+  }
+
+  function parseLinkEntries(value) {
+    var text = String(value || '');
+    var entries = [];
+    var re = /([A-Za-z_][A-Za-z0-9_]*)\s+([0-9A-Fa-f]{32})/g;
+    var match;
+
+    while ((match = re.exec(text))) {
+      entries.push({ node: match[1], pinGuid: match[2].toUpperCase() });
+    }
+
+    // Older dumps only record the node name, so fall back to that.
+    if (!entries.length) {
+      var nameRe = /(?:MaterialGraphNode|K2Node|EdGraphNode|AnimGraphNode)_[A-Za-z0-9_]+/g;
+      while ((match = nameRe.exec(text))) entries.push({ node: match[0], pinGuid: null });
+    }
+
+    return entries;
+  }
+
+  function parseLinks(value) {
+    return parseLinkEntries(value).map(function (entry) { return entry.node; });
+  }
+
+  function pinIsHidden(pin) {
+    return /^true$/i.test(String(pin.props.bHidden || '').trim()) ||
+      /^true$/i.test(String(pin.props.bNotConnectable || '').trim()) ||
+      /^true$/i.test(String(pin.props.bOrphanedPin || '').trim());
+  }
+
+  function pinDirection(pin) {
+    var raw = pin.props.Direction || pin.props.PinDirection || pin.props.bOutput || pin.props.bIsOutput || '';
+    var text = unquote(raw).toLowerCase();
+    if (text.indexOf('output') !== -1 || text === 'true' || text === '1') return 'out';
+    return 'in';
+  }
+
+  function rawPinType(pin) {
+    if (pin.props['PinType.PinCategory'] != null) {
+      return unquote(pin.props['PinType.PinCategory']);
+    }
+    var value = String(pin.props.PinType || pin.props.PinCategory || '');
+    var match = /PinCategory\s*=\s*"?([^",)]+)"?/i.exec(value);
+    if (match) return match[1].trim();
+    match = /^\s*\(?\s*"?([A-Za-z0-9_]+)"?/.exec(value);
+    return match ? match[1] : '';
+  }
+
+  function rawPinSubType(pin) {
+    if (pin.props['PinType.PinSubCategory'] != null) {
+      return unquote(pin.props['PinType.PinSubCategory']);
+    }
+    var value = String(pin.props.PinType || '');
+    var match = /PinSubCategory\s*=\s*"?([^",)]*)"?/i.exec(value);
+    return match ? match[1].trim() : '';
+  }
+
+  function pinScriptType(pin, className) {
+    var category = String(rawPinType(pin) || '').toLowerCase();
+    var sub = String(rawPinSubType(pin) || '').toLowerCase();
+
+    if (category === 'mask') {
+      if (sub === 'rgba' || sub === 'rgb' || sub === 'color' || sub === 'vector') return 'vector';
+      if (/red|green|blue|alpha/.test(sub)) return 'float';
+      return inferOutputType(className);
+    }
+
+    if (category === 'materialinput') return 'material';
+    return mapPinType(category) || inferOutputType(className);
+  }
+
+  var TYPE_MAP = {
+    exec: 'exec',
+    boolean: 'boolean',
+    bool: 'boolean',
+    staticbool: 'boolean',
+    float: 'float',
+    float1: 'float',
+    scalar: 'float',
+    double: 'float',
+    int: 'int',
+    int32: 'int',
+    integer: 'int',
+    string: 'string',
+    name: 'name',
+    text: 'string',
+    object: 'object',
+    class: 'object',
+    struct: 'struct',
+    vector: 'vector',
+    vector2: 'vector',
+    vector3: 'vector',
+    vector4: 'vector',
+    float2: 'vector',
+    float3: 'vector',
+    float4: 'vector',
+    linearcolor: 'vector',
+    color: 'vector',
+    rotator: 'vector',
+    texture: 'texture',
+    texture2d: 'texture',
+    texturecube: 'texture',
+    texture2darray: 'texture',
+    textureobject: 'texture',
+    material: 'material',
+    materialinput: 'material',
+    materialattributes: 'material',
+    required: 'material',
+    optional: 'material'
+  };
+
+  function mapPinType(rawType) {
+    var key = String(rawType || '').toLowerCase().replace(/[^a-z0-9_]/g, '');
+    if (!key) return '';
+    if (TYPE_MAP[key]) return TYPE_MAP[key];
+    if (key.indexOf('bool') !== -1) return 'boolean';
+    if (key.indexOf('texture') !== -1) return 'texture';
+    if (key.indexOf('int') !== -1) return 'int';
+    if (key.indexOf('string') !== -1) return 'string';
+    if (key.indexOf('float') !== -1) return /\d/.test(key) ? 'vector' : 'float';
+    if (key.indexOf('vector') !== -1 || key.indexOf('color') !== -1) return 'vector';
+    if (key.indexOf('material') !== -1) return 'material';
+    if (key.indexOf('object') !== -1) return 'object';
+    return 'material';
+  }
+
+  function expressionName(className) {
+    return shortClass(className).replace(/^MaterialExpression/, '');
+  }
+
+  function inferOutputType(className) {
+    var name = expressionName(className);
+
+    if (/TextureSample|TextureObject|Texture2D|SceneTexture|SpriteTexture|CurveAtlasRowParameter/i.test(name)) return 'texture';
+    if (/StaticBool|StaticSwitch/i.test(name)) return 'boolean';
+
+    if (/Constant2Vector|Constant3Vector|Constant4Vector|VectorParameter|VertexNormal|VertexTangent|VertexBinormal|PixelNormal|CameraVector|ReflectionVector|LightVector|WorldPosition|ObjectPosition|ActorPosition|WorldNormal|Fresnel|AppendVector|ComponentMask|CrossProduct|Transform|Panner|Rotator|VertexColor|ParticleColor|ScreenPosition|ViewSize|LightmapUVs|Decal|SphereMask|Noise|Voronoi|BumpOffset|Parallax/i.test(name)) {
+      return 'vector';
+    }
+
+    if (/Constant|ScalarParameter|Time|Sine|Cosine|Fmod|Fraction|Power|DotProduct|Distance|OneMinus|Saturate|Clamp|Abs|Floor|Ceil|Round|SquareRoot|Length|Min|Max|Add|Subtract|Multiply|Divide|Lerp|Step|SmoothStep|If|Switch|PixelDepth|SceneDepth/i.test(name)) {
+      return 'float';
+    }
+
+    return 'material';
+  }
+
+  var TITLE_ALIASES = {
+    Constant: 'Constant',
+    Constant2Vector: 'Constant 2 Vector',
+    Constant3Vector: 'Constant 3 Vector',
+    Constant4Vector: 'Constant 4 Vector',
+    ScalarParameter: 'Scalar Parameter',
+    VectorParameter: 'Vector Parameter',
+    TextureSample: 'Texture Sample',
+    TextureSampleParameter2D: 'Texture Sample 2D',
+    TextureSampleParameterCube: 'Texture Sample Cube',
+    TextureObjectParameter: 'Texture Object Parameter',
+    VertexNormalWS: 'Vertex Normal WS',
+    PixelNormalWS: 'Pixel Normal WS',
+    CameraVectorWS: 'Camera Vector WS',
+    WorldPosition: 'World Position',
+    ObjectPositionWS: 'Object Position WS',
+    ActorPositionWS: 'Actor Position WS',
+    LightVectorWS: 'Light Vector WS',
+    ReflectionVectorWS: 'Reflection Vector WS',
+    ScreenPosition: 'Screen Position',
+    TextureCoordinate: 'Texture Coordinate',
+    Panner: 'Panner',
+    Rotator: 'Rotator',
+    Fresnel: 'Fresnel',
+    ComponentMask: 'Component Mask',
+    AppendVector: 'Append Vector',
+    DotProduct: 'Dot Product',
+    CrossProduct: 'Cross Product',
+    OneMinus: 'One Minus',
+    Power: 'Power',
+    Fmod: 'Fmod',
+    Fraction: 'Fraction',
+    SquareRoot: 'Square Root',
+    SmoothStep: 'Smooth Step',
+    StaticSwitchParameter: 'Static Switch Parameter',
+    StaticBoolParameter: 'Static Bool Parameter'
+  };
+
+  function expressionTitle(className, props) {
+    var name = expressionName(className);
+    var base = TITLE_ALIASES[name] || name
+      .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+      .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    if (name === 'NamedRerouteDeclaration') {
+      var declName = props && props.Name ? unquote(props.Name) : '';
+      return declName || 'Named Reroute';
+    }
+    if (name === 'NamedRerouteUsage') return 'Named Reroute Usage';
+
+    if (name === 'MaterialFunctionCall' && props && props.MaterialFunction) {
+      var fnMatch = /\.([^.'\/]+)'?\s*$/.exec(unquote(props.MaterialFunction).replace(/'+\s*$/, ''));
+      if (fnMatch) return 'Function: ' + fnMatch[1];
+    }
+
+    var parameter = '';
+    Object.keys(props || {}).some(function (key) {
+      if (/ParameterName$/.test(key) && props[key]) {
+        parameter = unquote(props[key]);
+        return true;
+      }
+      return false;
+    });
+
+    if (!parameter && /Parameter/.test(name) && props && props.ParameterName) {
+      parameter = unquote(props.ParameterName);
+    }
+
+    if (!parameter && /TextureSample/.test(name) && props && props.Texture) {
+      parameter = shortClass(unquote(props.Texture)).replace(/^[A-Za-z0-9_]+'/, '').replace(/'$/, '');
+    }
+
+    return parameter && base !== parameter ? base + ': ' + parameter : base;
+  }
+
+  function nodeKind(className, isRoot) {
+    if (isRoot) return 'material';
+    var name = expressionName(className);
+    if (/Parameter/i.test(name)) return 'parameter';
+    if (/Constant/i.test(name)) return 'get';
+    if (/TextureSample|TextureObject/i.test(name)) return 'texture';
+    if (/Custom|FunctionCall/i.test(name)) return 'macro';
+    if (/Add|Subtract|Multiply|Divide|Lerp|Clamp|Saturate|Abs|Floor|Ceil|Round|SquareRoot|Power|DotProduct|Distance|Length|Min|Max|OneMinus|Append|ComponentMask/i.test(name)) return 'math';
+    if (/If|Switch|StaticSwitch/i.test(name)) return 'flow';
+    return 'function';
+  }
+
+  // Unreal stores node/comment colours as linear floats; the editor shows sRGB.
+  function parseNodeColor(value) {
+    var m = /R=([-\d.]+),\s*G=([-\d.]+),\s*B=([-\d.]+)/i.exec(String(value || ''));
+    if (!m) return '';
+    var ch = [m[1], m[2], m[3]].map(function (v) {
+      var n = Math.max(0, Math.min(1, parseFloat(v)));
+      n = n <= 0.0031308 ? n * 12.92 : 1.055 * Math.pow(n, 1 / 2.4) - 0.055;
+      return ('0' + Math.round(n * 255).toString(16)).slice(-2);
+    });
+    return '#' + ch.join('');
+  }
+
+  function normGuid(value) {
+    return unquote(value || '').replace(/[^0-9a-f]/gi, '').toUpperCase();
+  }
+
+  function slugify(value, fallback) {
+    var slug = String(value || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '_')
+      .replace(/^_+|_+$/g, '');
+    return slug || fallback;
+  }
+
+  /* ======================================================================
+     BLUEPRINT (K2) SUPPORT — actor, widget, anim and other node graphs
+     ====================================================================== */
+
+  var BP_NODE_CLASS_RE = /^(K2Node|EdGraphNode|AnimGraphNode|AnimStateNode|AnimStateTransitionNode|AnimStateEntryNode|AnimStateConduitNode|NiagaraNode|PCGEditorGraphNode|BehaviorTreeGraphNode|SoundCueGraphNode)/;
+
+  function isMaterialNodeObject(object) {
+    return shortClass(object.class).indexOf('MaterialGraphNode') === 0 ||
+      /^MaterialGraphNode/.test(object.name || '');
+  }
+
+  function isBlueprintNodeObject(object) {
+    if (!object || isPinObject(object)) return false;
+    var cls = shortClass(object.class);
+    if (!cls) return false;
+    if (cls.indexOf('MaterialExpression') === 0 || cls.indexOf('MaterialGraphNode') === 0) return false;
+    if (BP_NODE_CLASS_RE.test(cls)) return true;
+    var hasPos = object.props.NodePosX !== undefined || object.props.NodePosY !== undefined;
+    return hasPos && (object.props['CustomProperties Pin'] != null || object.props.NodeGuid !== undefined);
+  }
+
+  function capFirst(text) {
+    text = String(text == null ? '' : text);
+    return text.charAt(0).toUpperCase() + text.slice(1);
+  }
+
+  // "K2_SetActorLocation" -> "Set Actor Location", "bPrintToScreen" -> "Print To Screen"
+  function prettify(value) {
+    return String(value == null ? '' : value)
+      .replace(/^(K2_|Conv_)/, '')
+      .replace(/^b(?=[A-Z])/, '')
+      .replace(/_+/g, ' ')
+      .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+      .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  // MemberName out of (MemberParent="...",MemberName="PrintString")
+  function memberName(value) {
+    if (value == null || value === '') return '';
+    var props = parseInlineProperties(value);
+    return props.MemberName ? unquote(props.MemberName) : '';
+  }
+
+  // Last path segment of an object reference, e.g.
+  // /Script/Engine.BlueprintGeneratedClass'/Game/BP/BP_Enemy.BP_Enemy_C' -> BP_Enemy_C
+  function lastObjectName(value) {
+    var text = unquote(value == null ? '' : value).replace(/'+\s*$/, '');
+    var match = /([^.:\/']+)$/.exec(text);
+    return match ? match[1] : '';
+  }
+
+  // NSLOCTEXT("ns","key","text") / INVTEXT("text") / "text" -> text, otherwise null.
+  function localizedText(value) {
+    if (value == null) return null;
+    var text = String(value).trim();
+    var q = '"((?:[^"\\\\]|\\\\.)*)"';
+    var m = new RegExp('^NSLOCTEXT\\(\\s*' + q + '\\s*,\\s*' + q + '\\s*,\\s*' + q + '\\s*\\)$').exec(text);
+    if (m) return unquote('"' + m[3] + '"');
+    m = new RegExp('^INVTEXT\\(\\s*' + q + '\\s*\\)$').exec(text);
+    if (m) return unquote('"' + m[1] + '"');
+    if (text.charAt(0) === '"') return unquote(text);
+    return null;
+  }
+
+  var BP_OPERATORS = {
+    Add: '+', Subtract: '-', Multiply: '*', Divide: '/', Percent: '%',
+    Greater: '>', Less: '<', GreaterEqual: '>=', LessEqual: '<=',
+    EqualEqual: '==', NotEqual: '!=', BooleanAND: 'AND', BooleanOR: 'OR',
+    BooleanXOR: 'XOR', Not: 'NOT'
+  };
+  var BP_OPERATOR_SUFFIX = /_(?:[A-Za-z0-9]*)(?:Float|Double|Int|Int64|Byte|Vector|Vector2D|Vector4|Rotator|Transform|String|Name|Text|Bool|Object|Class|Interface|Quat|Color|LinearColor|DateTime|Timespan|Matrix|Enum|Plane|Box|IntPoint|IntVector|PreBool|Wildcard)$/;
+
+  function functionTitle(member) {
+    if (!member) return '';
+    var head = member.split('_')[0];
+    if (Object.prototype.hasOwnProperty.call(BP_OPERATORS, head) &&
+        (member === head || BP_OPERATOR_SUFFIX.test(member))) {
+      return BP_OPERATORS[head];
+    }
+    return prettify(member);
+  }
+
+  function blueprintTitle(className, props) {
+    var cls = String(className || '').replace(/^(K2Node|AnimGraphNode|EdGraphNode|NiagaraNode)_/, '');
+    var name;
+
+    switch (cls) {
+      case 'Event':
+        name = memberName(props.EventReference);
+        if (name) return 'Event ' + (/^Receive[A-Z]/.test(name) ? name.slice(7) : prettify(name));
+        break;
+      case 'CustomEvent':
+        name = props.CustomFunctionName ? unquote(props.CustomFunctionName) : '';
+        return name || 'Custom Event';
+      case 'ComponentBoundEvent':
+      case 'ActorBoundEvent':
+      case 'GetInputAxisKeyValue':
+        name = props.DelegatePropertyName ? prettify(unquote(props.DelegatePropertyName)) : '';
+        if (name) {
+          var owner = props.ComponentPropertyName ? unquote(props.ComponentPropertyName) : '';
+          return owner ? name + ' (' + owner + ')' : name;
+        }
+        break;
+      case 'FunctionEntry':
+        name = memberName(props.FunctionReference) ||
+          (props.CustomGeneratedFunctionName ? unquote(props.CustomGeneratedFunctionName) : '');
+        return name ? 'Function Entry: ' + name : 'Function Entry';
+      case 'FunctionResult':
+        return 'Return Node';
+      case 'IfThenElse':
+        return 'Branch';
+      case 'ExecutionSequence':
+        return 'Sequence';
+      case 'Self':
+        return 'Self';
+      case 'Knot':
+        return 'Reroute';
+      case 'VariableGet':
+        // The editor shows only the variable's name on a Get node.
+        name = memberName(props.VariableReference);
+        return name ? prettify(name) : 'Get';
+      case 'VariableSet':
+        return 'SET';
+      case 'DynamicCast':
+        name = lastObjectName(props.TargetType).replace(/_C$/, '');
+        return name ? 'Cast To ' + name : 'Cast';
+      case 'MacroInstance':
+        name = lastObjectName(parseInlineProperties(props.MacroGraphReference || '').MacroGraph || '');
+        if (name) return prettify(name);
+        break;
+      case 'Timeline':
+        name = props.TimelineName ? unquote(props.TimelineName) : '';
+        return name ? 'Timeline: ' + name : 'Timeline';
+      case 'MakeStruct':
+        name = lastObjectName(props.StructType);
+        return name ? 'Make ' + prettify(name) : 'Make Struct';
+      case 'BreakStruct':
+        name = lastObjectName(props.StructType);
+        return name ? 'Break ' + prettify(name) : 'Break Struct';
+      case 'SwitchEnum':
+        name = lastObjectName(props.Enum);
+        return name ? 'Switch on ' + prettify(name) : 'Switch on Enum';
+      case 'SwitchInteger':
+        return 'Switch on Int';
+      case 'SwitchString':
+        return 'Switch on String';
+      case 'SwitchName':
+        return 'Switch on Name';
+      case 'InputAction':
+        name = props.InputActionName ? unquote(props.InputActionName) : '';
+        return name ? 'InputAction ' + name : 'InputAction';
+      case 'EnhancedInputAction':
+        name = lastObjectName(props.InputAction);
+        return name ? 'EnhancedInputAction ' + name : 'EnhancedInputAction';
+      case 'InputKey':
+        name = parseInlineProperties(props.InputKey || '').KeyName;
+        return name ? 'Input Key: ' + unquote(name) : 'Input Key';
+      case 'AddDelegate':
+        name = memberName(props.DelegateReference);
+        return name ? 'Bind Event to ' + prettify(name) : 'Bind Event';
+      case 'RemoveDelegate':
+        name = memberName(props.DelegateReference);
+        return name ? 'Unbind Event from ' + prettify(name) : 'Unbind Event';
+      case 'ClearDelegate':
+        name = memberName(props.DelegateReference);
+        return name ? 'Unbind all Events from ' + prettify(name) : 'Unbind all Events';
+      case 'CallDelegate':
+        name = memberName(props.DelegateReference);
+        return name ? 'Call ' + prettify(name) : 'Call Delegate';
+      case 'CreateDelegate':
+        return 'Create Event';
+      case 'CallParentFunction':
+        name = memberName(props.FunctionReference);
+        if (name) return 'Parent: ' + functionTitle(name);
+        break;
+      default:
+        break;
+    }
+
+    if (props.FunctionReference) {
+      name = memberName(props.FunctionReference);
+      if (name) return functionTitle(name);
+    }
+    return prettify(cls) || 'Node';
+  }
+
+  function isOperatorSymbol(title) {
+    return Object.keys(BP_OPERATORS).some(function (key) { return BP_OPERATORS[key] === title; });
+  }
+
+  // How the node is drawn: compact (no header), operator, knot or the standard card.
+  function blueprintStyle(className, props, node) {
+    var cls = String(className || '').replace(/^K2Node_/, '');
+    if (cls === 'VariableGet' || cls === 'Self') return 'compact';
+    if (props.FunctionReference && isOperatorSymbol(node.title) &&
+        node.inputs.every(function (pin) { return pin.type !== 'exec'; })) return 'operator';
+    return '';
+  }
+
+  function blueprintSubtitle(className, props, node) {
+    var cls = String(className || '').replace(/^K2Node_/, '');
+    if (cls === 'CustomEvent') return 'Custom Event';
+    if (props.FunctionReference && node.style !== 'operator' &&
+        node.inputs.some(function (pin) { return pin.id === 'self'; })) {
+      var parent = parseInlineProperties(props.FunctionReference).MemberParent;
+      var owner = parent ? prettify(lastObjectName(parent)) : '';
+      if (owner) return 'Target is ' + owner;
+    }
+    return '';
+  }
+
+  function blueprintPinColor(pin) {
+    var cat = String(rawPinType(pin) || '').toLowerCase();
+    var obj = lastObjectName(pin.props['PinType.PinSubCategoryObject'] || '').toLowerCase();
+    var key = cat;
+    if (cat === 'real' || cat === 'float' || cat === 'double') key = 'float';
+    else if (cat === 'struct') {
+      if (obj === 'rotator') key = 'rotator';
+      else if (obj === 'transform') key = 'transform';
+      else if (obj === 'linearcolor' || obj === 'color') key = 'linearcolor';
+      else if (BP_VECTOR_STRUCTS.test(obj)) key = 'vector';
+      else key = 'struct';
+    }
+    else if (/^(softobject|softclass)$/.test(cat)) key = 'softobject';
+    else if (cat === 'mcdelegate') key = 'delegate';
+    else if (cat === 'bool') key = 'boolean';
+    return PIN_COLORS[key] || PIN_COLORS.wildcard;
+  }
+
+  function blueprintKind(className, node) {
+    var cls = String(className || '').replace(/^(K2Node|AnimGraphNode|EdGraphNode|NiagaraNode)_/, '');
+    if (/Event$|^(FunctionEntry|FunctionResult|InputAction|InputKey|InputAxis|InputTouch|EnhancedInputAction)/.test(cls)) return 'event';
+    if (cls === 'VariableGet') return 'get';
+    if (/^VariableSet/.test(cls)) return 'set';
+    if (/^(MacroInstance|Timeline|Composite|Tunnel)/.test(cls)) return 'macro';
+    if (/^(IfThenElse|ExecutionSequence|Switch|Knot|MultiGate)/.test(cls)) return 'flow';
+    var hasExec = node.inputs.concat(node.outputs).some(function (pin) { return pin.type === 'exec'; });
+    return hasExec ? 'function' : 'pure';
+  }
+
+  var BP_VECTOR_STRUCTS = /^(vector|vector2d|vector4|vector3f|vector2f|linearcolor|color|plane|quat)$/;
+
+  // Blueprint pin categories mapped onto the pin types the blueprint viewer knows.
+  function blueprintPinType(pin) {
+    var cat = String(rawPinType(pin) || '').toLowerCase();
+    var obj = lastObjectName(pin.props['PinType.PinSubCategoryObject'] || '').toLowerCase();
+
+    if (cat === 'exec') return 'exec';
+    if (cat === 'bool') return 'boolean';
+    if (/^(byte|int|int64|index)$/.test(cat)) return 'int';
+    if (/^(real|float|double)$/.test(cat)) return 'float';
+    if (cat === 'name') return 'name';
+    if (/^(string|text)$/.test(cat)) return 'string';
+    if (/^(object|class|interface|softobject|softclass|weakobject|delegate|mcdelegate|fieldpath)$/.test(cat)) return 'object';
+    if (cat === 'struct') {
+      if (BP_VECTOR_STRUCTS.test(obj)) return 'vector';
+      if (obj === 'rotator') return 'rotator';
+      return 'struct';
+    }
+    return 'wildcard';
+  }
+
+  var BP_HIDDEN_LABELS = /^(OutputDelegate|InputPin|OutputPin)$/i;
+
+  function blueprintPinLabel(pin) {
+    var props = pin.props;
+    var raw = unquote(props.PinName || '');
+    var cat = String(rawPinType(pin) || '').toLowerCase();
+
+    var friendly = localizedText(props.PinFriendlyName);
+    if (friendly !== null) {
+      friendly = friendly.trim();
+      return friendly ? capFirst(friendly) : '';
+    }
+    if (BP_HIDDEN_LABELS.test(raw)) return '';
+    if (cat === 'exec' && /^(execute|then|exec)$/i.test(raw)) return '';
+    if (/^self$/i.test(raw)) return 'Target';
+    return capFirst(prettify(raw));
+  }
+
+  // Literal default shown on an unconnected input pin, like the editor does.
+  function pinDefaultText(pin) {
+    var props = pin.props;
+    var value = null;
+    if (props.DefaultValue != null) {
+      value = unquote(props.DefaultValue);
+    } else if (props.DefaultObject != null && !/^none$/i.test(String(props.DefaultObject).trim())) {
+      value = lastObjectName(props.DefaultObject);
+    }
+    if (value == null || value === '') return '';
+    if (/^-?\d+\.\d+$/.test(value)) {
+      value = value.replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '.0');
+    }
+    value = value.replace(/\s+/g, ' ');
+    return value.length > 22 ? value.slice(0, 21) + '…' : value;
+  }
+
+  function makeResolver(byName, keepKnots) {
+    if (keepKnots) {
+      return function (link) {
+        var name = typeof link === 'string' ? link : link.node;
+        var pinGuid = typeof link === 'string' ? null : link.pinGuid;
+        return byName.has(name) ? [{ name: name, pinGuid: pinGuid }] : [];
+      };
+    }
+
+    // Returns every real source behind a link, looking through reroute knots.
+    return function resolve(link, seen) {
+      var name = typeof link === 'string' ? link : link.node;
+      var pinGuid = typeof link === 'string' ? null : link.pinGuid;
+
+      var object = byName.get(name);
+      if (!object) return [];
+      if (!isKnotObject(object)) return [{ name: name, pinGuid: pinGuid }];
+
+      seen = seen || {};
+      if (seen[name]) return [];
+      seen[name] = true;
+
+      var found = [];
+      collectPins(object).forEach(function (pin) {
+        if (pinDirection(pin) === 'out') return;
+        parseLinkEntries(pin.props.LinkedTo).forEach(function (entry) {
+          resolve(entry, Object.assign({}, seen)).forEach(function (item) { found.push(item); });
+        });
+      });
+      return found;
+    };
+  }
+
+  /* ======================================================================
+     CONVERTER
+     ====================================================================== */
+
+  /* ======================================================================
+     UNITY SHADER GRAPH SUPPORT (Unity 2021.2+ multi-JSON copy / .shadergraph)
+     ====================================================================== */
+
+  // Port colours used by the Shader Graph editor (approximate).
+  var SG_COLORS = {
+    float: '#84c8f5', vector2: '#b6e86f', vector3: '#f7f29a', vector4: '#f9c6f2',
+    color: '#f2b5ea', boolean: '#a38be6', texture: '#ff8b8b', sampler: '#cfcfcf',
+    matrix: '#9db4c9', gradient: '#e3e3e3', wildcard: '#9a9a9a'
+  };
+
+  function looksLikeShaderGraph(text) {
+    // Unity's clipboard text starts with "application/vnd.unity.graphview.elements ".
+    return /"m_Type"\s*:\s*"UnityEditor\.ShaderGraph\./.test(text);
+  }
+
+  function shortType(value) {
+    var text = String(value || '');
+    var dot = text.lastIndexOf('.');
+    return dot >= 0 ? text.slice(dot + 1) : text;
+  }
+
+  // Unity writes one JSON object per node, slot, property… separated by blank lines.
+  function parseMultiJson(text) {
+    var objects = [];
+    var depth = 0;
+    var inString = false;
+    var escaped = false;
+    var start = -1;
+    var bad = 0;
+    for (var i = 0; i < text.length; i += 1) {
+      var ch = text.charAt(i);
+      if (inString) {
+        if (escaped) escaped = false;
+        else if (ch === '\\') escaped = true;
+        else if (ch === '"') inString = false;
+        continue;
+      }
+      if (ch === '"' && depth > 0) { inString = true; continue; }
+      if (ch === '{') {
+        if (depth === 0) start = i;
+        depth += 1;
+      } else if (ch === '}' && depth > 0) {
+        depth -= 1;
+        if (depth === 0 && start >= 0) {
+          try { objects.push(JSON.parse(text.slice(start, i + 1))); } catch (error) { bad += 1; }
+          start = -1;
+        }
+      }
+    }
+    return { objects: objects, bad: bad };
+  }
+
+  // Slot class -> pin type, vector dimension and the "(n)" label suffix.
+  function sgSlotInfo(slot) {
+    var cls = shortType(slot.m_Type).replace(/MaterialSlot$/, '');
+    var info = { type: 'wildcard', dim: 0, dynamic: false, suffix: '', editable: false };
+    var m;
+
+    if (/^Dynamic(Vector|Value)$/.test(cls)) {
+      info.type = 'float'; info.dim = 1; info.dynamic = true; info.editable = true;
+    } else if (cls === 'DynamicMatrix') {
+      info.type = 'matrix'; info.suffix = '(M)';
+    } else if (cls === 'Vector1') {
+      info.type = 'float'; info.dim = 1; info.editable = true;
+    } else if ((m = /^Vector([234])$/.exec(cls))) {
+      info.type = 'vector' + m[1]; info.dim = Number(m[1]); info.editable = true;
+    } else if (/^ColorRGBA?$/.test(cls)) {
+      info.type = 'color'; info.dim = cls === 'ColorRGBA' ? 4 : 3; info.editable = true;
+    } else if (cls === 'Boolean') {
+      info.type = 'boolean'; info.suffix = '(B)'; info.editable = true;
+    } else if (/^Texture2DArray/.test(cls)) {
+      info.type = 'texture'; info.suffix = '(T2A)'; info.editable = /Input$/.test(cls);
+    } else if (/^Texture3D/.test(cls)) {
+      info.type = 'texture'; info.suffix = '(T3)'; info.editable = /Input$/.test(cls);
+    } else if (/^Texture2D/.test(cls)) {
+      info.type = 'texture'; info.suffix = '(T2)'; info.editable = /Input$/.test(cls);
+    } else if (/^Cubemap/.test(cls)) {
+      info.type = 'texture'; info.suffix = '(C)'; info.editable = /Input$/.test(cls);
+    } else if (cls === 'SamplerState') {
+      info.type = 'sampler'; info.suffix = '(SS)';
+    } else if (cls === 'Gradient') {
+      info.type = 'gradient'; info.suffix = '(G)';
+    } else if ((m = /^Matrix([234])$/.exec(cls))) {
+      info.type = 'matrix'; info.dim = Number(m[1]); info.suffix = '(M' + m[1] + ')';
+    } else if (cls === 'UV') {
+      info.type = 'vector2'; info.dim = 2;
+    } else if (/^(Position|Normal|Tangent|Bitangent|ViewDirection)$/.test(cls)) {
+      info.type = 'vector3'; info.dim = 3;
+    } else if (/^(ScreenPosition|VertexColor)$/.test(cls)) {
+      info.type = 'vector4'; info.dim = 4;
+    }
+    return info;
+  }
+
+  function sgDimType(dim) {
+    return dim <= 1 ? 'float' : 'vector' + Math.min(4, dim);
+  }
+
+  function sgDimOf(pin) {
+    if (pin.type === 'float') return 1;
+    if (pin.type === 'color') return pin.dim || 4;
+    var m = /^vector([234])$/.exec(pin.type);
+    return m ? Number(m[1]) : 0;
+  }
+
+  function sgFormatNumber(value) {
+    var n = Number(value);
+    if (!isFinite(n)) return '0';
+    return String(Math.round(n * 1000) / 1000);
+  }
+
+  function sgColorHex(value) {
+    var v = value || {};
+    var ch = [v.r != null ? v.r : v.x, v.g != null ? v.g : v.y, v.b != null ? v.b : v.z].map(function (c) {
+      var n = Math.max(0, Math.min(1, Number(c) || 0));
+      return ('0' + Math.round(n * 255).toString(16)).slice(-2);
+    });
+    return '#' + ch.join('');
+  }
+
+  // x/y/z/w for vector slots, first matrix row (e00..e03) for dynamic value slots.
+  function sgComponent(value, index) {
+    if (!value || typeof value !== 'object') return value;
+    var key = ['x', 'y', 'z', 'w'][index];
+    return value[key] !== undefined ? value[key] : value['e0' + index];
+  }
+
+  function sgValueText(pin) {
+    var value = pin.slot ? pin.slot.m_Value : undefined;
+    if (!pin.editable) return '';
+    if (pin.type === 'boolean') return value ? 'true' : 'false';
+    if (pin.type === 'texture') return 'None';
+    if (pin.type === 'color') return sgColorHex(value);
+    if (pin.type === 'float') {
+      return sgFormatNumber(sgComponent(value, 0));
+    }
+    var dim = sgDimOf(pin);
+    if (dim && value && typeof value === 'object') {
+      return [0, 1, 2, 3].slice(0, dim).map(function (i) { return sgFormatNumber(sgComponent(value, i)); }).join(', ');
+    }
+    return '';
+  }
+
+  function sgPinLabel(pin) {
+    var suffix = pin.suffix;
+    if (!suffix) {
+      var dim = sgDimOf(pin);
+      suffix = dim ? '(' + dim + ')' : '';
+    }
+    return pin.baseName + suffix;
+  }
+
+  function convertShaderGraph(text, options) {
+    var parsed = parseMultiJson(text);
+    var byId = new Map();
+    parsed.objects.forEach(function (object) {
+      if (object.m_ObjectId) byId.set(object.m_ObjectId, object);
+    });
+    if (!byId.size) {
+      throw new Error('This looks like an older Shader Graph copy (Unity 2019/2020). Copy the nodes again from Unity 2021.2 or newer, or open the .shadergraph file text.');
+    }
+
+    var warnings = [];
+    if (parsed.bad) warnings.push(parsed.bad + ' JSON block(s) could not be read and were skipped.');
+
+    var container = parsed.objects.filter(function (object) {
+      return /^(CopyPasteGraph|GraphData)$/.test(shortType(object.m_Type));
+    })[0] || null;
+
+    var nodeObjects = [];
+    var seen = new Set();
+    function addNode(object) {
+      if (object && !seen.has(object.m_ObjectId)) { seen.add(object.m_ObjectId); nodeObjects.push(object); }
+    }
+    if (container && Array.isArray(container.m_Nodes)) {
+      container.m_Nodes.forEach(function (ref) { addNode(byId.get(ref.m_Id)); });
+    }
+
+    // Master-stack blocks live in the vertex / fragment contexts of a full graph.
+    var contexts = [];
+    if (container) {
+      [['m_VertexContext', 'Vertex'], ['m_FragmentContext', 'Fragment']].forEach(function (pair) {
+        var ctx = container[pair[0]];
+        if (!ctx || !Array.isArray(ctx.m_Blocks) || !ctx.m_Blocks.length) return;
+        var blocks = ctx.m_Blocks.map(function (ref) { return byId.get(ref.m_Id); }).filter(Boolean);
+        blocks.forEach(addNode);
+        contexts.push({ label: pair[1], x: (ctx.m_Position && ctx.m_Position.x) || 0, y: (ctx.m_Position && ctx.m_Position.y) || 0, blocks: blocks });
+      });
+    }
+    if (!nodeObjects.length) {
+      parsed.objects.forEach(function (object) {
+        if (Array.isArray(object.m_Slots) && object.m_DrawState) addNode(object);
+      });
+    }
+    if (!nodeObjects.length) {
+      throw new Error('No Shader Graph nodes found. Select nodes in Shader Graph, press Ctrl+C and paste the copied text here.');
+    }
+
+    var blockPlacement = new Map();
+    contexts.forEach(function (ctx) {
+      ctx.blocks.forEach(function (block, index) {
+        blockPlacement.set(block.m_ObjectId, { x: ctx.x, y: ctx.y + 46 + index * 34 });
+      });
+    });
+
+    var usedIds = new Set();
+    function uniqueId(base) {
+      var id = base || 'node';
+      var n = 2;
+      while (usedIds.has(id)) { id = base + '_' + n; n += 1; }
+      usedIds.add(id);
+      return id;
+    }
+
+    var nodes = [];
+    var nodeByObjectId = new Map();
+    var pinByKey = new Map();
+    var knotCount = 0;
+
+    nodeObjects.forEach(function (object) {
+      var cls = shortType(object.m_Type);
+      var isBlock = cls === 'BlockNode';
+      var isRedirect = /^RedirectNode/.test(cls);
+      var position = (object.m_DrawState && object.m_DrawState.m_Position) || {};
+      var title = object.m_Name || prettify(cls.replace(/Node(Data)?$/, '')) || 'Node';
+      var kind = 'function';
+      var style = '';
+      var color = '';
+
+      if (cls === 'PropertyNode' && object.m_Property) {
+        var property = byId.get(object.m_Property.m_Id);
+        if (property && property.m_Name) title = property.m_Name;
+        kind = 'parameter';
+        style = 'compact';
+      } else if (cls === 'KeywordNode' && object.m_Keyword) {
+        var keyword = byId.get(object.m_Keyword.m_Id);
+        if (keyword && keyword.m_Name) title = keyword.m_Name;
+      } else if (isBlock) {
+        title = prettify(String(object.m_SerializedDescriptor || object.m_Name || '').split('.').pop()) || title;
+        kind = 'material';
+        style = 'compact';
+        color = '#8a8a8a';
+      } else if (isRedirect) {
+        title = 'Reroute';
+        style = 'knot';
+        kind = 'flow';
+      } else if (cls === 'SubGraphNode') {
+        kind = 'macro';
+      }
+
+      var placed = blockPlacement.get(object.m_ObjectId);
+      var node = {
+        id: uniqueId(slugify(title, 'node')),
+        objectId: object.m_ObjectId,
+        group: object.m_Group && object.m_Group.m_Id ? object.m_Group.m_Id : '',
+        isRedirect: isRedirect,
+        isBlock: isBlock,
+        theme: 'unity',
+        kind: kind,
+        title: title,
+        style: style,
+        color: color,
+        x: placed ? placed.x : Number(position.x) || 0,
+        y: placed ? placed.y : Number(position.y) || 0,
+        inputs: [],
+        outputs: []
+      };
+
+      (object.m_Slots || []).forEach(function (ref) {
+        var slot = byId.get(ref.m_Id);
+        if (!slot || slot.m_Hidden === true) return;
+        var info = sgSlotInfo(slot);
+        var pin = {
+          id: 's' + slot.m_Id,
+          slotId: slot.m_Id,
+          baseName: String(slot.m_DisplayName || ''),
+          name: '',
+          type: info.type,
+          dim: info.dim,
+          dynamic: info.dynamic,
+          suffix: info.suffix,
+          editable: info.editable,
+          slot: slot,
+          node: node,
+          value: ''
+        };
+        var isOutput = Number(slot.m_SlotType) === 1;
+        (isOutput ? node.outputs : node.inputs).push(pin);
+        pinByKey.set(object.m_ObjectId + ':' + slot.m_Id, { pin: pin, node: node, output: isOutput });
+      });
+
+      nodes.push(node);
+      nodeByObjectId.set(object.m_ObjectId, node);
+    });
+
+    // ---- edges -----------------------------------------------------------
+    var edges = [];
+    var missing = 0;
+    (container && Array.isArray(container.m_Edges) ? container.m_Edges : []).forEach(function (edge) {
+      var o = edge.m_OutputSlot;
+      var i = edge.m_InputSlot;
+      if (!o || !i || !o.m_Node || !i.m_Node) return;
+      var from = pinByKey.get(o.m_Node.m_Id + ':' + o.m_SlotId);
+      var to = pinByKey.get(i.m_Node.m_Id + ':' + i.m_SlotId);
+      if (!from || !to) { missing += 1; return; }
+      edges.push({ from: from, to: to });
+    });
+    if (missing) warnings.push(missing + ' connection(s) point to nodes that were not copied and were skipped.');
+
+    var edgesIntoNode = new Map();
+    edges.forEach(function (edge) {
+      var list = edgesIntoNode.get(edge.to.node.objectId) || [];
+      list.push(edge);
+      edgesIntoNode.set(edge.to.node.objectId, list);
+    });
+
+    // Look through reroute (redirect) nodes unless the user wants to keep them.
+    function resolveSources(ref, seenNodes) {
+      if (!ref.node.isRedirect || options.keepKnots) return [ref];
+      if (seenNodes[ref.node.objectId]) return [];
+      var next = Object.assign({}, seenNodes);
+      next[ref.node.objectId] = true;
+      var found = [];
+      (edgesIntoNode.get(ref.node.objectId) || []).forEach(function (edge) {
+        resolveSources(edge.from, next).forEach(function (source) { found.push(source); });
+      });
+      return found;
+    }
+
+    var wires = [];
+    var wireKeys = new Set();
+    var sourceOf = {};
+    edges.forEach(function (edge) {
+      if (edge.to.node.isRedirect && !options.keepKnots) return;
+      resolveSources(edge.from, {}).forEach(function (source) {
+        var from = source.node.id + '.' + source.pin.id;
+        var to = edge.to.node.id + '.' + edge.to.pin.id;
+        var key = from + '->' + to;
+        if (wireKeys.has(key)) return;
+        wireKeys.add(key);
+        wires.push({ from: from, to: to });
+        sourceOf[to] = source.pin;
+      });
+    });
+
+    if (!options.keepKnots) {
+      nodes = nodes.filter(function (node) {
+        if (node.isRedirect) { knotCount += 1; return false; }
+        return true;
+      });
+    }
+
+    // ---- resolve dynamic vector slots from what is connected to them ----------
+    for (var pass = 0; pass < 12; pass += 1) {
+      var changed = false;
+      nodes.forEach(function (node) {
+        var dynamicPins = node.inputs.concat(node.outputs).filter(function (pin) { return pin.dynamic; });
+        if (!dynamicPins.length) return;
+
+        var maxDim = 1;
+        node.inputs.forEach(function (pin) {
+          if (!pin.dynamic) return;
+          var source = sourceOf[node.id + '.' + pin.id];
+          if (source) maxDim = Math.max(maxDim, sgDimOf(source) || 1);
+        });
+        var nodeType = sgDimType(maxDim);
+
+        dynamicPins.forEach(function (pin) {
+          var type = nodeType;
+          var dim = maxDim;
+          var source = pin.slot && sourceOf[node.id + '.' + pin.id];
+          if (source && sgDimOf(source)) { dim = sgDimOf(source); type = sgDimType(dim); }
+          if (pin.type !== type || pin.dim !== dim) {
+            pin.type = type;
+            pin.dim = dim;
+            changed = true;
+          }
+        });
+      });
+      if (!changed) break;
+    }
+
+    // ---- final pin data -----------------------------------------------------
+    var connectedInputs = new Set(Object.keys(sourceOf));
+    nodes.forEach(function (node) {
+      node.inputs.concat(node.outputs).forEach(function (pin) {
+        pin.color = SG_COLORS[pin.type] || SG_COLORS.wildcard;
+        pin.name = sgPinLabel(pin);
+      });
+      node.inputs.forEach(function (pin) {
+        if (options.showDefaults && !connectedInputs.has(node.id + '.' + pin.id)) pin.value = sgValueText(pin);
+      });
+      if (node.style === 'knot') {
+        node.inputs.concat(node.outputs).forEach(function (pin) { pin.name = ''; });
+      }
+    });
+
+    // ---- groups and sticky notes -> comments ------------------------------------
+    var comments = [];
+    var contentNodes = nodes.filter(function (node) { return !node.isBlock; });
+
+    parsed.objects.filter(function (object) {
+      return shortType(object.m_Type) === 'GroupData';
+    }).forEach(function (group) {
+      var members = contentNodes.filter(function (node) { return node.group === group.m_ObjectId; });
+      var gx = (group.m_Position && group.m_Position.x) || 0;
+      var gy = (group.m_Position && group.m_Position.y) || 0;
+      var minX = gx;
+      var minY = gy + 50;
+      var maxX = gx + 240;
+      var maxY = gy + 120;
+      if (members.length) {
+        minX = Infinity; minY = Infinity; maxX = -Infinity; maxY = -Infinity;
+        members.forEach(function (node) {
+          var size = estimateNodeSize(node);
+          minX = Math.min(minX, node.x);
+          minY = Math.min(minY, node.y);
+          maxX = Math.max(maxX, node.x + size.w);
+          maxY = Math.max(maxY, node.y + size.h);
+        });
+      }
+      comments.push({
+        title: group.m_Title || 'Group',
+        x: minX - 20, y: minY - 52, w: maxX - minX + 40, h: maxY - minY + 72,
+        color: '#8a8a8a', fontSize: 18
+      });
+    });
+
+    parsed.objects.filter(function (object) {
+      return shortType(object.m_Type) === 'StickyNoteData';
+    }).forEach(function (note) {
+      var rect = note.m_Position || {};
+      var text = [note.m_Title, note.m_Content].filter(Boolean).join('\n');
+      comments.push({
+        title: text,
+        x: Number(rect.x) || 0, y: Number(rect.y) || 0,
+        w: Math.max(140, Number(rect.width) || 200), h: Math.max(90, Number(rect.height) || 160),
+        color: Number(note.m_Theme) === 1 ? '#6a6a6a' : '#d8b94a',
+        fontSize: 18
+      });
+    });
+
+    contexts.forEach(function (ctx) {
+      comments.push({
+        title: ctx.label, x: ctx.x - 12, y: ctx.y, w: 270, h: 58 + ctx.blocks.length * 34,
+        color: '#8a8a8a', fontSize: 18
+      });
+    });
+
+    if (!options.keepUnconnected && wires.length) {
+      var linked = new Set();
+      wires.forEach(function (wire) {
+        linked.add(wire.from.split('.')[0]);
+        linked.add(wire.to.split('.')[0]);
+      });
+      nodes = nodes.filter(function (node) { return linked.has(node.id) || node.isBlock; });
+    }
+
+    // ---- normalise into a padded positive canvas ---------------------------------
+    var minX2 = Infinity;
+    var minY2 = Infinity;
+    var maxX2 = -Infinity;
+    var maxY2 = -Infinity;
+    function include(x, y, w, h) {
+      minX2 = Math.min(minX2, x); minY2 = Math.min(minY2, y);
+      maxX2 = Math.max(maxX2, x + w); maxY2 = Math.max(maxY2, y + h);
+    }
+    nodes.forEach(function (node) {
+      var size = estimateNodeSize(node);
+      include(node.x, node.y, size.w, size.h);
+    });
+    if (options.includeComments) {
+      comments.forEach(function (comment) { include(comment.x, comment.y, comment.w, comment.h); });
+    }
+    if (!Number.isFinite(minX2)) { minX2 = 0; minY2 = 0; maxX2 = 600; maxY2 = 400; }
+
+    var padding = 60;
+    var dx = padding - minX2;
+    var dy = padding - minY2;
+
+    var graph = {
+      title: options.title || 'Shader Graph',
+      theme: 'unity',
+      width: Math.round(maxX2 + dx + padding),
+      height: Math.round(maxY2 + dy + padding),
+      nodes: nodes.map(function (node) {
+        return {
+          id: node.id,
+          kind: node.kind,
+          title: node.title,
+          x: Math.round(node.x + dx),
+          y: Math.round(node.y + dy),
+          style: node.style || undefined,
+          color: node.color || undefined,
+          inputs: node.inputs.map(function (pin) {
+            return { id: pin.id, name: pin.name, type: pin.type, color: pin.color, value: pin.value || undefined };
+          }),
+          outputs: node.outputs.map(function (pin) {
+            return { id: pin.id, name: pin.name, type: pin.type, color: pin.color };
+          })
+        };
+      }),
+      wires: wires
+    };
+
+    if (options.includeComments && comments.length) {
+      graph.comments = comments.map(function (comment) {
+        return {
+          title: comment.title,
+          x: Math.round(comment.x + dx), y: Math.round(comment.y + dy),
+          w: Math.round(comment.w), h: Math.round(comment.h),
+          color: comment.color
+        };
+      });
+    }
+
+    return {
+      graph: graph,
+      stats: {
+        graphType: 'shadergraph',
+        nodes: nodes.length,
+        wires: wires.length,
+        comments: options.includeComments ? comments.length : 0,
+        knots: knotCount
+      },
+      warnings: warnings
+    };
+  }
+
+  function convert(text, options) {
+    if (looksLikeShaderGraph(text)) return convertShaderGraph(text, options);
+    if (/"fullName"\s*:\s*"UnityEditor\.ShaderGraph/.test(text)) {
+      throw new Error('This is the older Shader Graph copy format (Unity 2019/2020). Copy the nodes again in Unity 2021.2 or newer.');
+    }
+    var root = parseT3D(text);
+    // Nodes nested inside another node (collapsed graphs, state machines) belong
+    // to a different graph, so only top-level blueprint nodes are collected.
+    var graphObjects = [];
+    var nestedSkipped = 0;
+    (function collect(parent, insideNode) {
+      parent.children.forEach(function (child) {
+        var isNode = isGraphNodeObject(child);
+        if (isNode && insideNode && isBlueprintNodeObject(child)) nestedSkipped += 1;
+        else if (isNode) graphObjects.push(child);
+        collect(child, insideNode || isNode);
+      });
+    })(root, false);
+
+    if (!graphObjects.length) {
+      throw new Error('No graph node blocks found. Select nodes in the Unreal Material Editor, a Blueprint graph or Unity Shader Graph, press Ctrl+C and paste the copied text here.');
+    }
+
+    var warnings = [];
+    if (nestedSkipped) {
+      warnings.push(nestedSkipped + ' node(s) nested inside a collapsed graph or state were skipped. Copy that inner graph on its own to convert it.');
+    }
+    var byName = new Map();
+    graphObjects.forEach(function (object) {
+      if (!byName.has(object.name)) byName.set(object.name, object);
+    });
+
+    var nodes = [];
+    var comments = [];
+    var nodeByOuterName = new Map();
+    var usedIds = new Set();
+    var knotCount = 0;
+
+    function uniqueId(base) {
+      var id = base;
+      var n = 2;
+      while (usedIds.has(id)) {
+        id = base + '_' + n;
+        n += 1;
+      }
+      usedIds.add(id);
+      return id;
+    }
+
+    function uniquePinId(pin, fallback, used) {
+      var base = slugify(pin.props.PinName, fallback);
+      var id = base;
+      var n = 2;
+      while (used.has(id)) {
+        id = base + '_' + n;
+        n += 1;
+      }
+      used.add(id);
+      return id;
+    }
+
+    graphObjects.forEach(function (object) {
+      if (isCommentObject(object)) {
+        var commentExpression = getExpression(object);
+        var commentPosition = getEditorPosition(object);
+        comments.push({
+          title: unquote(
+            (commentExpression && (commentExpression.props.Text || commentExpression.props.NodeComment)) ||
+            object.props.NodeComment || object.props.Comment || ''
+          ),
+          x: commentPosition.x,
+          y: commentPosition.y,
+          w: Math.max(140, readNumber(commentExpression, 'SizeX', readNumber(object, 'NodeWidth', 360))),
+          h: Math.max(90, readNumber(commentExpression, 'SizeY', readNumber(object, 'NodeHeight', 220))),
+          color: parseNodeColor((commentExpression && commentExpression.props.CommentColor) || object.props.CommentColor) || '',
+          fontSize: readNumber(commentExpression, 'FontSize', readNumber(object, 'FontSize', 18))
+        });
+        return;
+      }
+
+      var isRoot = isRootObject(object);
+      var isKnot = isKnotObject(object);
+      var isBP = !isMaterialNodeObject(object);
+      if (isKnot && !options.keepKnots) {
+        knotCount += 1;
+        return;
+      }
+
+      var expression = getExpression(object);
+      var position = getEditorPosition(object);
+      var className = expression ? getExpressionClass(object) : '';
+      var props = expression ? expression.props : object.props;
+      if (isBP) {
+        expression = null;
+        className = shortClass(object.class);
+        props = object.props;
+      }
+
+      var id;
+      if (isRoot) id = uniqueId('root');
+      else if (isKnot) id = uniqueId('knot_' + (nodeByOuterName.size + 1));
+      else if (isBP) id = uniqueId(slugify(String(object.name || '').replace(/^(?:K2Node|EdGraphNode|AnimGraphNode)_/, ''), 'node'));
+      else {
+        var numberMatch = /_(\d+)$/.exec(object.name);
+        id = uniqueId(numberMatch ? 'n' + numberMatch[1] : slugify(object.name, 'node'));
+      }
+
+      var title = isRoot
+        ? 'Material Output'
+        : isKnot
+          ? 'Reroute'
+          : isBP
+            ? blueprintTitle(className, props)
+            : expression
+              ? expressionTitle(className, props)
+              : (object.name || 'Material Node');
+
+      var node = {
+        id: id,
+        kind: isKnot || /^NamedReroute/.test(expressionName(className)) ? 'flow' : nodeKind(className, isRoot),
+        title: title,
+        x: position.x,
+        y: position.y,
+        exprClass: className,
+        isBP: isBP,
+        inputs: [],
+        outputs: [],
+        outputsByGuid: {}
+      };
+
+      var exprName = expressionName(className);
+      if (exprName === 'NamedRerouteDeclaration') {
+        node.rerouteName = props.Name ? unquote(props.Name) : '';
+        node.declGuid = normGuid(props.VariableGuid);
+        var declColor = parseNodeColor(props.NodeColor);
+        if (declColor) node.color = declColor;
+        node.style = 'pill';
+      } else if (exprName === 'NamedRerouteUsage') {
+        node.style = 'pill';
+        node.usageGuid = normGuid(props.DeclarationGuid);
+        var declRef = /(MaterialGraphNode_\d+)/.exec(String(props.Declaration || ''));
+        node.usageDeclOuter = declRef ? declRef[1] : '';
+      }
+
+      // Store pins for later knot naming (after all nodes are created)
+      if (isKnot) {
+        node.knotPins = collectPins(object).filter(function (pin) { return !pinIsHidden(pin); });
+      }
+
+      if (!expression && !isRoot && !isKnot && !isBP) {
+        warnings.push('No MaterialExpression was found inside ' + object.name + '; using its outer name.');
+      }
+
+      // Editor-only pins (mask toggles, enum pickers, constant fields) are not
+      // connectable, so leaving them out keeps the breakdown readable.
+      var pins = collectPins(object).filter(function (pin) {
+        if (pinIsHidden(pin)) return false;
+        // Advanced (collapsed) blueprint pins only matter once they are wired.
+        if (isBP && /^true$/i.test(String(pin.props.bAdvancedView || '').trim()) &&
+            !parseLinkEntries(pin.props.LinkedTo).length) return false;
+        return true;
+      });
+      var usedPins = new Set();
+
+      // Output pins declared in the dump come first so their ids are reserved.
+      pins.forEach(function (pin) {
+        if (pinDirection(pin) !== 'out') return;
+        var pinId = uniquePinId(pin, 'out', usedPins);
+        var pinName = unquote(pin.props.PinName || '');
+        var type = isBP ? blueprintPinType(pin) : pinScriptType(pin, className);
+        if (isBP) {
+          pinName = blueprintPinLabel(pin);
+        } else if (/^(Color|Size|InvSize|Dimensions|UVs|ScreenPosition|WorldNormal|Normal)$/i.test(pinName)) {
+          type = 'vector';
+        } else if (/^(Depth|Opacity|Roughness|Metallic|Specular)$/i.test(pinName)) {
+          type = 'float';
+        }
+        if (!isBP && /^output$/i.test(pinName)) pinName = '';
+        var entry = {
+          id: pinId,
+          name: pinName,
+          type: type,
+          color: isBP ? blueprintPinColor(pin) : '',
+          genericType: !isBP && (!rawPinType(pin) || /materialinput|required|optional/i.test(rawPinType(pin)))
+        };
+        node.outputs.push(entry);
+        if (pin.props.PinId) node.outputsByGuid[unquote(pin.props.PinId).toUpperCase()] = entry;
+      });
+
+      // In material-graph dumps every recorded pin is an input socket unless
+      // it is explicitly marked EGPD_Output.
+      pins.forEach(function (pin) {
+        if (pinDirection(pin) === 'out') return;
+        var pinId = uniquePinId(pin, 'in', usedPins);
+        var rawType = rawPinType(pin);
+        var type = isBP ? blueprintPinType(pin) : (mapPinType(rawType) || 'material');
+        var linkEntries = parseLinkEntries(pin.props.LinkedTo);
+        var inName = unquote(pin.props.PinName || '');
+        var inValue = '';
+        if (isBP) {
+          inName = blueprintPinLabel(pin);
+          if (options.showDefaults && !linkEntries.length && type !== 'exec' && !isKnot) {
+            inValue = pinDefaultText(pin);
+          }
+        }
+        node.inputs.push({
+          id: pinId,
+          name: inName,
+          type: type,
+          color: isBP ? blueprintPinColor(pin) : '',
+          value: inValue,
+          genericType: !isBP && (!rawType || /materialinput|required|optional/i.test(rawType)),
+          linkEntries: linkEntries
+        });
+      });
+
+      // Keep the material output node compact: only wired inputs matter.
+      if (isRoot) {
+        node.inputs = node.inputs.filter(function (pin) {
+          return pin.linkEntries && pin.linkEntries.length;
+        });
+      }
+
+      if (!isRoot && !isBP && !node.outputs.length) {
+        var outputId = usedPins.has('out') ? uniquePinId({ props: { PinName: 'Result' } }, 'result', usedPins) : 'out';
+        usedPins.add(outputId);
+        node.outputs.push({
+          id: outputId,
+          name: '',
+          type: inferOutputType(className),
+          genericType: false
+        });
+      }
+
+      if (isBP && isKnot) {
+        node.style = 'knot';
+      } else if (isBP) {
+        node.kind = blueprintKind(className, node);
+        node.style = blueprintStyle(className, props, node);
+        node.subtitle = blueprintSubtitle(className, props, node);
+        if (/^K2Node_VariableSet/.test(className)) {
+          // Set nodes take the colour of the variable's type.
+          var valuePin = node.inputs.filter(function (pin) { return pin.type !== 'exec'; })[0];
+          if (valuePin && valuePin.color) node.color = valuePin.color;
+        } else if (className === 'K2Node_DynamicCast') {
+          node.color = '#1a9a8c';
+        }
+        if (node.style === 'operator') {
+          node.inputs.forEach(function (pin) { pin.name = ''; });
+          node.outputs.forEach(function (pin) { pin.name = ''; });
+        }
+      } else if (expressionName(className) === 'Reroute') {
+        node.style = 'knot';
+      }
+
+      nodes.push(node);
+      nodeByOuterName.set(object.name, node);
+    });
+
+    // Named reroutes: give every Usage the name of its Declaration.
+    var declByGuid = new Map();
+    nodes.forEach(function (n) { if (n.declGuid) declByGuid.set(n.declGuid, n); });
+    var unresolvedReroutes = 0;
+    nodes.forEach(function (n) {
+      if (n.usageGuid === undefined) return;
+      var decl = (n.usageGuid && declByGuid.get(n.usageGuid)) ||
+        (n.usageDeclOuter && nodeByOuterName.get(n.usageDeclOuter)) || null;
+      if (decl && decl.rerouteName) {
+        n.title = decl.rerouteName;
+        if (decl.color) n.color = decl.color;
+      } else {
+        unresolvedReroutes += 1;
+      }
+    });
+    if (unresolvedReroutes) {
+      warnings.push(unresolvedReroutes + ' named reroute usage(s) point to a declaration that is not in this dump, so they keep the generic name.');
+    }
+
+    var resolve = makeResolver(byName, options.keepKnots);
+    var wires = [];
+    var wireKeys = new Set();
+    var missingLinks = new Set();
+    var nodeById = new Map();
+    nodes.forEach(function (node) { nodeById.set(node.id, node); });
+
+    nodes.forEach(function (node) {
+      node.inputs.forEach(function (pin) {
+        (pin.linkEntries || []).forEach(function (link) {
+          var sources = resolve(link);
+          if (!sources.length) {
+            missingLinks.add(link.node);
+            return;
+          }
+
+          sources.forEach(function (source) {
+          var sourceNode = nodeByOuterName.get(source.name);
+          if (!sourceNode || sourceNode === node) return;
+
+          // Use the recorded output-pin GUID when the dump supplies one so
+          // multi-output nodes (Scene Texture, Vector Parameter) connect right.
+          var outPin = (source.pinGuid && sourceNode.outputsByGuid[source.pinGuid]) ||
+            (sourceNode.isBP && source.pinGuid ? null : sourceNode.outputs[0]);
+          if (!outPin) return;
+
+          var from = sourceNode.id + '.' + outPin.id;
+          var to = node.id + '.' + pin.id;
+          var key = from + '->' + to;
+          if (wireKeys.has(key)) return;
+          wireKeys.add(key);
+          wires.push({ from: from, to: to });
+
+          if (pin.genericType && outPin.type && outPin.type !== 'material') {
+            pin.type = outPin.type;
+          }
+          });
+        });
+      });
+    });
+
+    if (!wires.length) {
+      warnings.push('No LinkedTo wires were found. Make sure the copied nodes include their input connections.');
+    }
+    if (missingLinks.size) {
+      warnings.push(missingLinks.size + ' link(s) point to nodes that are not in this dump (for example a function input or another graph). They were skipped.');
+    }
+
+    refineTypes(nodes, wires);
+
+    // Name knots/reroutes based on connected pins
+    nodes.forEach(function (node) {
+      if (node.kind === 'flow' && node.knotPins) {
+        // Find connected wires using node's actual inputs/outputs (which have generated IDs)
+        var knotInput = node.inputs[0]; // knots typically have one input
+        var knotOutput = node.outputs[0]; // and one output
+
+        // Find the connected wire to get the source pin name
+        var inputWire = knotInput ? wires.find(function (w) { return w.to === node.id + '.' + knotInput.id; }) : null;
+        var outputWire = knotOutput ? wires.find(function (w) { return w.from === node.id + '.' + knotOutput.id; }) : null;
+
+        // Try to get a meaningful name from connected pins
+        var name = '';
+        if (inputWire) {
+          var fromParts = inputWire.from.split('.');
+          var fromNode = nodeById.get(fromParts[0]);
+          var fromPin = fromNode && fromNode.outputs.find(function (p) { return p.id === fromParts[1]; });
+          if (fromPin && fromPin.name) name = fromPin.name;
+        }
+        if (!name && outputWire) {
+          var toParts = outputWire.to.split('.');
+          var toNode = nodeById.get(toParts[0]);
+          var toPin = toNode && toNode.inputs.find(function (p) { return p.id === toParts[1]; });
+          if (toPin && toPin.name) name = toPin.name;
+        }
+        if (name) node.title = name;
+      }
+    });
+
+    if (!options.keepUnconnected && wires.length) {
+      var connected = new Set();
+      wires.forEach(function (wire) {
+        connected.add(wire.from.split('.')[0]);
+        connected.add(wire.to.split('.')[0]);
+      });
+      nodes = nodes.filter(function (node) {
+        return connected.has(node.id) || isRootObject(byName.get(node.id) || {});
+      });
+    }
+
+    // Normalise negative Unreal coordinates into a padded positive canvas.
+    var minX = Infinity;
+    var minY = Infinity;
+    var maxX = -Infinity;
+    var maxY = -Infinity;
+
+    function includeRect(x, y, w, h) {
+      minX = Math.min(minX, x);
+      minY = Math.min(minY, y);
+      maxX = Math.max(maxX, x + w);
+      maxY = Math.max(maxY, y + h);
+    }
+
+    nodes.forEach(function (node) {
+      var estimate = estimateNodeSize(node);
+      includeRect(node.x, node.y, estimate.w, estimate.h);
+    });
+    if (options.includeComments) {
+      comments.forEach(function (comment) {
+        includeRect(comment.x, comment.y, comment.w, comment.h);
+      });
+    }
+    if (!Number.isFinite(minX)) { minX = 0; minY = 0; maxX = 600; maxY = 400; }
+
+    var padding = 60;
+    var dx = padding - minX;
+    var dy = padding - minY;
+    nodes.forEach(function (node) {
+      node.x = Math.round(node.x + dx);
+      node.y = Math.round(node.y + dy);
+    });
+    comments.forEach(function (comment) {
+      comment.x = Math.round(comment.x + dx);
+      comment.y = Math.round(comment.y + dy);
+      comment.w = Math.round(comment.w);
+      comment.h = Math.round(comment.h);
+    });
+
+    var graph = {
+      title: options.title || 'Material Graph',
+      width: Math.round(maxX + dx + padding),
+      height: Math.round(maxY + dy + padding),
+      nodes: nodes.map(function (node) {
+        return {
+          id: node.id,
+          kind: node.kind,
+          title: node.title,
+          x: node.x,
+          y: node.y,
+          style: node.style || undefined,
+          subtitle: node.subtitle || undefined,
+          color: node.color || undefined,
+          inputs: node.inputs.map(function (pin) {
+            return { id: pin.id, name: pin.name, type: pin.type, color: pin.color || undefined, value: pin.value || undefined };
+          }),
+          outputs: node.outputs.map(function (pin) {
+            return { id: pin.id, name: pin.name, type: pin.type, color: pin.color || undefined };
+          })
+        };
+      }),
+      wires: wires
+    };
+
+    if (options.includeComments && comments.length) {
+      graph.comments = comments.map(function (comment) {
+        return {
+          title: comment.title,
+          x: comment.x,
+          y: comment.y,
+          w: comment.w,
+          h: comment.h,
+          color: comment.color || undefined,
+          fontSize: comment.fontSize !== 18 ? comment.fontSize : undefined
+        };
+      });
+    }
+
+    var bpCount = nodes.filter(function (node) { return node.isBP; }).length;
+    var graphType = !bpCount ? 'material' : bpCount === nodes.length ? 'blueprint' : 'mixed';
+
+    return {
+      graph: graph,
+      stats: {
+        graphType: graphType,
+        nodes: nodes.length,
+        wires: wires.length,
+        comments: options.includeComments ? comments.length : 0,
+        knots: knotCount
+      },
+      warnings: warnings
+    };
+  }
+
+  var TYPE_PROPAGATORS = /^(Add|Subtract|Multiply|Divide|Lerp|Clamp|Saturate|OneMinus|Abs|Power|Min|Max|Fmod|Fraction|Sine|Cosine|SquareRoot|Step|SmoothStep|If|Switch|AppendVector|ComponentMask|CrossProduct|Transform|TransformPosition|Panner|Rotator|VertexColor|ParticleColor|Custom)$/;
+
+  function refineTypes(nodes, wires) {
+    var byId = new Map();
+    nodes.forEach(function (node) { byId.set(node.id, node); });
+
+    function endpoint(ref) {
+      var dot = String(ref).lastIndexOf('.');
+      if (dot === -1) return null;
+      var node = byId.get(String(ref).slice(0, dot));
+      if (!node) return null;
+      var pinId = String(ref).slice(dot + 1);
+      var pin = node.inputs.find(function (item) { return item.id === pinId; }) ||
+        node.outputs.find(function (item) { return item.id === pinId; });
+      return pin ? { node: node, pin: pin } : null;
+    }
+
+    var rank = { float: 1, boolean: 1, int: 1, string: 1, name: 1, texture: 2, vector: 3, object: 3, struct: 3, material: 0 };
+
+    for (var pass = 0; pass < 4; pass += 1) {
+      var changed = false;
+
+      wires.forEach(function (wire) {
+        var from = endpoint(wire.from);
+        var to = endpoint(wire.to);
+        if (!from || !to) return;
+        if (!to.pin.genericType) return;
+        if (!from.pin.type || from.pin.type === 'material') return;
+        if (to.pin.type !== from.pin.type) {
+          to.pin.type = from.pin.type;
+          changed = true;
+        }
+      });
+
+      nodes.forEach(function (node) {
+        if (!node.outputs.length) return;
+        if (!TYPE_PROPAGATORS.test(expressionName(node.exprClass))) return;
+
+        var best = 'material';
+        var bestRank = 0;
+        node.inputs.forEach(function (pin) {
+          var score = rank[pin.type] || 0;
+          if (score > bestRank) {
+            best = pin.type;
+            bestRank = score;
+          }
+        });
+
+        if (!bestRank) return;
+        node.outputs.forEach(function (output) {
+          if (!output.genericType) return;
+          if (output.type !== best) {
+            output.type = best;
+            changed = true;
+          }
+        });
+      });
+
+      if (!changed) break;
+    }
+  }
+
+  function estimateNodeSize(node) {
+    var layout = layoutNode(node);
+    return { w: layout.w, h: layout.h };
+  }
+
+  /* ======================================================================
+     PREVIEW RENDERER — Unreal-style nodes.
+     Self-contained: needs only textWidth/escapeHtml/pinColor below and the
+     graph JSON (nodes, wires, comments). Port this whole block to main.js.
+     Optional node fields : style (compact | operator | knot | pill), subtitle, color
+     Optional pin fields  : color (#hex), value (default shown in an input box)
+     ====================================================================== */
+  /* RENDERER:BEGIN */
+
+  // Pin colours follow the Unreal editor palette (approximate sRGB values).
+  var PIN_COLORS = {
+    exec: '#ffffff', boolean: '#920000', bool: '#920000', byte: '#006f64',
+    int: '#1fe3af', integer: '#1fe3af', int64: '#a9df8d',
+    float: '#9be13b', real: '#9be13b', double: '#9be13b',
+    string: '#ff00d4', text: '#e4569f', name: '#c070ff',
+    object: '#00a8f2', class: '#5800a8', interface: '#e9f1a3', softobject: '#8ad3ff',
+    delegate: '#ff3b3b', struct: '#1e5fd0', transform: '#ff7300',
+    vector: '#fbc800', rotator: '#9d9dfc', linearcolor: '#00a8c8',
+    texture: '#c46ad4', material: '#d16ba5', wildcard: '#808080',
+    vector2: '#b6e86f', vector3: '#f7f29a', vector4: '#f9c6f2', color: '#f2b5ea',
+    sampler: '#cfcfcf', gradient: '#e3e3e3', matrix: '#9db4c9'
+  };
+
+  // Header colours per node kind (Unreal title bars).
+  var NODE_COLORS = {
+    event: '#a21d1d', function: '#2f6fb3', pure: '#3f9a4d', get: '#2d5f86',
+    set: '#6a6a6a', flow: '#6b6b6b', macro: '#6e6e6e', material: '#6a3f66',
+    parameter: '#2d5f86', default: '#4a4a4a'
+  };
+
+  var FONT_UI = '"Roboto","Segoe UI",system-ui,-apple-system,sans-serif';
+  var ROW_H = 22;
+  var HEADER_H = 26;
+  var SUBTITLE_H = 13;
+  var BODY_PAD = 8;
+  var PIN_INSET = 14;
+  var MIN_W = 96;
+
+  // graph.theme "unity" switches to Shader Graph proportions and flat headers.
+  var THEME_METRICS = {
+    unreal: { row: 22, header: 26, sub: 13 },
+    unity: { row: 24, header: 24, sub: 13 }
+  };
+  function metricsFor(node) {
+    return THEME_METRICS[node && node.theme === 'unity' ? 'unity' : 'unreal'];
+  }
+
+  var measureContext = null;
+
+  function textWidth(text, font) {
+    var value = String(text == null ? '' : text);
+    if (!measureContext) measureContext = document.createElement('canvas').getContext('2d');
+    measureContext.font = font;
+    return measureContext.measureText(value).width;
+  }
+
+  function pinColor(type) {
+    return PIN_COLORS[String(type || '').toLowerCase()] || '#8b95a8';
+  }
+
+  function pinPaint(pin) {
+    return pin && /^#[0-9a-f]{3,8}$/i.test(String(pin.color || '')) ? String(pin.color) : pinColor(pin && pin.type);
+  }
+
+  function escapeHtml(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+    });
+  }
+
+  function hexToRgb(hex) {
+    var h = String(hex || '#000000').replace('#', '');
+    if (h.length === 3) h = h.replace(/(.)/g, '$1$1');
+    var n = parseInt(h.slice(0, 6), 16) || 0;
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+
+  function rgbToHex(rgb) {
+    return '#' + rgb.map(function (v) {
+      return ('0' + Math.max(0, Math.min(255, Math.round(v))).toString(16)).slice(-2);
+    }).join('');
+  }
+
+  function shade(hex, factor) {
+    return rgbToHex(hexToRgb(hex).map(function (v) { return v * factor; }));
+  }
+
+  function mix(hexA, hexB, t) {
+    var a = hexToRgb(hexA);
+    var b = hexToRgb(hexB);
+    return rgbToHex([0, 1, 2].map(function (i) { return a[i] + (b[i] - a[i]) * t; }));
+  }
+
+  function rgba(hex, alpha) {
+    var c = hexToRgb(hex);
+    return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + alpha + ')';
+  }
+
+  function isLight(hex) {
+    var c = hexToRgb(hex);
+    return (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) > 150;
+  }
+
+  function isTrue(value) { return /^true$/i.test(String(value || '').trim()); }
+
+  // "(X=1.0,Y=0.0,Z=2.5)" or "1, 0, 2.5" -> ['1.0','0.0','2.5']
+  function vectorParts(value, count) {
+    var n = count || 3;
+    var matches = String(value || '').match(/-?\d+(?:\.\d+)?(?:e[-+]?\d+)?/gi);
+    return matches && matches.length >= n ? matches.slice(0, n) : null;
+  }
+
+  var LABEL_FONT = '11px ' + FONT_UI;
+  var VALUE_FONT = '10.5px ' + FONT_UI;
+  var TITLE_FONT = '700 12px ' + FONT_UI;
+  var SUB_FONT = 'italic 10px ' + FONT_UI;
+
+  function valueSpec(pin, node) {
+    if (!pin || pin.value == null || pin.value === '') return null;
+    var type = String(pin.type || '').toLowerCase();
+    var text = String(pin.value);
+    var unity = node && node.theme === 'unity';
+    if (type === 'exec') return null;
+    if (type === 'boolean' || type === 'bool') return { kind: 'check', w: 14, text: text };
+    if (type === 'color' && /^#[0-9a-f]{6}$/i.test(text)) return { kind: 'swatch', w: 30, text: text };
+    var vec = /^vector([234])$/.exec(type);
+    if (vec || type === 'vector' || type === 'rotator') {
+      var count = vec ? Number(vec[1]) : 3;
+      var parts = vectorParts(text, count);
+      if (parts) {
+        var labels = unity ? ['X', 'Y', 'Z', 'W'].slice(0, count) : null;
+        var bw = labels ? 46 : 36;
+        return { kind: 'multi', parts: parts, labels: labels, bw: bw, w: parts.length * bw + (parts.length - 1) * 3 };
+      }
+    }
+    var numeric = type === 'int' || type === 'float';
+    var tw = textWidth(text, VALUE_FONT) + 12;
+    return { kind: 'box', text: text, w: Math.ceil(Math.min(numeric ? 70 : 120, Math.max(numeric ? 34 : 44, tw))) };
+  }
+
+  // Works for converter nodes and for graph-JSON nodes alike.
+  function layoutNode(node) {
+    var inputs = node.inputs || [];
+    var outputs = node.outputs || [];
+    var style = node.style || '';
+    var title = String(node.title || '');
+    var rows = Math.max(inputs.length, outputs.length, 1);
+    var layout = { style: style, rows: rows, specs: [], top: 0 };
+    var M = metricsFor(node);
+    var ROW_H = M.row;
+    var HEADER_H = M.header;
+    var SUBTITLE_H = M.sub;
+
+    inputs.forEach(function (pin, i) { layout.specs[i] = valueSpec(pin, node); });
+
+    function inRowWidth(pin, i, labelled) {
+      var lw = labelled && pin && pin.name ? textWidth(pin.name, LABEL_FONT) : 0;
+      var spec = layout.specs[i];
+      if (spec && labelled && layout.labelColW) lw = layout.labelColW;
+      return PIN_INSET + 12 + lw + (spec ? (lw ? 6 : 0) + spec.w : 0) + 6;
+    }
+    function outRowWidth(pin, labelled) {
+      var lw = labelled && pin && pin.name ? textWidth(pin.name, LABEL_FONT) : 0;
+      return PIN_INSET + 12 + lw + 6;
+    }
+
+    if (style === 'knot') {
+      layout.w = 22; layout.h = 22;
+    } else if (style === 'pill') {
+      var tw = textWidth(title, TITLE_FONT);
+      layout.w = Math.ceil(tw + (inputs.length ? 28 : 14) + (outputs.length ? 28 : 14));
+      layout.h = HEADER_H;
+    } else if (style === 'compact') {
+      layout.w = Math.ceil(Math.max(44, textWidth(title, '600 12px ' + FONT_UI) + (inputs.length ? 56 : 44)));
+      layout.h = HEADER_H;
+    } else if (style === 'operator') {
+      var symW = textWidth(title, '700 26px ' + FONT_UI) + 14;
+      var colIn = inputs.reduce(function (m, p, i) { return Math.max(m, inRowWidth(p, i, false)); }, 0);
+      layout.symW = symW;
+      layout.colIn = colIn;
+      layout.w = Math.ceil(Math.max(72, colIn + symW + (outputs.length ? PIN_INSET + 14 : 10)));
+      layout.h = Math.max(54, rows * ROW_H + 16);
+    } else {
+      var headerH = HEADER_H + (node.subtitle ? SUBTITLE_H : 0);
+      inputs.forEach(function (pin, i) {
+        if (layout.specs[i] && pin.name) layout.labelColW = Math.max(layout.labelColW || 0, textWidth(pin.name, LABEL_FONT));
+      });
+      layout.top = headerH + BODY_PAD;
+      var colInW = inputs.reduce(function (m, p, i) { return Math.max(m, inRowWidth(p, i, true)); }, 0);
+      var colOutW = outputs.reduce(function (m, p) { return Math.max(m, outRowWidth(p, true)); }, 0);
+      var gap = colInW && colOutW ? 16 : 0;
+      var titleW = textWidth(title, TITLE_FONT) + 28;
+      var subW = node.subtitle ? textWidth(node.subtitle, SUB_FONT) + 28 : 0;
+      layout.w = Math.ceil(Math.max(MIN_W, titleW, subW, colInW + colOutW + gap));
+      layout.h = layout.top + rows * ROW_H + BODY_PAD;
+      layout.headerH = headerH;
+    }
+    return layout;
+  }
+
+  function pinAnchor(node, layout, side, index) {
+    var ROW_H = metricsFor(node).row;
+    var count = side === 'in' ? node.inputs.length : node.outputs.length;
+    var x = side === 'in' ? PIN_INSET : layout.w - PIN_INSET;
+    var y;
+    if (layout.style === 'knot') {
+      return { x: side === 'in' ? 0 : layout.w, y: layout.h / 2 };
+    } else if (layout.style === 'pill' || layout.style === 'compact') {
+      y = layout.h / 2;
+    } else if (layout.style === 'operator') {
+      y = layout.h / 2 - (count - 1) * ROW_H / 2 + index * ROW_H;
+    } else {
+      y = layout.top + index * ROW_H + ROW_H / 2;
+    }
+    return { x: x, y: y };
+  }
+
+  function pinGlyph(pin, x, y, connected) {
+    var color = pinPaint(pin);
+    if (String(pin.type || '').toLowerCase() === 'exec') {
+      var pts = (x - 6) + ',' + (y - 6) + ' ' + (x + 2) + ',' + (y - 6) + ' ' + (x + 7) + ',' + y + ' ' +
+        (x + 2) + ',' + (y + 6) + ' ' + (x - 6) + ',' + (y + 6);
+      return connected
+        ? '<polygon points="' + pts + '" fill="' + color + '" stroke="#0b0b0b" stroke-width="1" stroke-linejoin="round"></polygon>'
+        : '<polygon points="' + pts + '" fill="#161616" stroke="' + color + '" stroke-width="1.6" stroke-linejoin="round"></polygon>';
+    }
+    return connected
+      ? '<circle cx="' + x + '" cy="' + y + '" r="5" fill="' + color + '" stroke="#0b0b0b" stroke-width="1"></circle>'
+      : '<circle cx="' + x + '" cy="' + y + '" r="4.2" fill="#161616" stroke="' + color + '" stroke-width="1.8"></circle>';
+  }
+
+  function valueMarkup(spec, x, y) {
+    var box = function (bx, w, text) {
+      return '<rect x="' + bx + '" y="' + (y - 8) + '" width="' + w + '" height="16" rx="3" fill="#0d0d0d" stroke="#3b3b3b" stroke-width="1"></rect>' +
+        '<text x="' + (bx + 6) + '" y="' + (y + 3.6) + '" fill="#cfcfcf" font-family=\'' + FONT_UI + '\' font-size="10.5">' + escapeHtml(text) + '</text>';
+    };
+    if (spec.kind === 'check') {
+      return '<rect x="' + x + '" y="' + (y - 7) + '" width="14" height="14" rx="2.5" fill="#0d0d0d" stroke="#3b3b3b" stroke-width="1"></rect>' +
+        (isTrue(spec.text)
+          ? '<polyline points="' + (x + 3) + ',' + y + ' ' + (x + 6) + ',' + (y + 3.5) + ' ' + (x + 11) + ',' + (y - 4) + '" fill="none" stroke="#e8e8e8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></polyline>'
+          : '');
+    }
+    if (spec.kind === 'swatch') {
+      return '<rect x="' + x + '" y="' + (y - 8) + '" width="30" height="16" rx="3" fill="' + spec.text + '" stroke="#3b3b3b" stroke-width="1"></rect>';
+    }
+    if (spec.kind === 'multi') {
+      return spec.parts.map(function (part, i) {
+        var bx = x + i * (spec.bw + 3);
+        var num = part.replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '.0');
+        if (!spec.labels) return box(bx, spec.bw, num);
+        return '<rect x="' + bx + '" y="' + (y - 8) + '" width="' + spec.bw + '" height="16" rx="3" fill="#232323" stroke="#4a4a4a" stroke-width="1"></rect>' +
+          '<text x="' + (bx + 5) + '" y="' + (y + 3.6) + '" fill="#8f8f8f" font-family=\'' + FONT_UI + '\' font-size="9.5" font-weight="700">' + spec.labels[i] + '</text>' +
+          '<text x="' + (bx + 16) + '" y="' + (y + 3.6) + '" fill="#d6d6d6" font-family=\'' + FONT_UI + '\' font-size="10.5">' + escapeHtml(num) + '</text>';
+      }).join('');
+    }
+    return box(x, spec.w, spec.text);
+  }
+
+  function pinRowMarkup(node, layout, pin, index, side, connectedSet, labelled) {
+    var p = pinAnchor(node, layout, side, index);
+    var connected = connectedSet.has(node.id + '.' + pin.id);
+    var label = labelled ? String(pin.name || '') : '';
+    var out = pinGlyph(pin, p.x, p.y, connected);
+
+    if (label) {
+      out += '<text x="' + (side === 'in' ? p.x + 12 : p.x - 12) + '" y="' + (p.y + 3.8) + '" fill="#d9d9d9" ' +
+        'font-family=\'' + FONT_UI + '\' font-size="11"' + (side === 'out' ? ' text-anchor="end"' : '') + '>' + escapeHtml(label) + '</text>';
+    }
+    var spec = side === 'in' && !connected ? layout.specs[index] : null;
+    if (spec) {
+      var lw = layout.labelColW ? layout.labelColW + 6 : (label ? textWidth(label, LABEL_FONT) + 6 : 0);
+      out += valueMarkup(spec, p.x + 12 + lw, p.y);
+    }
+    return '<g class="bp-pin"><title>' + escapeHtml(pin.name || pin.type || '') + ' · ' + escapeHtml(pin.type || '') + '</title>' + out + '</g>';
+  }
+
+  function renderGraph(graph) {
+    var nodes = (graph.nodes || []).filter(function (node) {
+      return node && node.id != null;
+    }).map(function (node) {
+      return {
+        id: String(node.id),
+        title: String(node.title || node.id),
+        subtitle: node.subtitle ? String(node.subtitle) : '',
+        style: node.style ? String(node.style) : '',
+        theme: graph.theme === 'unity' ? 'unity' : '',
+        kind: String(node.kind || 'default').toLowerCase(),
+        color: /^#[0-9a-f]{3,8}$/i.test(String(node.color || '')) ? String(node.color) : '',
+        inputs: Array.isArray(node.inputs) ? node.inputs.filter(Boolean) : [],
+        outputs: Array.isArray(node.outputs) ? node.outputs.filter(Boolean) : [],
+        x: Number(node.x) || 0,
+        y: Number(node.y) || 0
+      };
+    });
+
+    if (!nodes.length) return '';
+
+    var comments = (Array.isArray(graph.comments) ? graph.comments : []).filter(function (comment) {
+      return comment && Number.isFinite(Number(comment.x)) && Number.isFinite(Number(comment.y));
+    }).map(function (comment) {
+      return {
+        x: Number(comment.x),
+        y: Number(comment.y),
+        w: Math.max(120, Number(comment.w) || 320),
+        h: Math.max(80, Number(comment.h) || 200),
+        title: String(comment.title || comment.text || ''),
+        color: /^#[0-9a-f]{3,8}$/i.test(String(comment.color || '')) ? String(comment.color) : '#d9d9d9',
+        fontSize: Math.max(10, Math.min(48, Number(comment.fontSize) || 18))
+      };
+    });
+
+    var pinMap = new Map();
+    var connected = new Set();
+    var wireList = Array.isArray(graph.wires) ? graph.wires : [];
+    wireList.forEach(function (wire) {
+      if (wire && wire.from != null && wire.to != null) {
+        connected.add(String(wire.from));
+        connected.add(String(wire.to));
+      }
+    });
+
+    nodes.forEach(function (node) {
+      var layout = layoutNode(node);
+      node.layout = layout;
+      node.w = layout.w;
+      node.h = layout.h;
+      node.inputs.forEach(function (pin, index) {
+        if (pin.id == null) return;
+        var a = pinAnchor(node, layout, 'in', index);
+        pinMap.set(node.id + '.' + pin.id, { x: node.x + a.x, y: node.y + a.y, pin: pin });
+      });
+      node.outputs.forEach(function (pin, index) {
+        if (pin.id == null) return;
+        var a = pinAnchor(node, layout, 'out', index);
+        pinMap.set(node.id + '.' + pin.id, { x: node.x + a.x, y: node.y + a.y, pin: pin });
+      });
+    });
+
+    var wires = wireList.map(function (wire) {
+      if (!wire || wire.from == null || wire.to == null) return '';
+      var from = pinMap.get(String(wire.from));
+      var to = pinMap.get(String(wire.to));
+      if (!from || !to) return '';
+      var dx = Math.abs(to.x - from.x);
+      var bend = Math.max(44, Math.min(200, dx * 0.5));
+      var path = 'M' + from.x + ',' + from.y + ' C' + (from.x + bend) + ',' + from.y + ' ' + (to.x - bend) + ',' + to.y + ' ' + to.x + ',' + to.y;
+      var isExec = String(from.pin.type || '').toLowerCase() === 'exec';
+      var color = pinPaint(from.pin);
+      return '<path d="' + path + '" fill="none" stroke="#050505" stroke-width="' + (isExec ? 5 : 4.4) + '" stroke-linecap="round" opacity="0.55"></path>' +
+        '<path class="bp-wire" d="' + path + '" fill="none" stroke="' + color + '" stroke-width="' + (isExec ? 2.8 : 2.2) + '" stroke-linecap="round"></path>';
+    }).join('');
+
+    var gradients = {};
+    function gradientId(color) {
+      var key = 'bpg' + color.replace('#', '');
+      gradients[key] = color;
+      return key;
+    }
+
+    var nodeMarkup = nodes.map(function (node) {
+      var L = node.layout;
+      var unity = node.theme === 'unity';
+      var HEADER_H = metricsFor(node).header;
+      var body = unity ? '#323232' : '#1d1d1d';
+      var markup = '';
+      var anyPin = node.outputs[0] || node.inputs[0];
+      var tint = node.color || (anyPin ? pinPaint(anyPin) : '#808080');
+
+      if (L.style === 'knot') {
+        markup = '<circle cx="11" cy="11" r="6" fill="' + tint + '" stroke="#0b0b0b" stroke-width="1.4"></circle>';
+      } else if (L.style === 'pill') {
+        var fill = node.color || '#6a6a6a';
+        var textColor = isLight(fill) ? '#101010' : '#f4f4f4';
+        var tx = (node.inputs.length ? 28 : 14) + (L.w - (node.inputs.length ? 28 : 14) - (node.outputs.length ? 28 : 14)) / 2;
+        markup = '<rect x="0" y="0" width="' + L.w + '" height="' + L.h + '" rx="13" fill="' + fill + '" stroke="' + shade(fill, 0.45) + '" stroke-width="1.4"></rect>' +
+          '<text x="' + tx + '" y="' + (L.h / 2 + 4.2) + '" text-anchor="middle" fill="' + textColor + '" font-family=\'' + FONT_UI + '\' font-size="12" font-weight="700">' + escapeHtml(node.title) + '</text>' +
+          node.inputs.map(function (pin, i) { return pinRowMarkup(node, L, pin, i, 'in', connected, false); }).join('') +
+          node.outputs.map(function (pin, i) { return pinRowMarkup(node, L, pin, i, 'out', connected, false); }).join('');
+      } else if (L.style === 'compact') {
+        markup = '<rect x="0" y="0" width="' + L.w + '" height="' + L.h + '" rx="9" fill="' + mix(body, tint, 0.2) + '" stroke="' + rgba(tint, 0.7) + '" stroke-width="1.2"></rect>' +
+          '<text x="' + (node.inputs.length ? 28 : 12) + '" y="' + (L.h / 2 + 4.2) + '" fill="#ececec" font-family=\'' + FONT_UI + '\' font-size="12" font-weight="600">' + escapeHtml(node.title) + '</text>' +
+          node.inputs.map(function (pin, i) { return pinRowMarkup(node, L, pin, i, 'in', connected, false); }).join('') +
+          node.outputs.map(function (pin, i) { return pinRowMarkup(node, L, pin, i, 'out', connected, false); }).join('');
+      } else if (L.style === 'operator') {
+        markup = '<rect x="0" y="0" width="' + L.w + '" height="' + L.h + '" rx="9" fill="' + body + '" fill-opacity="0.96" stroke="#0a0a0a" stroke-width="1.2"></rect>' +
+          '<text x="' + (L.colIn + L.symW / 2) + '" y="' + (L.h / 2 + 9) + '" text-anchor="middle" fill="#8a8a8a" font-family=\'' + FONT_UI + '\' font-size="26" font-weight="700">' + escapeHtml(node.title) + '</text>' +
+          node.inputs.map(function (pin, i) { return pinRowMarkup(node, L, pin, i, 'in', connected, false); }).join('') +
+          node.outputs.map(function (pin, i) { return pinRowMarkup(node, L, pin, i, 'out', connected, false); }).join('');
+      } else {
+        var head = unity ? (node.color || '#3f3f3f') : (node.color || NODE_COLORS[node.kind] || NODE_COLORS.default);
+        var R = unity ? 4 : 8;
+        var hh = L.headerH;
+        markup = '<rect x="0" y="0" width="' + L.w + '" height="' + L.h + '" rx="' + R + '" fill="' + body + '" fill-opacity="0.96" stroke="' + (unity ? '#171717' : '#0a0a0a') + '" stroke-width="1.2"></rect>' +
+          '<path d="M0,' + R + ' A' + R + ',' + R + ' 0 0 1 ' + R + ',0 H' + (L.w - R) + ' A' + R + ',' + R + ' 0 0 1 ' + L.w + ',' + R + ' V' + hh + ' H0 Z" fill="' + (unity ? head : 'url(#' + gradientId(head) + ')') + '"></path>' +
+          '<text x="12" y="' + (node.subtitle ? 17 : 17.5) + '" fill="#ffffff" font-family=\'' + FONT_UI + '\' font-size="12" font-weight="700">' + escapeHtml(node.title) + '</text>' +
+          (node.subtitle ? '<text x="12" y="' + (HEADER_H + 7) + '" fill="rgba(255,255,255,0.72)" font-family=\'' + FONT_UI + '\' font-size="10" font-style="italic">' + escapeHtml(node.subtitle) + '</text>' : '') +
+          node.inputs.map(function (pin, i) { return pinRowMarkup(node, L, pin, i, 'in', connected, true); }).join('') +
+          node.outputs.map(function (pin, i) { return pinRowMarkup(node, L, pin, i, 'out', connected, true); }).join('');
+      }
+      return '<g class="bp-node" transform="translate(' + node.x + ' ' + node.y + ')">' + markup + '</g>';
+    }).join('');
+
+    var commentMarkup = comments.map(function (comment) {
+      var stripH = Math.round(comment.fontSize * 1.5);
+      var lines = comment.title.split(/\r?\n/).map(function (line) { return line.trim(); }).filter(Boolean).slice(0, 3);
+      var size = Math.max(11, Math.round(comment.fontSize * 0.78));
+      var label = lines.length
+        ? '<text x="12" y="' + (stripH / 2 + size * 0.36) + '" fill="#f2f2f2" font-family=\'' + FONT_UI + '\' font-size="' + size + '" font-weight="700">' +
+          lines.map(function (line, index) {
+            return '<tspan x="12" dy="' + (index ? size + 3 : 0) + '">' + escapeHtml(line) + '</tspan>';
+          }).join('') + '</text>'
+        : '';
+      return '<g transform="translate(' + comment.x + ' ' + comment.y + ')">' +
+        '<rect x="0" y="0" width="' + comment.w + '" height="' + comment.h + '" rx="6" fill="' + rgba(comment.color, 0.2) + '" stroke="' + rgba(comment.color, 0.55) + '" stroke-width="1.4"></rect>' +
+        '<path d="M0,6 A6,6 0 0 1 6,0 H' + (comment.w - 6) + ' A6,6 0 0 1 ' + comment.w + ',6 V' + stripH + ' H0 Z" fill="' + rgba(comment.color, 0.38) + '"></path>' +
+        label +
+        '</g>';
+    }).join('');
+
+    var defs = Object.keys(gradients).map(function (id) {
+      var c = gradients[id];
+      return '<linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="0">' +
+        '<stop offset="0" stop-color="' + c + '"></stop><stop offset="1" stop-color="' + shade(c, 0.5) + '"></stop></linearGradient>';
+    }).join('');
+
+    var maxX = nodes.reduce(function (max, node) { return Math.max(max, node.x + node.w); }, 0);
+    var maxY = nodes.reduce(function (max, node) { return Math.max(max, node.y + node.h); }, 0);
+    comments.forEach(function (comment) {
+      maxX = Math.max(maxX, comment.x + comment.w);
+      maxY = Math.max(maxY, comment.y + comment.h);
+    });
+
+    var width = Math.max(Number(graph.width) || 0, maxX + 70, 420);
+    var height = Math.max(Number(graph.height) || 0, maxY + 70, 280);
+
+    return '<svg class="bp-svg" viewBox="0 0 ' + width + ' ' + height + '" preserveAspectRatio="xMidYMid meet" ' +
+      'data-bp-width="' + width + '" data-bp-height="' + height + '"><defs>' + defs + '</defs>' +
+      '<g>' + commentMarkup + '</g>' +
+      '<g>' + wires + '</g>' +
+      '<g>' + nodeMarkup + '</g>' +
+      '</svg>';
+  }
+  /* RENDERER:END */
+
+  /* ======================================================================
+     PAGE WIRING
+     ====================================================================== */
+
+  var source = document.getElementById('source');
+  var titleInput = document.getElementById('titleInput');
+  var captionInput = document.getElementById('captionInput');
+  var optComments = document.getElementById('optComments');
+  var optKnots = document.getElementById('optKnots');
+  var optDefaults = document.getElementById('optDefaults');
+  var optUnconnected = document.getElementById('optUnconnected');
+  var optMedia = document.getElementById('optMedia');
+  var convertBtn = document.getElementById('convertBtn');
+  var sampleBtn = document.getElementById('sampleBtn');
+  var sampleBpBtn = document.getElementById('sampleBpBtn');
+  var sampleSgBtn = document.getElementById('sampleSgBtn');
+  var clearBtn = document.getElementById('clearBtn');
+  var fileBtn = document.getElementById('fileBtn');
+  var fileInput = document.getElementById('fileInput');
+  var status = document.getElementById('status');
+  var stats = document.getElementById('stats');
+  var previewWrap = document.getElementById('previewWrap');
+  var warnings = document.getElementById('warnings');
+  var output = document.getElementById('output');
+  var copyBtn = document.getElementById('copyBtn');
+  var downloadBtn = document.getElementById('downloadBtn');
+
+  var currentResult = null;
+  var currentGraph = null;
+  var previewView = null;
+
+  function setStatus(message, kind) {
+    status.textContent = message || '';
+    status.className = 'status' + (kind ? ' is-' + kind : '');
+  }
+
+  function buildMedia(graph) {
+    var caption = captionInput.value.trim();
+    var kindText = { material: 'Unreal material graph', blueprint: 'Unreal blueprint graph', shadergraph: 'Unity Shader Graph' }[currentResult && currentResult.stats.graphType] || 'graph';
+    return {
+      type: 'blueprint',
+      caption: caption || (graph.title + ' — generated from a ' + kindText + ' export.'),
+      graph: graph
+    };
+  }
+
+  function updateOutput() {
+    if (!currentGraph) {
+      output.value = '';
+      return;
+    }
+    var payload = optMedia.checked ? buildMedia(currentGraph) : currentGraph;
+    output.value = JSON.stringify(payload, null, 2);
+  }
+
+  function renderStats(result) {
+    stats.innerHTML =
+      '<span class="stat"><b>' + result.stats.nodes + '</b>Nodes</span>' +
+      '<span class="stat"><b>' + result.stats.wires + '</b>Wires</span>' +
+      '<span class="stat"><b>' + result.stats.comments + '</b>Comments</span>' +
+      (result.stats.knots ? '<span class="stat"><b>' + result.stats.knots + '</b>Knots merged</span>' : '');
+  }
+
+  function renderWarnings(list) {
+    if (!list.length) {
+      warnings.innerHTML = '';
+      return;
+    }
+    warnings.innerHTML = '<ul>' + list.map(function (item) {
+      return '<li>' + escapeHtml(item) + '</li>';
+    }).join('') + '</ul>';
+  }
+
+  function updatePreview(graph) {
+    var svg = renderGraph(graph);
+    previewWrap.innerHTML = svg || '<div style="display:grid;place-items:center;height:100%;color:#5f6a7c;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;">No nodes to preview</div>';
+    bindPreview();
+  }
+
+  function bindPreview() {
+    var svg = previewWrap.querySelector('svg');
+    if (!svg) return;
+
+    var fullW = Number(svg.getAttribute('data-bp-width')) || 1;
+    var fullH = Number(svg.getAttribute('data-bp-height')) || 1;
+    var view = { x: 0, y: 0, w: fullW, h: fullH };
+    var panning = false;
+    var lastX = 0;
+    var lastY = 0;
+
+    function apply() {
+      svg.setAttribute('viewBox', view.x.toFixed(2) + ' ' + view.y.toFixed(2) + ' ' + view.w.toFixed(2) + ' ' + view.h.toFixed(2));
+    }
+
+    function clamp() {
+      view.h = view.w * (fullH / fullW);
+      view.x = Math.min(Math.max(view.x, 0), Math.max(fullW - view.w, 0));
+      view.y = Math.min(Math.max(view.y, 0), Math.max(fullH - view.h, 0));
+    }
+
+    function zoom(factor) {
+      var nextW = Math.min(fullW, Math.max(fullW * 0.24, view.w * factor));
+      var cx = view.x + view.w / 2;
+      var cy = view.y + view.h / 2;
+      var nextH = nextW * (fullH / fullW);
+      view = { x: cx - nextW / 2, y: cy - nextH / 2, w: nextW, h: nextH };
+      clamp();
+      apply();
+    }
+
+    previewView = { zoom: zoom, fit: function () { view = { x: 0, y: 0, w: fullW, h: fullH }; apply(); } };
+
+    previewWrap.addEventListener('pointerdown', function (event) {
+      if (event.button !== 0) return;
+      panning = true;
+      lastX = event.clientX;
+      lastY = event.clientY;
+      previewWrap.classList.add('is-panning');
+      if (previewWrap.setPointerCapture) {
+        try { previewWrap.setPointerCapture(event.pointerId); } catch (error) { /* ignore */ }
+      }
+      event.preventDefault();
+    });
+
+    previewWrap.addEventListener('pointermove', function (event) {
+      if (!panning) return;
+      var rect = previewWrap.getBoundingClientRect();
+      var dx = (event.clientX - lastX) * (view.w / Math.max(rect.width, 1));
+      var dy = (event.clientY - lastY) * (view.h / Math.max(rect.height, 1));
+      lastX = event.clientX;
+      lastY = event.clientY;
+      view.x -= dx;
+      view.y -= dy;
+      clamp();
+      apply();
+    });
+
+    function endPan() {
+      panning = false;
+      previewWrap.classList.remove('is-panning');
+    }
+
+    previewWrap.addEventListener('pointerup', endPan);
+    previewWrap.addEventListener('pointercancel', endPan);
+    previewWrap.addEventListener('pointerleave', endPan);
+
+    previewWrap.addEventListener('wheel', function (event) {
+      if (!event.ctrlKey && !event.metaKey) return;
+      event.preventDefault();
+      zoom(event.deltaY > 0 ? 1.18 : 0.85);
+    }, { passive: false });
+
+    previewWrap.addEventListener('keydown', function (event) {
+      if (event.key === '+' || event.key === '=') { zoom(0.8); event.preventDefault(); }
+      else if (event.key === '-') { zoom(1.25); event.preventDefault(); }
+      else if (event.key === '0') { previewView.fit(); event.preventDefault(); }
+      else if (event.key.indexOf('Arrow') === 0) {
+        var step = view.w * 0.08;
+        if (event.key === 'ArrowLeft') view.x += step;
+        else if (event.key === 'ArrowRight') view.x -= step;
+        else if (event.key === 'ArrowUp') view.y += step;
+        else if (event.key === 'ArrowDown') view.y -= step;
+        clamp();
+        apply();
+        event.preventDefault();
+      }
+    });
+
+    document.querySelectorAll('[data-preview-action]').forEach(function (button) {
+      button.onclick = function () {
+        var action = button.getAttribute('data-preview-action');
+        if (action === 'in') zoom(0.8);
+        else if (action === 'out') zoom(1.25);
+        else previewView.fit();
+      };
+    });
+  }
+
+  function runConversion() {
+    if (!source.value.trim()) {
+      setStatus('Paste a graph dump first.', 'error');
+      return;
+    }
+
+    setStatus('Converting…');
+    try {
+      var result = convert(source.value, {
+        title: titleInput.value.trim() || 'Graph',
+        includeComments: optComments.checked,
+        keepKnots: optKnots.checked,
+        showDefaults: optDefaults.checked,
+        keepUnconnected: optUnconnected.checked
+      });
+
+      currentResult = result;
+      currentGraph = result.graph;
+      renderStats(result);
+      renderWarnings(result.warnings);
+      updatePreview(result.graph);
+      updateOutput();
+      setStatus('Converted ' + result.stats.nodes + ' nodes and ' + result.stats.wires + ' wires (' + ({ material: 'material graph', blueprint: 'blueprint graph', shadergraph: 'Shader Graph', mixed: 'mixed graph' }[result.stats.graphType] || 'graph') + ').', 'ok');
+    } catch (error) {
+      currentResult = null;
+      currentGraph = null;
+      stats.innerHTML = '<span class="stat"><b>0</b>Nodes</span><span class="stat"><b>0</b>Wires</span><span class="stat"><b>0</b>Comments</span>';
+      warnings.innerHTML = '';
+      previewWrap.innerHTML = '<div style="display:grid;place-items:center;height:100%;color:#5f6a7c;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:20px;text-align:center;">' + escapeHtml(error.message) + '</div>';
+      output.value = '';
+      setStatus(error.message, 'error');
+    }
+  }
+
+  convertBtn.addEventListener('click', runConversion);
+
+  optMedia.addEventListener('change', updateOutput);
+
+  document.querySelectorAll('#optComments, #optKnots, #optDefaults, #optUnconnected').forEach(function (input) {
+    input.addEventListener('change', function () {
+      if (currentGraph) runConversion();
+    });
+  });
+
+  clearBtn.addEventListener('click', function () {
+    source.value = '';
+    currentResult = null;
+    currentGraph = null;
+    output.value = '';
+    warnings.innerHTML = '';
+    stats.innerHTML = '<span class="stat"><b>0</b>Nodes</span><span class="stat"><b>0</b>Wires</span><span class="stat"><b>0</b>Comments</span>';
+    previewWrap.innerHTML = '<div style="display:grid;place-items:center;height:100%;color:#5f6a7c;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;">Paste a graph and press Convert</div>';
+    setStatus('');
+    source.focus();
+  });
+
+  fileBtn.addEventListener('click', function () {
+    fileInput.click();
+  });
+
+  fileInput.addEventListener('change', function () {
+    var file = fileInput.files && fileInput.files[0];
+    if (!file) return;
+
+    var reader = new FileReader();
+    reader.onload = function () {
+      source.value = String(reader.result || '');
+      if (!captionInput.value.trim()) {
+        captionInput.value = file.name.replace(/\.(copy|txt|t3d)$/i, '') + ' — material graph.';
+      }
+      runConversion();
+    };
+    reader.onerror = function () {
+      setStatus('Could not read that file.', 'error');
+    };
+    reader.readAsText(file);
+    fileInput.value = '';
+  });
+
+  copyBtn.addEventListener('click', function () {
+    if (!output.value) { setStatus('Nothing to copy yet.', 'error'); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(output.value).then(function () {
+        setStatus('Copied the generated media object.', 'ok');
+      }, function () {
+        output.select();
+        document.execCommand('copy');
+        setStatus('Copied the generated media object.', 'ok');
+      });
+    } else {
+      output.select();
+      document.execCommand('copy');
+      setStatus('Copied the generated media object.', 'ok');
+    }
+  });
+
+  downloadBtn.addEventListener('click', function () {
+    if (!output.value || !currentGraph) { setStatus('Nothing to download yet.', 'error'); return; }
+    var blob = new Blob([output.value], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = slugify(currentGraph.title, 'material-graph') + '.json';
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+  });
+
+  var SAMPLE = [
+    'Begin Object Class=/Script/UnrealEd.MaterialGraphNode_Comment Name="MaterialGraphNode_Comment_0"',
+    '   NodeComment="Cel Shading\\nBase colour x Fresnel, opacity from a scalar parameter"',
+    '   NodePosX=200',
+    '   NodePosY=40',
+    '   NodeWidth=980',
+    '   NodeHeight=720',
+    'End Object',
+    'Begin Object Class=/Script/UnrealEd.MaterialGraphNode Name="MaterialGraphNode_Root_0"',
+    '   Begin Object Class=/Script/UnrealEd.MaterialGraphNode_Pin Name="MaterialGraphNode_Pin_0"',
+    '      PinName="Base Color"',
+    '      LinkedTo=(MaterialGraphNode_3 1A2B3C4D5E6F7A8B,)',
+    '      PinType=(PinCategory="materialinput")',
+    '   End Object',
+    '   Begin Object Class=/Script/UnrealEd.MaterialGraphNode_Pin Name="MaterialGraphNode_Pin_1"',
+    '      PinName="Opacity"',
+    '      LinkedTo=(MaterialGraphNode_4 8B7A6C5D4E3F2A1B,)',
+    '      PinType=(PinCategory="materialinput")',
+    '   End Object',
+    '   MaterialExpressionEditorX=940',
+    '   MaterialExpressionEditorY=260',
+    'End Object',
+    'Begin Object Class=/Script/UnrealEd.MaterialGraphNode Name="MaterialGraphNode_3"',
+    '   Begin Object Class=/Script/UnrealEd.MaterialGraphNode_Pin Name="MaterialGraphNode_Pin_0"',
+    '      PinName="A"',
+    '      LinkedTo=(MaterialGraphNode_1 0D9273C09D7A9C5C,)',
+    '   End Object',
+    '   Begin Object Class=/Script/UnrealEd.MaterialGraphNode_Pin Name="MaterialGraphNode_Pin_1"',
+    '      PinName="B"',
+    '      LinkedTo=(MaterialGraphNode_2 55AA66BB77CC88DD,)',
+    '   End Object',
+    '   Begin Object Class=/Script/Engine.MaterialExpressionMultiply Name="MaterialExpressionMultiply_0"',
+    '      MaterialExpressionEditorX=620',
+    '      MaterialExpressionEditorY=230',
+    '   End Object',
+    'End Object',
+    'Begin Object Class=/Script/UnrealEd.MaterialGraphNode Name="MaterialGraphNode_1"',
+    '   Begin Object Class=/Script/Engine.MaterialExpressionConstant3Vector Name="MaterialExpressionConstant3Vector_0"',
+    '      MaterialExpressionEditorX=290',
+    '      MaterialExpressionEditorY=140',
+    '      Constant=(R=0.32,G=0.08,B=0.5,A=1)',
+    '   End Object',
+    'End Object',
+    'Begin Object Class=/Script/UnrealEd.MaterialGraphNode Name="MaterialGraphNode_2"',
+    '   Begin Object Class=/Script/Engine.MaterialExpressionFresnel Name="MaterialExpressionFresnel_0"',
+    '      MaterialExpressionEditorX=300',
+    '      MaterialExpressionEditorY=330',
+    '      Exponent=4',
+    '   End Object',
+    'End Object',
+    'Begin Object Class=/Script/UnrealEd.MaterialGraphNode Name="MaterialGraphNode_4"',
+    '   Begin Object Class=/Script/Engine.MaterialExpressionScalarParameter Name="MaterialExpressionScalarParameter_0"',
+    '      MaterialExpressionEditorX=320',
+    '      MaterialExpressionEditorY=560',
+    '      ParameterName="Opacity"',
+    '      DefaultValue=1',
+    '   End Object',
+    'End Object',
+    'Begin Object Class=/Script/UnrealEd.MaterialGraphNode_Knot Name="MaterialGraphNode_Knot_0"',
+    '   Begin Object Class=/Script/UnrealEd.MaterialGraphNode_Pin Name="MaterialGraphNode_Pin_0"',
+    '      PinName="Input"',
+    '      LinkedTo=(MaterialGraphNode_2 99AA88BB77CC66DD,)',
+    '   End Object',
+    '   MaterialExpressionEditorX=500',
+    '   MaterialExpressionEditorY=390',
+    'End Object'
+  ].join('\n');
+
+  var BP_SAMPLE = "Begin Object Class=/Script/BlueprintGraph.K2Node_Event Name=\"K2Node_Event_0\" ExportPath=\"/Script/BlueprintGraph.K2Node_Event'/Game/BP_Test.BP_Test:EventGraph.K2Node_Event_0'\"\n   EventReference=(MemberParent=\"/Script/CoreUObject.Class'/Script/Engine.Actor'\",MemberName=\"ReceiveBeginPlay\")\n   bOverrideFunction=True\n   NodePosX=0\n   NodePosY=0\n   CustomProperties Pin (PinId=386E74B8774D6BD3B5EAEA9C1B8D54D5,PinName=\"OutputDelegate\",Direction=\"EGPD_Output\",PinType.PinCategory=\"delegate\",PinType.PinSubCategory=\"\",PinType.PinSubCategoryObject=None,bHidden=False,bAdvancedView=False,)\n   CustomProperties Pin (PinId=5EB2457E8B5E1E2EF4DB0D64D051B254,PinName=\"then\",Direction=\"EGPD_Output\",PinType.PinCategory=\"exec\",PinType.PinSubCategory=\"\",PinType.PinSubCategoryObject=None,LinkedTo=(K2Node_IfThenElse_0 90C638E4C52C03E7EF6F0E54BBD28777,),bHidden=False,bAdvancedView=False,)\nEnd Object\nBegin Object Class=/Script/BlueprintGraph.K2Node_IfThenElse Name=\"K2Node_IfThenElse_0\" ExportPath=\"/Script/BlueprintGraph.K2Node_IfThenElse'/Game/BP_Test.BP_Test:EventGraph.K2Node_IfThenElse_0'\"\n   NodePosX=260\n   NodePosY=0\n   CustomProperties Pin (PinId=90C638E4C52C03E7EF6F0E54BBD28777,PinName=\"execute\",PinType.PinCategory=\"exec\",PinType.PinSubCategory=\"\",PinType.PinSubCategoryObject=None,LinkedTo=(K2Node_Event_0 5EB2457E8B5E1E2EF4DB0D64D051B254,),bHidden=False,bAdvancedView=False,)\n   CustomProperties Pin (PinId=05D17D5A3E20B484B8A3F3CB4D2BBB4E,PinName=\"Condition\",PinType.PinCategory=\"bool\",PinType.PinSubCategory=\"\",PinType.PinSubCategoryObject=None,DefaultValue=\"false\",LinkedTo=(K2Node_VariableGet_0 CD3AF1A76BA630FB8BAE8890509ED356,),bHidden=False,bAdvancedView=False,)\n   CustomProperties Pin (PinId=4EC3B56F0B3D90989F23A92123FC4517,PinName=\"then\",PinFriendlyName=NSLOCTEXT(\"K2Node\", \"k\", \"true\"),Direction=\"EGPD_Output\",PinType.PinCategory=\"exec\",PinType.PinSubCategory=\"\",PinType.PinSubCategoryObject=None,LinkedTo=(K2Node_CallFunction_0 273FF41640FED79920C5F9816132A526,),bHidden=False,bAdvancedView=False,)\n   CustomProperties Pin (PinId=AFE3C8AF733957C8BA147832E2C5FD91,PinName=\"else\",PinFriendlyName=NSLOCTEXT(\"K2Node\", \"k\", \"false\"),Direction=\"EGPD_Output\",PinType.PinCategory=\"exec\",PinType.PinSubCategory=\"\",PinType.PinSubCategoryObject=None,LinkedTo=(K2Node_Knot_0 4FF00A8715163C81977078524300FED8,),bHidden=False,bAdvancedView=False,)\nEnd Object\nBegin Object Class=/Script/BlueprintGraph.K2Node_VariableGet Name=\"K2Node_VariableGet_0\" ExportPath=\"/Script/BlueprintGraph.K2Node_VariableGet'/Game/BP_Test.BP_Test:EventGraph.K2Node_VariableGet_0'\"\n   VariableReference=(MemberName=\"bIsLocked\",bSelfContext=True)\n   NodePosX=40\n   NodePosY=150\n   CustomProperties Pin (PinId=CD3AF1A76BA630FB8BAE8890509ED356,PinName=\"bIsLocked\",Direction=\"EGPD_Output\",PinType.PinCategory=\"bool\",PinType.PinSubCategory=\"\",PinType.PinSubCategoryObject=None,LinkedTo=(K2Node_IfThenElse_0 05D17D5A3E20B484B8A3F3CB4D2BBB4E,),bHidden=False,bAdvancedView=False,)\n   CustomProperties Pin (PinId=257D18375B31E9BC8C3F91777C404B9A,PinName=\"self\",PinType.PinCategory=\"object\",PinType.PinSubCategory=\"\",PinType.PinSubCategoryObject=/Script/CoreUObject.Class'/Script/Engine.Actor',bHidden=True,bAdvancedView=False,)\nEnd Object\nBegin Object Class=/Script/BlueprintGraph.K2Node_CallFunction Name=\"K2Node_CallFunction_0\" ExportPath=\"/Script/BlueprintGraph.K2Node_CallFunction'/Game/BP_Test.BP_Test:EventGraph.K2Node_CallFunction_0'\"\n   FunctionReference=(MemberParent=\"/Script/CoreUObject.Class'/Script/Engine.KismetSystemLibrary'\",MemberName=\"PrintString\")\n   NodePosX=560\n   NodePosY=-60\n   CustomProperties Pin (PinId=273FF41640FED79920C5F9816132A526,PinName=\"execute\",PinType.PinCategory=\"exec\",PinType.PinSubCategory=\"\",PinType.PinSubCategoryObject=None,LinkedTo=(K2Node_IfThenElse_0 4EC3B56F0B3D90989F23A92123FC4517,),bHidden=False,bAdvancedView=False,)\n   CustomProperties Pin (PinId=58D2122E2C1E4DA92A4270FA779F5322,PinName=\"then\",Direction=\"EGPD_Output\",PinType.PinCategory=\"exec\",PinType.PinSubCategory=\"\",PinType.PinSubCategoryObject=None,bHidden=False,bAdvancedView=False,)\n   CustomProperties Pin (PinId=2D1EFA16FE6D6834C13BDEEDD86BAC66,PinName=\"self\",PinType.PinCategory=\"object\",PinType.PinSubCategory=\"\",PinType.PinSubCategoryObject=None,bHidden=True,bAdvancedView=False,)\n   CustomProperties Pin (PinId=7D23C80E5A84730D55FEECC409C837C7,PinName=\"WorldContextObject\",PinType.PinCategory=\"object\",PinType.PinSubCategory=\"\",PinType.PinSubCategoryObject=None,bHidden=True,bAdvancedView=False,)\n   CustomProperties Pin (PinId=4AA9D110383826C07463687EBA62B3FD,PinName=\"InString\",PinType.PinCategory=\"string\",PinType.PinSubCategory=\"\",PinType.PinSubCategoryObject=None,DefaultValue=\"Door is locked\",bHidden=False,bAdvancedView=False,)\n   CustomProperties Pin (PinId=74F2C1D71C617640904ABDF9F1A2CE28,PinName=\"bPrintToScreen\",PinType.PinCategory=\"bool\",PinType.PinSubCategory=\"\",PinType.PinSubCategoryObject=None,DefaultValue=\"true\",bHidden=False,bAdvancedView=False,)\n   CustomProperties Pin (PinId=ABE2ED0AB7D950B141D5DC56DE1D8F73,PinName=\"bPrintToLog\",PinType.PinCategory=\"bool\",PinType.PinSubCategory=\"\",PinType.PinSubCategoryObject=None,DefaultValue=\"true\",bHidden=False,bAdvancedView=True,)\n   CustomProperties Pin (PinId=E88EEFD14FE78CA8B69E4615E63BF74A,PinName=\"TextColor\",PinType.PinCategory=\"struct\",PinType.PinSubCategory=\"\",PinType.PinSubCategoryObject=/Script/CoreUObject.ScriptStruct'/Script/CoreUObject.LinearColor',DefaultValue=\"(R=0.0,G=0.66,B=1.0,A=1.0)\",bHidden=False,bAdvancedView=True,)\n   CustomProperties Pin (PinId=A11E269720F84DE8352C096D125F6793,PinName=\"Duration\",PinType.PinCategory=\"real\",PinType.PinSubCategory=\"float\",PinType.PinSubCategoryObject=None,DefaultValue=\"2.000000\",bHidden=False,bAdvancedView=False,)\nEnd Object\nBegin Object Class=/Script/BlueprintGraph.K2Node_Knot Name=\"K2Node_Knot_0\" ExportPath=\"/Script/BlueprintGraph.K2Node_Knot'/Game/BP_Test.BP_Test:EventGraph.K2Node_Knot_0'\"\n   NodePosX=520\n   NodePosY=220\n   CustomProperties Pin (PinId=4FF00A8715163C81977078524300FED8,PinName=\"InputPin\",PinType.PinCategory=\"exec\",PinType.PinSubCategory=\"\",PinType.PinSubCategoryObject=None,LinkedTo=(K2Node_IfThenElse_0 AFE3C8AF733957C8BA147832E2C5FD91,),bHidden=False,bAdvancedView=False,)\n   CustomProperties Pin (PinId=2DD33C2A6522957AE4098BC4553E1F00,PinName=\"OutputPin\",Direction=\"EGPD_Output\",PinType.PinCategory=\"exec\",PinType.PinSubCategory=\"\",PinType.PinSubCategoryObject=None,LinkedTo=(K2Node_CallFunction_2 269AD7C217E91D6F95A2D0F8F94E3628,),bHidden=False,bAdvancedView=False,)\nEnd Object\nBegin Object Class=/Script/BlueprintGraph.K2Node_CommutativeAssociativeBinaryOperator Name=\"K2Node_CommutativeAssociativeBinaryOperator_0\" ExportPath=\"/Script/BlueprintGraph.K2Node_CommutativeAssociativeBinaryOperator'/Game/BP_Test.BP_Test:EventGraph.K2Node_CommutativeAssociativeBinaryOperator_0'\"\n   FunctionReference=(MemberParent=\"/Script/CoreUObject.Class'/Script/Engine.KismetMathLibrary'\",MemberName=\"Add_IntInt\")\n   NodePosX=300\n   NodePosY=330\n   CustomProperties Pin (PinId=BFFF58CC205D8EBFAE5787C050F5713A,PinName=\"A\",PinType.PinCategory=\"int\",PinType.PinSubCategory=\"\",PinType.PinSubCategoryObject=None,DefaultValue=\"0\",bHidden=False,bAdvancedView=False,)\n   CustomProperties Pin (PinId=596A920846979D73A03DA8373DD86BFA,PinName=\"B\",PinType.PinCategory=\"int\",PinType.PinSubCategory=\"\",PinType.PinSubCategoryObject=None,DefaultValue=\"1\",bHidden=False,bAdvancedView=False,)\n   CustomProperties Pin (PinId=D27FE6D317313AF6398BA6336295BB7C,PinName=\"ReturnValue\",Direction=\"EGPD_Output\",PinType.PinCategory=\"int\",PinType.PinSubCategory=\"\",PinType.PinSubCategoryObject=None,LinkedTo=(K2Node_CallFunction_1 618790073A3A699C6A89211D7B12E3D0,),bHidden=False,bAdvancedView=False,)\nEnd Object\nBegin Object Class=/Script/BlueprintGraph.K2Node_CallFunction Name=\"K2Node_CallFunction_1\" ExportPath=\"/Script/BlueprintGraph.K2Node_CallFunction'/Game/BP_Test.BP_Test:EventGraph.K2Node_CallFunction_1'\"\n   FunctionReference=(MemberParent=\"/Script/CoreUObject.Class'/Script/Engine.KismetStringLibrary'\",MemberName=\"Conv_IntToString\")\n   bIsPureFunc=True\n   NodePosX=560\n   NodePosY=330\n   CustomProperties Pin (PinId=618790073A3A699C6A89211D7B12E3D0,PinName=\"InInt\",PinType.PinCategory=\"int\",PinType.PinSubCategory=\"\",PinType.PinSubCategoryObject=None,DefaultValue=\"0\",LinkedTo=(K2Node_CommutativeAssociativeBinaryOperator_0 D27FE6D317313AF6398BA6336295BB7C,),bHidden=False,bAdvancedView=False,)\n   CustomProperties Pin (PinId=1A2941CEE4B57837F88221A822E9F421,PinName=\"ReturnValue\",Direction=\"EGPD_Output\",PinType.PinCategory=\"string\",PinType.PinSubCategory=\"\",PinType.PinSubCategoryObject=None,LinkedTo=(K2Node_CallFunction_2 E375CF784678D7B7A2062923F691B286,),bHidden=False,bAdvancedView=False,)\nEnd Object\nBegin Object Class=/Script/BlueprintGraph.K2Node_CallFunction Name=\"K2Node_CallFunction_2\" ExportPath=\"/Script/BlueprintGraph.K2Node_CallFunction'/Game/BP_Test.BP_Test:EventGraph.K2Node_CallFunction_2'\"\n   FunctionReference=(MemberParent=\"/Script/CoreUObject.Class'/Script/Engine.KismetSystemLibrary'\",MemberName=\"PrintString\")\n   NodePosX=860\n   NodePosY=220\n   CustomProperties Pin (PinId=269AD7C217E91D6F95A2D0F8F94E3628,PinName=\"execute\",PinType.PinCategory=\"exec\",PinType.PinSubCategory=\"\",PinType.PinSubCategoryObject=None,LinkedTo=(K2Node_Knot_0 2DD33C2A6522957AE4098BC4553E1F00,),bHidden=False,bAdvancedView=False,)\n   CustomProperties Pin (PinId=E71F13C70647E1D640E5B99ADF587D42,PinName=\"then\",Direction=\"EGPD_Output\",PinType.PinCategory=\"exec\",PinType.PinSubCategory=\"\",PinType.PinSubCategoryObject=None,bHidden=False,bAdvancedView=False,)\n   CustomProperties Pin (PinId=E375CF784678D7B7A2062923F691B286,PinName=\"InString\",PinType.PinCategory=\"string\",PinType.PinSubCategory=\"\",PinType.PinSubCategoryObject=None,DefaultValue=\"Hello\",LinkedTo=(K2Node_CallFunction_1 1A2941CEE4B57837F88221A822E9F421,),bHidden=False,bAdvancedView=False,)\n   CustomProperties Pin (PinId=C87FE63B65A12F52F9BBFD5457E07697,PinName=\"bPrintToScreen\",PinType.PinCategory=\"bool\",PinType.PinSubCategory=\"\",PinType.PinSubCategoryObject=None,DefaultValue=\"true\",bHidden=False,bAdvancedView=False,)\n   CustomProperties Pin (PinId=F440326B11F755E21DBDFF52D3602458,PinName=\"Duration\",PinType.PinCategory=\"real\",PinType.PinSubCategory=\"float\",PinType.PinSubCategoryObject=None,DefaultValue=\"2.000000\",bHidden=False,bAdvancedView=False,)\nEnd Object\nBegin Object Class=/Script/BlueprintGraph.K2Node_CustomEvent Name=\"K2Node_CustomEvent_0\" ExportPath=\"/Script/BlueprintGraph.K2Node_CustomEvent'/Game/BP_Test.BP_Test:EventGraph.K2Node_CustomEvent_0'\"\n   CustomFunctionName=\"OpenDoor\"\n   NodePosX=0\n   NodePosY=520\n   CustomProperties Pin (PinId=F35BBCF34131099FFA38EF85C9380597,PinName=\"OutputDelegate\",Direction=\"EGPD_Output\",PinType.PinCategory=\"delegate\",PinType.PinSubCategory=\"\",PinType.PinSubCategoryObject=None,bHidden=False,bAdvancedView=False,)\n   CustomProperties Pin (PinId=9F7CE4FF8A4C56E4ACFF44870D3DBCA8,PinName=\"then\",Direction=\"EGPD_Output\",PinType.PinCategory=\"exec\",PinType.PinSubCategory=\"\",PinType.PinSubCategoryObject=None,LinkedTo=(K2Node_CallFunction_3 A0716CB043A2E67538CC6E37D78787E9,),bHidden=False,bAdvancedView=False,)\n   CustomProperties Pin (PinId=786F3E685A841432C664D256213C54B0,PinName=\"Alpha\",Direction=\"EGPD_Output\",PinType.PinCategory=\"real\",PinType.PinSubCategory=\"float\",PinType.PinSubCategoryObject=None,bHidden=False,bAdvancedView=False,)\nEnd Object\nBegin Object Class=/Script/BlueprintGraph.K2Node_CallFunction Name=\"K2Node_CallFunction_3\" ExportPath=\"/Script/BlueprintGraph.K2Node_CallFunction'/Game/BP_Test.BP_Test:EventGraph.K2Node_CallFunction_3'\"\n   FunctionReference=(MemberParent=\"/Script/CoreUObject.Class'/Script/Engine.Actor'\",MemberName=\"K2_SetActorLocation\")\n   NodePosX=300\n   NodePosY=520\n   CustomProperties Pin (PinId=A0716CB043A2E67538CC6E37D78787E9,PinName=\"execute\",PinType.PinCategory=\"exec\",PinType.PinSubCategory=\"\",PinType.PinSubCategoryObject=None,LinkedTo=(K2Node_CustomEvent_0 9F7CE4FF8A4C56E4ACFF44870D3DBCA8,),bHidden=False,bAdvancedView=False,)\n   CustomProperties Pin (PinId=68E1B0F87A4B58B089B2E3D02B577BE0,PinName=\"then\",Direction=\"EGPD_Output\",PinType.PinCategory=\"exec\",PinType.PinSubCategory=\"\",PinType.PinSubCategoryObject=None,bHidden=False,bAdvancedView=False,)\n   CustomProperties Pin (PinId=87F5C94DC1C55EB2C0992897365DA44C,PinName=\"self\",PinFriendlyName=NSLOCTEXT(\"K2Node\", \"k\", \"Target\"),PinType.PinCategory=\"object\",PinType.PinSubCategory=\"\",PinType.PinSubCategoryObject=None,bHidden=False,bAdvancedView=False,)\n   CustomProperties Pin (PinId=755C150BE3DC865DDF1AC54E2298E84F,PinName=\"NewLocation\",PinType.PinCategory=\"struct\",PinType.PinSubCategory=\"\",PinType.PinSubCategoryObject=/Script/CoreUObject.ScriptStruct'/Script/CoreUObject.Vector',DefaultValue=\"0, 0, 0\",bHidden=False,bAdvancedView=False,)\n   CustomProperties Pin (PinId=4E2B13DF5E6403468550E0E43D76EC88,PinName=\"bSweep\",PinType.PinCategory=\"bool\",PinType.PinSubCategory=\"\",PinType.PinSubCategoryObject=None,DefaultValue=\"false\",bHidden=False,bAdvancedView=True,)\n   CustomProperties Pin (PinId=DBE5FEEFEA65262C70CD5729453E2305,PinName=\"ReturnValue\",Direction=\"EGPD_Output\",PinType.PinCategory=\"bool\",PinType.PinSubCategory=\"\",PinType.PinSubCategoryObject=None,bHidden=False,bAdvancedView=True,)\nEnd Object\nBegin Object Class=/Script/UnrealEd.EdGraphNode_Comment Name=\"EdGraphNode_Comment_0\" ExportPath=\"/Script/UnrealEd.EdGraphNode_Comment'/Game/BP_Test.BP_Test:EventGraph.EdGraphNode_Comment_0'\"\n   NodeWidth=1100\n   NodeHeight=600\n   NodeComment=\"Door logic\"\n   CommentColor=(R=0.2,G=0.4,B=0.9,A=1.0)\n   NodePosX=-40\n   NodePosY=-100\nEnd Object";
+
+  var SG_SAMPLE = "{\"m_SGVersion\":3,\"m_Type\":\"UnityEditor.ShaderGraph.CopyPasteGraph\",\"m_ObjectId\":\"568d8e07bbe5575518d5005e559743c3\",\"m_Edges\":[{\"m_OutputSlot\":{\"m_Node\":{\"m_Id\":\"c82561ec215a6e31807ceedf3b3bd25e\"},\"m_SlotId\":0},\"m_InputSlot\":{\"m_Node\":{\"m_Id\":\"a6bbc91ae73dd21c0533f735470a9cd0\"},\"m_SlotId\":1}},{\"m_OutputSlot\":{\"m_Node\":{\"m_Id\":\"a6bbc91ae73dd21c0533f735470a9cd0\"},\"m_SlotId\":0},\"m_InputSlot\":{\"m_Node\":{\"m_Id\":\"ed23e9d533a3992b2bfeef6f8601a945\"},\"m_SlotId\":0}},{\"m_OutputSlot\":{\"m_Node\":{\"m_Id\":\"4443aee183b279f76a95c13c7f5bca0d\"},\"m_SlotId\":0},\"m_InputSlot\":{\"m_Node\":{\"m_Id\":\"ed23e9d533a3992b2bfeef6f8601a945\"},\"m_SlotId\":1}},{\"m_OutputSlot\":{\"m_Node\":{\"m_Id\":\"ed23e9d533a3992b2bfeef6f8601a945\"},\"m_SlotId\":2},\"m_InputSlot\":{\"m_Node\":{\"m_Id\":\"8eb6d8747175919f27472673a32b3eca\"},\"m_SlotId\":0}},{\"m_OutputSlot\":{\"m_Node\":{\"m_Id\":\"8eb6d8747175919f27472673a32b3eca\"},\"m_SlotId\":1},\"m_InputSlot\":{\"m_Node\":{\"m_Id\":\"c364e7cd25ef8288236d31f1ed69a94a\"},\"m_SlotId\":0}},{\"m_OutputSlot\":{\"m_Node\":{\"m_Id\":\"b555773768bc1a672947d7f41f9c247f\"},\"m_SlotId\":0},\"m_InputSlot\":{\"m_Node\":{\"m_Id\":\"c364e7cd25ef8288236d31f1ed69a94a\"},\"m_SlotId\":1}},{\"m_OutputSlot\":{\"m_Node\":{\"m_Id\":\"c364e7cd25ef8288236d31f1ed69a94a\"},\"m_SlotId\":2},\"m_InputSlot\":{\"m_Node\":{\"m_Id\":\"5849253c0c07f8894c9ff2e5b69e834a\"},\"m_SlotId\":0}},{\"m_OutputSlot\":{\"m_Node\":{\"m_Id\":\"5849253c0c07f8894c9ff2e5b69e834a\"},\"m_SlotId\":1},\"m_InputSlot\":{\"m_Node\":{\"m_Id\":\"06e7223b88d7d4640370627fd53901dc\"},\"m_SlotId\":2}}],\"m_Nodes\":[{\"m_Id\":\"c82561ec215a6e31807ceedf3b3bd25e\"},{\"m_Id\":\"a6bbc91ae73dd21c0533f735470a9cd0\"},{\"m_Id\":\"4443aee183b279f76a95c13c7f5bca0d\"},{\"m_Id\":\"ed23e9d533a3992b2bfeef6f8601a945\"},{\"m_Id\":\"8eb6d8747175919f27472673a32b3eca\"},{\"m_Id\":\"b555773768bc1a672947d7f41f9c247f\"},{\"m_Id\":\"c364e7cd25ef8288236d31f1ed69a94a\"},{\"m_Id\":\"5849253c0c07f8894c9ff2e5b69e834a\"},{\"m_Id\":\"06e7223b88d7d4640370627fd53901dc\"}],\"m_Groups\":[{\"m_Id\":\"aae3c71672121c2397f9f81ff2eb7659\"}],\"m_StickyNotes\":[{\"m_Id\":\"aad653ca3ee669635f2938b73098b6d7\"}],\"m_Inputs\":[{\"m_Id\":\"da1183894343ddbf673aeb813e1fa192\"},{\"m_Id\":\"b03bf050c683f5e4c7a221ff3aa91d14\"},{\"m_Id\":\"86dcf7b1bc7155aab74469c3021e92b9\"}],\"m_MetaProperties\":[],\"m_MetaKeywords\":[],\"m_MetaKeywordsEnumDefault\":[]}\n\n{\"m_SGVersion\":0,\"m_Type\":\"UnityEditor.ShaderGraph.FresnelNode\",\"m_ObjectId\":\"06e7223b88d7d4640370627fd53901dc\",\"m_Group\":{\"m_Id\":\"\"},\"m_Name\":\"Fresnel Effect\",\"m_NodeVersion\":0,\"m_DrawState\":{\"m_Expanded\":true,\"m_Position\":{\"serializedVersion\":\"2\",\"x\":400,\"y\":0,\"width\":208,\"height\":302}},\"m_Slots\":[{\"m_Id\":\"6d90be18d996a751b8dab27cb5605a43\"},{\"m_Id\":\"396531296b816fcff564de5e10de1162\"},{\"m_Id\":\"eba93c52e5d5772b2321e9abadf06fd9\"},{\"m_Id\":\"8f7f5f310e55d0bd69ab364051ae45e3\"}],\"synonyms\":[],\"m_Precision\":0,\"m_PreviewExpanded\":true}\n\n{\"m_SGVersion\":0,\"m_Type\":\"UnityEditor.ShaderGraph.OneMinusNode\",\"m_ObjectId\":\"5849253c0c07f8894c9ff2e5b69e834a\",\"m_Group\":{\"m_Id\":\"\"},\"m_Name\":\"One Minus\",\"m_NodeVersion\":0,\"m_DrawState\":{\"m_Expanded\":true,\"m_Position\":{\"serializedVersion\":\"2\",\"x\":160,\"y\":170,\"width\":208,\"height\":302}},\"m_Slots\":[{\"m_Id\":\"6c399fda003192c65eb80792a6630874\"},{\"m_Id\":\"2890f905f1a340e9f5212655700e8bee\"}],\"synonyms\":[],\"m_Precision\":0,\"m_PreviewExpanded\":true}\n\n{\"m_SGVersion\":0,\"m_Type\":\"UnityEditor.ShaderGraph.AddNode\",\"m_ObjectId\":\"c364e7cd25ef8288236d31f1ed69a94a\",\"m_Group\":{\"m_Id\":\"\"},\"m_Name\":\"Add\",\"m_NodeVersion\":0,\"m_DrawState\":{\"m_Expanded\":true,\"m_Position\":{\"serializedVersion\":\"2\",\"x\":160,\"y\":0,\"width\":208,\"height\":302}},\"m_Slots\":[{\"m_Id\":\"019b40f19516c2a6448901ecc4f1760b\"},{\"m_Id\":\"9b739790c5a303cda0d8669d40411c1c\"},{\"m_Id\":\"e28adc8d29fa625b746c7c2c942565af\"}],\"synonyms\":[],\"m_Precision\":0,\"m_PreviewExpanded\":true}\n\n{\"m_SGVersion\":0,\"m_Type\":\"UnityEditor.ShaderGraph.PropertyNode\",\"m_ObjectId\":\"b555773768bc1a672947d7f41f9c247f\",\"m_Group\":{\"m_Id\":\"\"},\"m_Name\":\"Property\",\"m_NodeVersion\":0,\"m_DrawState\":{\"m_Expanded\":true,\"m_Position\":{\"serializedVersion\":\"2\",\"x\":-60,\"y\":200,\"width\":208,\"height\":302}},\"m_Slots\":[{\"m_Id\":\"adeda575f8e5cede3bc17099756b3aab\"}],\"synonyms\":[],\"m_Precision\":0,\"m_PreviewExpanded\":true,\"m_Property\":{\"m_Id\":\"86dcf7b1bc7155aab74469c3021e92b9\"}}\n\n{\"m_SGVersion\":0,\"m_Type\":\"UnityEditor.ShaderGraph.RedirectNodeData\",\"m_ObjectId\":\"8eb6d8747175919f27472673a32b3eca\",\"m_Group\":{\"m_Id\":\"\"},\"m_Name\":\"Redirect Node\",\"m_NodeVersion\":0,\"m_DrawState\":{\"m_Expanded\":true,\"m_Position\":{\"serializedVersion\":\"2\",\"x\":-20,\"y\":-40,\"width\":208,\"height\":302}},\"m_Slots\":[{\"m_Id\":\"454c4219e87817f95c1486cf8ffcf0f2\"},{\"m_Id\":\"3d9abb08aad9b6cf9aba232cdff5095a\"}],\"synonyms\":[],\"m_Precision\":0,\"m_PreviewExpanded\":true}\n\n{\"m_SGVersion\":0,\"m_Type\":\"UnityEditor.ShaderGraph.MultiplyNode\",\"m_ObjectId\":\"ed23e9d533a3992b2bfeef6f8601a945\",\"m_Group\":{\"m_Id\":\"\"},\"m_Name\":\"Multiply\",\"m_NodeVersion\":0,\"m_DrawState\":{\"m_Expanded\":true,\"m_Position\":{\"serializedVersion\":\"2\",\"x\":-240,\"y\":-60,\"width\":208,\"height\":302}},\"m_Slots\":[{\"m_Id\":\"7a2451a4d49676d0a71c8fc200af9f6d\"},{\"m_Id\":\"88f5e5992d9c4e80c85f56fc7c12c964\"},{\"m_Id\":\"15e47a377fda6aa495714c7e80c983d3\"}],\"synonyms\":[],\"m_Precision\":0,\"m_PreviewExpanded\":true}\n\n{\"m_SGVersion\":0,\"m_Type\":\"UnityEditor.ShaderGraph.PropertyNode\",\"m_ObjectId\":\"4443aee183b279f76a95c13c7f5bca0d\",\"m_Group\":{\"m_Id\":\"aae3c71672121c2397f9f81ff2eb7659\"},\"m_Name\":\"Property\",\"m_NodeVersion\":0,\"m_DrawState\":{\"m_Expanded\":true,\"m_Position\":{\"serializedVersion\":\"2\",\"x\":-520,\"y\":150,\"width\":208,\"height\":302}},\"m_Slots\":[{\"m_Id\":\"ea36b46ff009b256f10719b6acfcefd6\"}],\"synonyms\":[],\"m_Precision\":0,\"m_PreviewExpanded\":true,\"m_Property\":{\"m_Id\":\"b03bf050c683f5e4c7a221ff3aa91d14\"}}\n\n{\"m_SGVersion\":0,\"m_Type\":\"UnityEditor.ShaderGraph.SampleTexture2DNode\",\"m_ObjectId\":\"a6bbc91ae73dd21c0533f735470a9cd0\",\"m_Group\":{\"m_Id\":\"aae3c71672121c2397f9f81ff2eb7659\"},\"m_Name\":\"Sample Texture 2D\",\"m_NodeVersion\":0,\"m_DrawState\":{\"m_Expanded\":true,\"m_Position\":{\"serializedVersion\":\"2\",\"x\":-520,\"y\":-170,\"width\":208,\"height\":302}},\"m_Slots\":[{\"m_Id\":\"7f07853b078aa8128d5f5fe6b92862f2\"},{\"m_Id\":\"c0de8bf8dd70716e82ec90353455ae02\"},{\"m_Id\":\"50777c45151abee471d4aabaec1c618b\"},{\"m_Id\":\"002c24de2901ea59aba368d66aaa5d30\"},{\"m_Id\":\"481a535f2c17451af1ee2e77c1e53b24\"},{\"m_Id\":\"13826e039253ede0820c72db0e8e07e3\"},{\"m_Id\":\"4cd227fe88144f006aae18d0acf9169a\"},{\"m_Id\":\"dd1f0077ed6fca3eb370a25a71093d35\"}],\"synonyms\":[],\"m_Precision\":0,\"m_PreviewExpanded\":true,\"m_TextureType\":0}\n\n{\"m_SGVersion\":0,\"m_Type\":\"UnityEditor.ShaderGraph.PropertyNode\",\"m_ObjectId\":\"c82561ec215a6e31807ceedf3b3bd25e\",\"m_Group\":{\"m_Id\":\"aae3c71672121c2397f9f81ff2eb7659\"},\"m_Name\":\"Property\",\"m_NodeVersion\":0,\"m_DrawState\":{\"m_Expanded\":true,\"m_Position\":{\"serializedVersion\":\"2\",\"x\":-740,\"y\":-150,\"width\":208,\"height\":302}},\"m_Slots\":[{\"m_Id\":\"b604cdebf58b26607674900e0ee66de2\"}],\"synonyms\":[],\"m_Precision\":0,\"m_PreviewExpanded\":true,\"m_Property\":{\"m_Id\":\"da1183894343ddbf673aeb813e1fa192\"}}\n\n{\"m_SGVersion\":1,\"m_Type\":\"UnityEditor.ShaderGraph.Internal.Texture2DShaderProperty\",\"m_ObjectId\":\"da1183894343ddbf673aeb813e1fa192\",\"m_Guid\":{\"m_GuidSerialized\":\"4fe6d697312e416f80b9854584e37d8f\"},\"m_Name\":\"Base Map\",\"m_DefaultRefNameVersion\":1,\"m_RefNameGeneratedByDisplayName\":\"Base Map\",\"m_DefaultReferenceName\":\"_Base_Map\",\"m_OverrideReferenceName\":\"\",\"m_Value\":{\"m_SerializedTexture\":\"{}\",\"m_Guid\":\"\"}}\n\n{\"m_SGVersion\":1,\"m_Type\":\"UnityEditor.ShaderGraph.Internal.ColorShaderProperty\",\"m_ObjectId\":\"b03bf050c683f5e4c7a221ff3aa91d14\",\"m_Guid\":{\"m_GuidSerialized\":\"a081c6adb2395ad5fb844c5f6c48c8c0\"},\"m_Name\":\"Tint\",\"m_DefaultRefNameVersion\":1,\"m_RefNameGeneratedByDisplayName\":\"Tint\",\"m_DefaultReferenceName\":\"_Tint\",\"m_OverrideReferenceName\":\"\",\"m_Value\":{\"r\":0.9,\"g\":0.35,\"b\":0.2,\"a\":1.0}}\n\n{\"m_SGVersion\":1,\"m_Type\":\"UnityEditor.ShaderGraph.Internal.Vector1ShaderProperty\",\"m_ObjectId\":\"86dcf7b1bc7155aab74469c3021e92b9\",\"m_Guid\":{\"m_GuidSerialized\":\"1b19b8f0058b4c831cb1b5698f603e7d\"},\"m_Name\":\"Smoothness\",\"m_DefaultRefNameVersion\":1,\"m_RefNameGeneratedByDisplayName\":\"Smoothness\",\"m_DefaultReferenceName\":\"_Smoothness\",\"m_OverrideReferenceName\":\"\",\"m_Value\":0.5}\n\n{\"m_SGVersion\":0,\"m_Type\":\"UnityEditor.ShaderGraph.Texture2DMaterialSlot\",\"m_ObjectId\":\"b604cdebf58b26607674900e0ee66de2\",\"m_Id\":0,\"m_DisplayName\":\"Base Map\",\"m_SlotType\":1,\"m_Hidden\":false,\"m_ShaderOutputName\":\"BaseMap\",\"m_StageCapability\":3}\n\n{\"m_SGVersion\":0,\"m_Type\":\"UnityEditor.ShaderGraph.Vector4MaterialSlot\",\"m_ObjectId\":\"7f07853b078aa8128d5f5fe6b92862f2\",\"m_Id\":0,\"m_DisplayName\":\"RGBA\",\"m_SlotType\":1,\"m_Hidden\":false,\"m_ShaderOutputName\":\"RGBA\",\"m_StageCapability\":3,\"m_Value\":{\"x\":0,\"y\":0,\"z\":0,\"w\":0},\"m_DefaultValue\":{\"x\":0,\"y\":0,\"z\":0,\"w\":0}}\n\n{\"m_SGVersion\":0,\"m_Type\":\"UnityEditor.ShaderGraph.Vector1MaterialSlot\",\"m_ObjectId\":\"c0de8bf8dd70716e82ec90353455ae02\",\"m_Id\":4,\"m_DisplayName\":\"R\",\"m_SlotType\":1,\"m_Hidden\":false,\"m_ShaderOutputName\":\"R\",\"m_StageCapability\":3,\"m_Value\":0.0,\"m_DefaultValue\":0.0}\n\n{\"m_SGVersion\":0,\"m_Type\":\"UnityEditor.ShaderGraph.Vector1MaterialSlot\",\"m_ObjectId\":\"50777c45151abee471d4aabaec1c618b\",\"m_Id\":5,\"m_DisplayName\":\"G\",\"m_SlotType\":1,\"m_Hidden\":false,\"m_ShaderOutputName\":\"G\",\"m_StageCapability\":3,\"m_Value\":0.0,\"m_DefaultValue\":0.0}\n\n{\"m_SGVersion\":0,\"m_Type\":\"UnityEditor.ShaderGraph.Vector1MaterialSlot\",\"m_ObjectId\":\"002c24de2901ea59aba368d66aaa5d30\",\"m_Id\":6,\"m_DisplayName\":\"B\",\"m_SlotType\":1,\"m_Hidden\":false,\"m_ShaderOutputName\":\"B\",\"m_StageCapability\":3,\"m_Value\":0.0,\"m_DefaultValue\":0.0}\n\n{\"m_SGVersion\":0,\"m_Type\":\"UnityEditor.ShaderGraph.Vector1MaterialSlot\",\"m_ObjectId\":\"481a535f2c17451af1ee2e77c1e53b24\",\"m_Id\":7,\"m_DisplayName\":\"A\",\"m_SlotType\":1,\"m_Hidden\":false,\"m_ShaderOutputName\":\"A\",\"m_StageCapability\":3,\"m_Value\":0.0,\"m_DefaultValue\":0.0}\n\n{\"m_SGVersion\":0,\"m_Type\":\"UnityEditor.ShaderGraph.Texture2DInputMaterialSlot\",\"m_ObjectId\":\"13826e039253ede0820c72db0e8e07e3\",\"m_Id\":1,\"m_DisplayName\":\"Texture\",\"m_SlotType\":0,\"m_Hidden\":false,\"m_ShaderOutputName\":\"Texture\",\"m_StageCapability\":3}\n\n{\"m_SGVersion\":0,\"m_Type\":\"UnityEditor.ShaderGraph.UVMaterialSlot\",\"m_ObjectId\":\"4cd227fe88144f006aae18d0acf9169a\",\"m_Id\":2,\"m_DisplayName\":\"UV\",\"m_SlotType\":0,\"m_Hidden\":false,\"m_ShaderOutputName\":\"UV\",\"m_StageCapability\":3}\n\n{\"m_SGVersion\":0,\"m_Type\":\"UnityEditor.ShaderGraph.SamplerStateMaterialSlot\",\"m_ObjectId\":\"dd1f0077ed6fca3eb370a25a71093d35\",\"m_Id\":3,\"m_DisplayName\":\"Sampler\",\"m_SlotType\":0,\"m_Hidden\":false,\"m_ShaderOutputName\":\"Sampler\",\"m_StageCapability\":3}\n\n{\"m_SGVersion\":0,\"m_Type\":\"UnityEditor.ShaderGraph.ColorRGBAMaterialSlot\",\"m_ObjectId\":\"ea36b46ff009b256f10719b6acfcefd6\",\"m_Id\":0,\"m_DisplayName\":\"Tint\",\"m_SlotType\":1,\"m_Hidden\":false,\"m_ShaderOutputName\":\"Tint\",\"m_StageCapability\":3,\"m_Value\":{\"r\":0,\"g\":0,\"b\":0,\"a\":1},\"m_DefaultValue\":{\"r\":0,\"g\":0,\"b\":0,\"a\":1}}\n\n{\"m_SGVersion\":0,\"m_Type\":\"UnityEditor.ShaderGraph.DynamicVectorMaterialSlot\",\"m_ObjectId\":\"7a2451a4d49676d0a71c8fc200af9f6d\",\"m_Id\":0,\"m_DisplayName\":\"A\",\"m_SlotType\":0,\"m_Hidden\":false,\"m_ShaderOutputName\":\"A\",\"m_StageCapability\":3,\"m_Value\":{\"x\":1.0,\"y\":1.0,\"z\":1.0,\"w\":1.0},\"m_DefaultValue\":{\"x\":1.0,\"y\":1.0,\"z\":1.0,\"w\":1.0}}\n\n{\"m_SGVersion\":0,\"m_Type\":\"UnityEditor.ShaderGraph.DynamicVectorMaterialSlot\",\"m_ObjectId\":\"88f5e5992d9c4e80c85f56fc7c12c964\",\"m_Id\":1,\"m_DisplayName\":\"B\",\"m_SlotType\":0,\"m_Hidden\":false,\"m_ShaderOutputName\":\"B\",\"m_StageCapability\":3,\"m_Value\":{\"x\":2.0,\"y\":2.0,\"z\":2.0,\"w\":2.0},\"m_DefaultValue\":{\"x\":2.0,\"y\":2.0,\"z\":2.0,\"w\":2.0}}\n\n{\"m_SGVersion\":0,\"m_Type\":\"UnityEditor.ShaderGraph.DynamicVectorMaterialSlot\",\"m_ObjectId\":\"15e47a377fda6aa495714c7e80c983d3\",\"m_Id\":2,\"m_DisplayName\":\"Out\",\"m_SlotType\":1,\"m_Hidden\":false,\"m_ShaderOutputName\":\"Out\",\"m_StageCapability\":3,\"m_Value\":{\"x\":0.0,\"y\":0.0,\"z\":0.0,\"w\":0.0},\"m_DefaultValue\":{\"x\":0.0,\"y\":0.0,\"z\":0.0,\"w\":0.0}}\n\n{\"m_SGVersion\":0,\"m_Type\":\"UnityEditor.ShaderGraph.DynamicVectorMaterialSlot\",\"m_ObjectId\":\"454c4219e87817f95c1486cf8ffcf0f2\",\"m_Id\":0,\"m_DisplayName\":\"\",\"m_SlotType\":0,\"m_Hidden\":false,\"m_ShaderOutputName\":\"\",\"m_StageCapability\":3,\"m_Value\":{\"x\":0,\"y\":0,\"z\":0,\"w\":0},\"m_DefaultValue\":{\"x\":0,\"y\":0,\"z\":0,\"w\":0}}\n\n{\"m_SGVersion\":0,\"m_Type\":\"UnityEditor.ShaderGraph.DynamicVectorMaterialSlot\",\"m_ObjectId\":\"3d9abb08aad9b6cf9aba232cdff5095a\",\"m_Id\":1,\"m_DisplayName\":\"\",\"m_SlotType\":1,\"m_Hidden\":false,\"m_ShaderOutputName\":\"\",\"m_StageCapability\":3,\"m_Value\":{\"x\":0,\"y\":0,\"z\":0,\"w\":0},\"m_DefaultValue\":{\"x\":0,\"y\":0,\"z\":0,\"w\":0}}\n\n{\"m_SGVersion\":0,\"m_Type\":\"UnityEditor.ShaderGraph.Vector1MaterialSlot\",\"m_ObjectId\":\"adeda575f8e5cede3bc17099756b3aab\",\"m_Id\":0,\"m_DisplayName\":\"Smoothness\",\"m_SlotType\":1,\"m_Hidden\":false,\"m_ShaderOutputName\":\"Smoothness\",\"m_StageCapability\":3,\"m_Value\":0.0,\"m_DefaultValue\":0.0}\n\n{\"m_SGVersion\":0,\"m_Type\":\"UnityEditor.ShaderGraph.DynamicVectorMaterialSlot\",\"m_ObjectId\":\"019b40f19516c2a6448901ecc4f1760b\",\"m_Id\":0,\"m_DisplayName\":\"A\",\"m_SlotType\":0,\"m_Hidden\":false,\"m_ShaderOutputName\":\"A\",\"m_StageCapability\":3,\"m_Value\":{\"x\":0,\"y\":0,\"z\":0,\"w\":0},\"m_DefaultValue\":{\"x\":0,\"y\":0,\"z\":0,\"w\":0}}\n\n{\"m_SGVersion\":0,\"m_Type\":\"UnityEditor.ShaderGraph.DynamicVectorMaterialSlot\",\"m_ObjectId\":\"9b739790c5a303cda0d8669d40411c1c\",\"m_Id\":1,\"m_DisplayName\":\"B\",\"m_SlotType\":0,\"m_Hidden\":false,\"m_ShaderOutputName\":\"B\",\"m_StageCapability\":3,\"m_Value\":{\"x\":0,\"y\":0,\"z\":0,\"w\":0},\"m_DefaultValue\":{\"x\":0,\"y\":0,\"z\":0,\"w\":0}}\n\n{\"m_SGVersion\":0,\"m_Type\":\"UnityEditor.ShaderGraph.DynamicVectorMaterialSlot\",\"m_ObjectId\":\"e28adc8d29fa625b746c7c2c942565af\",\"m_Id\":2,\"m_DisplayName\":\"Out\",\"m_SlotType\":1,\"m_Hidden\":false,\"m_ShaderOutputName\":\"Out\",\"m_StageCapability\":3,\"m_Value\":{\"x\":0,\"y\":0,\"z\":0,\"w\":0},\"m_DefaultValue\":{\"x\":0,\"y\":0,\"z\":0,\"w\":0}}\n\n{\"m_SGVersion\":0,\"m_Type\":\"UnityEditor.ShaderGraph.DynamicVectorMaterialSlot\",\"m_ObjectId\":\"6c399fda003192c65eb80792a6630874\",\"m_Id\":0,\"m_DisplayName\":\"In\",\"m_SlotType\":0,\"m_Hidden\":false,\"m_ShaderOutputName\":\"In\",\"m_StageCapability\":3,\"m_Value\":{\"x\":1,\"y\":1,\"z\":1,\"w\":1},\"m_DefaultValue\":{\"x\":1,\"y\":1,\"z\":1,\"w\":1}}\n\n{\"m_SGVersion\":0,\"m_Type\":\"UnityEditor.ShaderGraph.DynamicVectorMaterialSlot\",\"m_ObjectId\":\"2890f905f1a340e9f5212655700e8bee\",\"m_Id\":1,\"m_DisplayName\":\"Out\",\"m_SlotType\":1,\"m_Hidden\":false,\"m_ShaderOutputName\":\"Out\",\"m_StageCapability\":3,\"m_Value\":{\"x\":0,\"y\":0,\"z\":0,\"w\":0},\"m_DefaultValue\":{\"x\":0,\"y\":0,\"z\":0,\"w\":0}}\n\n{\"m_SGVersion\":0,\"m_Type\":\"UnityEditor.ShaderGraph.Vector3MaterialSlot\",\"m_ObjectId\":\"6d90be18d996a751b8dab27cb5605a43\",\"m_Id\":0,\"m_DisplayName\":\"Normal\",\"m_SlotType\":0,\"m_Hidden\":false,\"m_ShaderOutputName\":\"Normal\",\"m_StageCapability\":3,\"m_Value\":{\"x\":0,\"y\":0,\"z\":0},\"m_DefaultValue\":{\"x\":0,\"y\":0,\"z\":0}}\n\n{\"m_SGVersion\":0,\"m_Type\":\"UnityEditor.ShaderGraph.Vector3MaterialSlot\",\"m_ObjectId\":\"396531296b816fcff564de5e10de1162\",\"m_Id\":1,\"m_DisplayName\":\"View Dir\",\"m_SlotType\":0,\"m_Hidden\":false,\"m_ShaderOutputName\":\"ViewDir\",\"m_StageCapability\":3,\"m_Value\":{\"x\":0,\"y\":0,\"z\":0},\"m_DefaultValue\":{\"x\":0,\"y\":0,\"z\":0}}\n\n{\"m_SGVersion\":0,\"m_Type\":\"UnityEditor.ShaderGraph.Vector1MaterialSlot\",\"m_ObjectId\":\"eba93c52e5d5772b2321e9abadf06fd9\",\"m_Id\":2,\"m_DisplayName\":\"Power\",\"m_SlotType\":0,\"m_Hidden\":false,\"m_ShaderOutputName\":\"Power\",\"m_StageCapability\":3,\"m_Value\":1.0,\"m_DefaultValue\":1.0}\n\n{\"m_SGVersion\":0,\"m_Type\":\"UnityEditor.ShaderGraph.Vector1MaterialSlot\",\"m_ObjectId\":\"8f7f5f310e55d0bd69ab364051ae45e3\",\"m_Id\":3,\"m_DisplayName\":\"Out\",\"m_SlotType\":1,\"m_Hidden\":false,\"m_ShaderOutputName\":\"Out\",\"m_StageCapability\":3,\"m_Value\":0.0,\"m_DefaultValue\":0.0}\n\n{\"m_SGVersion\":0,\"m_Type\":\"UnityEditor.ShaderGraph.GroupData\",\"m_ObjectId\":\"aae3c71672121c2397f9f81ff2eb7659\",\"m_Title\":\"Albedo\",\"m_Position\":{\"x\":-760.0,\"y\":-190.0}}\n\n{\"m_SGVersion\":0,\"m_Type\":\"UnityEditor.ShaderGraph.StickyNoteData\",\"m_ObjectId\":\"aad653ca3ee669635f2938b73098b6d7\",\"m_Title\":\"Tip\",\"m_Content\":\"Tint multiplies the base map\",\"m_TextSize\":0,\"m_Theme\":0,\"m_Position\":{\"serializedVersion\":\"2\",\"x\":-500.0,\"y\":-330.0,\"width\":200.0,\"height\":100.0},\"m_Group\":{\"m_Id\":\"\"}}";
+
+  sampleSgBtn.addEventListener('click', function () {
+    source.value = SG_SAMPLE;
+    runConversion();
+  });
+
+  sampleBpBtn.addEventListener('click', function () {
+    source.value = BP_SAMPLE;
+    runConversion();
+  });
+
+  sampleBtn.addEventListener('click', function () {
+    source.value = SAMPLE;
+    runConversion();
+  });
+
+  // Expose convert for external testing (e.g., Node.js test script)
+  if (typeof window !== 'undefined') {
+    window.convert = convert;
+  }
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { convert };
+  }
+
+  // Ctrl/Cmd + Enter converts from anywhere in the source box.
+  source.addEventListener('keydown', function (event) {
+    if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+      event.preventDefault();
+      runConversion();
+    }
+  });
+})();
+</script>
+</body>
+</html>
