@@ -15,6 +15,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initProjectFilters();
   initSystemsSection();
   initProjectModal();
+  initFabCollapse();
   initDevTerminal();
   initContactForm();
   initNav();
@@ -1620,6 +1621,69 @@ function initContactForm() {
 }
 
 /* ==========================================================================
+   6B. FAB COLLAPSIBLE (SMOOTH OPEN/CLOSE)
+   ========================================================================== */
+
+function initFabCollapse() {
+  const details = document.getElementById('fabCollapse');
+  if (!details) return;
+
+  const summary = details.querySelector('.fab-collapse__summary');
+  const shell = details.querySelector('.fab-collapse__shell');
+  if (!summary || !shell) return;
+
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const sync = () => {
+    const open = details.open;
+    details.classList.toggle('is-collapsed', !open);
+    shell.setAttribute('aria-hidden', String(!open));
+  };
+
+  sync();
+  if (reduceMotion) {
+    details.addEventListener('toggle', sync);
+    return;
+  }
+
+  let animating = false;
+
+  summary.addEventListener('click', (e) => {
+    e.preventDefault();
+    if (animating) return;
+
+    if (details.open) {
+      // Collapse: animate to 0fr, then actually close the details.
+      animating = true;
+      details.classList.add('is-collapsed');
+      shell.setAttribute('aria-hidden', 'true');
+      const onEnd = (ev) => {
+        if (ev.target !== shell || ev.propertyName !== 'grid-template-rows') return;
+        shell.removeEventListener('transitionend', onEnd);
+        details.open = false;
+        animating = false;
+      };
+      shell.addEventListener('transitionend', onEnd);
+    } else {
+      // Expand: open details first (so content is measurable), then animate to 1fr.
+      animating = true;
+      details.open = true;
+      details.classList.add('is-collapsed'); // start collapsed
+      shell.setAttribute('aria-hidden', 'false');
+      // force layout
+      shell.offsetHeight; // eslint-disable-line no-unused-expressions
+      details.classList.remove('is-collapsed');
+      const onEnd = (ev) => {
+        if (ev.target !== shell || ev.propertyName !== 'grid-template-rows') return;
+        shell.removeEventListener('transitionend', onEnd);
+        animating = false;
+      };
+      shell.addEventListener('transitionend', onEnd);
+    }
+  });
+}
+
+/* ==========================================================================
    7. NAVIGATION & SMOOTH SCROLLING
    ========================================================================== */
 
@@ -1652,3 +1716,4 @@ function initNav() {
     }
   });
 }
+
