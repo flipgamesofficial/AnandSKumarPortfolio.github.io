@@ -1576,7 +1576,7 @@ Proficient in Unity (C#), Blender, Maya, Marvelous Designer, Substance Painter, 
 }
 
 /* ==========================================================================
-   6. CONTACT FORM TRANSMISSION SIMULATION
+6. CONTACT FORM (WEB3FORMS)
    ========================================================================== */
 
 function initContactForm() {
@@ -1587,7 +1587,7 @@ function initContactForm() {
 
   if (!form) return;
 
-  form.addEventListener('submit', (e) => {
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
 
     const name = form.userName.value.trim();
@@ -1600,25 +1600,45 @@ function initContactForm() {
       return;
     }
 
-    // Simulate Transmission Sequence
-    btnText.textContent = 'ENCRYPTING PAYLOAD...';
+    const formData = new FormData(form);
+    formData.append('access_key', 'b51e62b0-ddf5-4587-a9b6-ba48ae935b30');
+    formData.append('subject', `Portfolio Inquiry from ${name}`);
+
+    const originalText = btnText.textContent;
+    btnText.textContent = 'TRANSMITTING...';
     submitBtn.disabled = true;
     feedback.className = 'form-feedback';
     feedback.textContent = 'Transmitting packet over secure channel [TLS 1.3]...';
 
-    setTimeout(() => {
-      btnText.textContent = 'TRANSMISSION CONFIRMED';
-      feedback.className = 'form-feedback is-success';
-      feedback.textContent = `SUCCESS: Transmission acknowledged by Anand S Kumar. A dispatch will be routed to ${email} shortly.`;
-      form.reset();
+    try {
+      const response = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        body: formData
+      });
 
+      const data = await response.json();
+
+      if (response.ok) {
+        btnText.textContent = 'TRANSMISSION CONFIRMED';
+        feedback.className = 'form-feedback is-success';
+        feedback.textContent = `SUCCESS: Transmission acknowledged by Anand S Kumar. A reply will be routed to ${email} shortly.`;
+        form.reset();
+      } else {
+        feedback.className = 'form-feedback is-error';
+        feedback.textContent = `ERROR: ${data.message || 'Transmission failed.'}`;
+      }
+    } catch (error) {
+      feedback.className = 'form-feedback is-error';
+      feedback.textContent = 'ERROR: Network failure. Please try again or email anandskumarndd@gmail.com directly.';
+    } finally {
       setTimeout(() => {
-        btnText.textContent = 'TRANSMIT MESSAGE';
+        btnText.textContent = originalText;
         submitBtn.disabled = false;
       }, 4000);
-    }, 1200);
+    }
   });
 }
+
 
 /* ==========================================================================
    6B. FAB COLLAPSIBLE (SMOOTH OPEN/CLOSE)
