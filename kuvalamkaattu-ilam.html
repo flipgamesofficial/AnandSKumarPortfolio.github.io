@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark-theme">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,7 +9,19 @@
   <!-- Preconnect & Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Oxanium:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preload" href="assets/fonts/LemonMilkBold.woff" as="font" type="font/woff" crossorigin>
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('portfolio-theme') === 'light') {
+          document.documentElement.classList.remove('dark-theme');
+        } else {
+          document.documentElement.classList.add('dark-theme');
+        }
+      } catch (e) {}
+    })();
+  </script>
   
   <link rel="stylesheet" href="styles.css">
   <link rel="icon" type="image/png" href="assets/framework-studios-logo.png">
@@ -48,34 +60,96 @@
 </script>
 
 </head>
-<body class="theme-light">
+<body class="dark-theme">
+  <!-- Permanent Round Top-Right Theme Toggle Button (Custom Eclipse / Medallion Eye) -->
+  <button id="themeToggleBtn" class="theme-toggle theme-toggle--fixed is-dark" type="button" aria-label="Switch to light mode" aria-pressed="true" title="Toggle Light / Dark Mode">
+    <svg class="theme-icon theme-icon--moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+      <path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"></path>
+      <circle cx="9.5" cy="14.5" r="1.4" fill="currentColor" stroke="none"></circle>
+    </svg>
+    <svg class="theme-icon theme-icon--sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2.5 12s3.8-6 9.5-6 9.5 6 9.5 6-3.8 6-9.5 6-9.5-6-9.5-6z"></path>
+      <circle cx="12" cy="12" r="2.6"></circle>
+      <line x1="12" y1="2" x2="12" y2="4"></line>
+      <line x1="12" y1="20" x2="12" y2="22"></line>
+    </svg>
+    <span class="sr-only theme-toggle__text">LIGHT</span>
+  </button>
+
+  <!-- Layered Diagonal Rectangle Theme Swipe Transition Overlay -->
+  <div id="themeSwipe" class="theme-swipe" aria-hidden="true">
+    <div class="theme-swipe__bar theme-swipe__bar--1"></div>
+    <div class="theme-swipe__bar theme-swipe__bar--2"></div>
+    <div class="theme-swipe__bar theme-swipe__bar--3"></div>
+    <div class="theme-swipe__bar theme-swipe__bar--4"></div>
+    <div class="theme-swipe__bar theme-swipe__bar--5"></div>
+    <img src="assets/wolf-medallion-wipe.png" alt="" class="theme-swipe__emblem" decoding="async">
+  </div>
+  <div id="themeQuoteLinger" class="theme-quote-linger" aria-hidden="true"></div>
 
   <!-- Interactive Golden Mesh Background Canvas -->
   <canvas id="goldenMeshCanvas" class="canvas-mesh" aria-hidden="true"></canvas>
+
+  <!-- Center Wireframe Emblem + Single Orbiting Sign Ring -->
+  <div class="corner-emblem" aria-hidden="true">
+    <img src="assets/witcher-emblem-wireframe.png" alt="" class="corner-emblem__img" decoding="async">
+    <div class="sign-orbit sign-orbit--single">
+      <div class="sign-node sign-node--1">
+        <div class="sign-glyph">
+          <!-- Igni -->
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square" stroke-linejoin="miter">
+            <polygon points="24,6 42,40 6,40"></polygon>
+            <line x1="20" y1="22" x2="29" y2="34"></line>
+          </svg>
+        </div>
+      </div>
+      <div class="sign-node sign-node--2">
+        <div class="sign-glyph">
+          <!-- Quen -->
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square" stroke-linejoin="miter">
+            <polyline points="6,10 42,10 24,42 13,22 28,22"></polyline>
+            <line x1="28" y1="22" x2="23" y2="30"></line>
+          </svg>
+        </div>
+      </div>
+      <div class="sign-node sign-node--3">
+        <div class="sign-glyph">
+          <!-- Aard -->
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square" stroke-linejoin="miter">
+            <polyline points="6,40 24,8 42,40 16,40"></polyline>
+            <polyline points="17,28 24,18 31,28"></polyline>
+            <line x1="17" y1="33" x2="31" y2="33"></line>
+          </svg>
+        </div>
+      </div>
+      <div class="sign-node sign-node--4">
+        <div class="sign-glyph">
+          <!-- Yrden -->
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square" stroke-linejoin="miter">
+            <polyline points="8,8 40,8 24,24 8,8"></polyline>
+            <polyline points="8,40 40,40 24,24 8,40"></polyline>
+          </svg>
+        </div>
+      </div>
+      <div class="sign-node sign-node--5">
+        <div class="sign-glyph">
+          <!-- Axii -->
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square" stroke-linejoin="miter">
+            <polyline points="6,10 42,10 24,42 12,20"></polyline>
+            <line x1="18" y1="10" x2="29" y2="28"></line>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Status Bar (Top Accent) -->
   <aside class="status-bar" aria-label="System status">
     <div class="container status-bar__inner">
       <div class="status-bar__item">
         <span class="status-beacon"></span>
-        <span class="status-bar__label">PROJECT TELEMETRY:</span>
+        <span class="status-bar__label">STATUS:</span>
         <span class="status-bar__value status-bar__value--red">ACTIVE DEVELOPMENT // UNREAL ENGINE 5</span>
-      </div>
-      <div class="status-bar__meta hide-mobile">
-        <span class="status-chip">DEV: FRAMEWORK STUDIO</span>
-        <span class="status-chip">LEAD: ANAND S KUMAR</span>
-        <button class="sfx-toggle" id="sfxToggleBtn" aria-label="Toggle procedural sound effects" aria-pressed="false">
-          <svg class="sfx-icon sfx-icon--off" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-            <line x1="23" y1="9" x2="17" y2="15"></line>
-            <line x1="17" y1="9" x2="23" y2="15"></line>
-          </svg>
-          <svg class="sfx-icon sfx-icon--on" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-          </svg>
-          <span class="sfx-text">SFX: OFF</span>
-        </button>
       </div>
     </div>
   </aside>
@@ -418,7 +492,7 @@
         <div class="lore-card" style="text-align: center; padding: 48px 32px; max-width: 800px; margin: 0 auto;">
           <img src="assets/framework-studios-logo.png" alt="Framework Studio" style="width: 64px; height: 64px; object-fit: contain; margin: 0 auto 16px; display: block; filter: drop-shadow(0 0 10px rgba(200, 16, 46, 0.4));">
           <span class="badge badge--gold" style="margin-bottom: 12px; display: inline-block;">FRAMEWORK STUDIO ORIGINAL</span>
-          <h2 style="font-family: 'Oxanium', sans-serif; font-size: 26px; font-weight: 800; color: var(--text-title); margin-bottom: 12px;">
+          <h2 style="font-family: 'LEMON MILK', sans-serif; font-size: 26px; font-weight: 700; color: var(--text-title); margin-bottom: 12px;">
             Follow the Development of <span class="highlight-red">Kuvalamkaattu Ilam</span>
           </h2>
           <p style="font-size: 15px; color: var(--text-muted); line-height: 1.7; max-width: 600px; margin: 0 auto 28px;">

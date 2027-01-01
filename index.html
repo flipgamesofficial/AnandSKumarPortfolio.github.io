@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark-theme">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,7 +9,20 @@
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Oxanium:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preload" href="assets/fonts/LemonMilkBold.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="assets/fonts/LemonMilkMedium.woff" as="font" type="font/woff" crossorigin>
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('portfolio-theme') === 'light') {
+          document.documentElement.classList.remove('dark-theme');
+        } else {
+          document.documentElement.classList.add('dark-theme');
+        }
+      } catch (e) {}
+    })();
+  </script>
   
   <link rel="stylesheet" href="styles.css">
   <link rel="icon" type="image/png" href="assets/framework-studios-logo.png">
@@ -46,7 +59,42 @@
 </script>
   
 </head>
-<body class="light-theme">
+<body class="dark-theme">
+  <!-- Orbit Ring Boot-Up Splash (Silver Wolf with Red Eyes) -->
+  <div id="bootupSplash" class="bootup-splash" aria-hidden="true">
+    <div class="bootup-splash__stage">
+      <div class="bootup-splash__ring"></div>
+      <div class="bootup-splash__ring bootup-splash__ring--inner"></div>
+      <img src="assets/wolf-bootup.png" alt="" class="bootup-splash__wolf" decoding="async">
+    </div>
+  </div>
+
+  <!-- Permanent Round Top-Right Theme Toggle Button (Custom Eclipse / Medallion Eye) -->
+  <button id="themeToggleBtn" class="theme-toggle theme-toggle--fixed is-dark" type="button" aria-label="Switch to light mode" aria-pressed="true" title="Toggle Light / Dark Mode">
+    <svg class="theme-icon theme-icon--moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+      <path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"></path>
+      <circle cx="9.5" cy="14.5" r="1.4" fill="currentColor" stroke="none"></circle>
+    </svg>
+    <svg class="theme-icon theme-icon--sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2.5 12s3.8-6 9.5-6 9.5 6 9.5 6-3.8 6-9.5 6-9.5-6-9.5-6z"></path>
+      <circle cx="12" cy="12" r="2.6"></circle>
+      <line x1="12" y1="2" x2="12" y2="4"></line>
+      <line x1="12" y1="20" x2="12" y2="22"></line>
+    </svg>
+    <span class="sr-only theme-toggle__text">LIGHT</span>
+  </button>
+
+  <!-- Layered Diagonal Rectangle Theme Swipe Transition Overlay -->
+  <div id="themeSwipe" class="theme-swipe" aria-hidden="true">
+    <div class="theme-swipe__bar theme-swipe__bar--1"></div>
+    <div class="theme-swipe__bar theme-swipe__bar--2"></div>
+    <div class="theme-swipe__bar theme-swipe__bar--3"></div>
+    <div class="theme-swipe__bar theme-swipe__bar--4"></div>
+    <div class="theme-swipe__bar theme-swipe__bar--5"></div>
+    <img src="assets/wolf-medallion-wipe.png" alt="" class="theme-swipe__emblem" decoding="async">
+  </div>
+  <div id="themeQuoteLinger" class="theme-quote-linger" aria-hidden="true"></div>
+
   <!-- Subtle Audio State Indicator -->
   <div id="audioStatus" class="sr-only" aria-live="polite">Audio disabled</div>
 
@@ -60,6 +108,61 @@
       <div class="gold-beam gold-beam--3"></div>
       <div class="gold-circuit-vector gold-circuit-vector--top"></div>
       <div class="gold-circuit-vector gold-circuit-vector--bottom"></div>
+    </div>
+
+    <!-- Corner Wireframe Emblem + Dual Orbiting Sign Loops -->
+    <div class="corner-emblem" aria-hidden="true">
+      <img src="assets/witcher-emblem-wireframe.png" alt="" class="corner-emblem__img" decoding="async">
+
+      <!-- Single Wireframe Loop (All 5 Signs evenly spaced at 72°) -->
+      <div class="sign-orbit sign-orbit--single">
+        <div class="sign-node sign-node--1">
+          <div class="sign-glyph">
+            <!-- Igni (wireframe) -->
+            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square" stroke-linejoin="miter">
+              <polygon points="24,6 42,40 6,40"></polygon>
+              <line x1="20" y1="22" x2="29" y2="34"></line>
+            </svg>
+          </div>
+        </div>
+        <div class="sign-node sign-node--2">
+          <div class="sign-glyph">
+            <!-- Quen (wireframe) -->
+            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square" stroke-linejoin="miter">
+              <polyline points="6,10 42,10 24,42 13,22 28,22"></polyline>
+              <line x1="28" y1="22" x2="23" y2="30"></line>
+            </svg>
+          </div>
+        </div>
+        <div class="sign-node sign-node--3">
+          <div class="sign-glyph">
+            <!-- Aard (wireframe) -->
+            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square" stroke-linejoin="miter">
+              <polyline points="6,40 24,8 42,40 16,40"></polyline>
+              <polyline points="17,28 24,18 31,28"></polyline>
+              <line x1="17" y1="33" x2="31" y2="33"></line>
+            </svg>
+          </div>
+        </div>
+        <div class="sign-node sign-node--4">
+          <div class="sign-glyph">
+            <!-- Yrden (wireframe hourglass) -->
+            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square" stroke-linejoin="miter">
+              <polyline points="8,8 40,8 24,24 8,8"></polyline>
+              <polyline points="8,40 40,40 24,24 8,40"></polyline>
+            </svg>
+          </div>
+        </div>
+        <div class="sign-node sign-node--5">
+          <div class="sign-glyph">
+            <!-- Axii (wireframe) -->
+            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square" stroke-linejoin="miter">
+              <polyline points="6,10 42,10 24,42 12,20"></polyline>
+              <line x1="18" y1="10" x2="29" y2="28"></line>
+            </svg>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -78,27 +181,6 @@
         <span class="status-beacon"></span>
         <span class="status-bar__label">STATUS:</span>
         <strong class="status-bar__value status-bar__value--red">AVAILABLE FOR CONTRACT &amp; FULL-TIME ROLES</strong>
-      </div>
-      <div class="status-bar__meta hide-mobile">
-        <span class="status-chip">UNITY (C#)</span>
-        <span class="status-chip">UNREAL ENGINE</span>
-        <span class="status-chip">BLENDER &amp; MAYA</span>
-        <span class="status-chip">AFTER EFFECTS &amp; PREMIERE</span>
-        <span class="status-chip">MARVELOUS &amp; SUBSTANCE</span>
-      </div>
-      <div class="status-bar__actions">
-        <button id="sfxToggleBtn" class="sfx-toggle" type="button" aria-pressed="false" title="Toggle UI Sound Effects">
-          <svg class="sfx-icon sfx-icon--off" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-            <line x1="23" y1="9" x2="17" y2="15"></line>
-            <line x1="17" y1="9" x2="23" y2="15"></line>
-          </svg>
-          <svg class="sfx-icon sfx-icon--on" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-          </svg>
-          <span class="sfx-text">SFX: OFF</span>
-        </button>
       </div>
     </div>
   </aside>
@@ -149,12 +231,18 @@
             <span class="hero__badge-text">GAME DEVELOPER • 3D ANIMATION &amp; VFX ARTIST • <span class="dynamic-age"></span> YRS OLD</span>
           </div>
 
-          <h1 class="hero__title">
-            Forging interactive worlds with <span class="highlight-gold">cinematic animation</span> and <span class="highlight-red">gameplay precision</span>.
+          <h1 class="hero__name">
+            <span class="hero__name-greeting">Hi, I am</span>
+            <span class="hero__name-first">Anand S</span>
+            <span class="hero__name-last">Kumar</span>
           </h1>
 
+          <p class="hero__tagline">
+            Forging interactive worlds with <span class="highlight-gold">cinematic animation</span> and <span class="highlight-red">gameplay precision</span>.
+          </p>
+
           <p class="hero__lead">
-            I'm <strong>Anand S Kumar</strong>, a <span class="dynamic-age"></span>-year-old game developer, 3D animator, and VFX artist heading <strong>Framework Studio</strong>. Currently developing <strong>Kuvalamkaattu Ilam</strong> (Unreal Engine 5 first-person folklore horror) and creator of playable titles like <strong>Squishy</strong> and <strong>Road Block</strong> on itch.io. Experienced in <strong>Unity (C#)</strong>, <strong>Unreal Engine</strong>, <strong>Blender</strong>, <strong>Maya</strong>, <strong>Marvelous Designer</strong>, <strong>Substance Painter</strong>, <strong>After Effects</strong>, <strong>Premiere Pro</strong>, and <strong>Photoshop</strong>.
+            A <span class="dynamic-age"></span>-year-old game developer, 3D animator, and VFX artist heading <strong>Framework Studio</strong>. Currently developing <strong>Kuvalamkaattu Ilam</strong> (Unreal Engine 5 first-person folklore horror) and creator of playable titles like <strong>Squishy</strong> and <strong>Road Block</strong> on itch.io. Experienced in <strong>Unity (C#)</strong>, <strong>Unreal Engine</strong>, <strong>Blender</strong>, <strong>Maya</strong>, <strong>Marvelous Designer</strong>, <strong>Substance Painter</strong>, <strong>After Effects</strong>, <strong>Premiere Pro</strong>, and <strong>Photoshop</strong>.
           </p>
 
           <div class="hero__actions">
@@ -171,6 +259,14 @@
             </a>
             <a class="btn btn--ghost btn--lg" href="https://www.instagram.com/frameworkstudios.official" target="_blank" rel="noopener noreferrer">
               <span>INSTAGRAM ART</span>
+            </a>
+            <a class="btn btn--gold-outline btn--lg" id="resumeDownloadBtn" href="assets/Anand-S-Kumar-Resume.pdf" download="Anand S Kumar Resume.pdf">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>DOWNLOAD RESUME</span>
             </a>
           </div>
 
@@ -253,7 +349,7 @@
       <!-- Golden Section Divider -->
       <div class="gold-divider">
         <span class="gold-divider__line"></span>
-        <span class="gold-divider__diamond">◆</span>
+        <span class="gold-divider__diamond" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12,2 22,12 12,22 2,12"></polygon><polygon points="12,7 17,12 12,17 7,12"></polygon></svg></span>
         <span class="gold-divider__line"></span>
       </div>
     </section>
@@ -436,7 +532,7 @@
       <!-- Golden Section Divider -->
       <div class="gold-divider">
         <span class="gold-divider__line"></span>
-        <span class="gold-divider__diamond">◆</span>
+        <span class="gold-divider__diamond" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12,2 22,12 12,22 2,12"></polygon><polygon points="12,7 17,12 12,17 7,12"></polygon></svg></span>
         <span class="gold-divider__line"></span>
       </div>
     </section>
@@ -475,7 +571,7 @@
 
       <div class="gold-divider gold-divider--systems">
         <span class="gold-divider__line"></span>
-        <span class="gold-divider__diamond">◆</span>
+        <span class="gold-divider__diamond" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12,2 22,12 12,22 2,12"></polygon><polygon points="12,7 17,12 12,17 7,12"></polygon></svg></span>
         <span class="gold-divider__line"></span>
       </div>
     </section>
@@ -677,7 +773,7 @@
 
       <div class="gold-divider">
         <span class="gold-divider__line"></span>
-        <span class="gold-divider__diamond">◆</span>
+        <span class="gold-divider__diamond" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12,2 22,12 12,22 2,12"></polygon><polygon points="12,7 17,12 12,17 7,12"></polygon></svg></span>
         <span class="gold-divider__line"></span>
       </div>
     </section>
@@ -749,19 +845,19 @@
                   <span class="telemetry-value telemetry-value--red"><span class="dynamic-age"></span> Years Old</span>
                 </div>
                 <div class="telemetry-row">
-                  <span class="telemetry-label">GAME ENGINES:</span>
+                  <span class="telemetry-label"><svg class="telemetry-ico" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"></polygon></svg> GAME ENGINES:</span>
                   <span class="telemetry-value">Unity (C#), Unreal Engine</span>
                 </div>
                 <div class="telemetry-row">
-                  <span class="telemetry-label">3D &amp; ANIMATION:</span>
+                  <span class="telemetry-label"><svg class="telemetry-ico" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"></path><path d="M2 17l10 5 10-5"></path><path d="M2 12l10 5 10-5"></path></svg> 3D &amp; ANIMATION:</span>
                   <span class="telemetry-value">Blender, Autodesk Maya, Marvelous Designer</span>
                 </div>
                 <div class="telemetry-row">
-                  <span class="telemetry-label">VFX &amp; VIDEO:</span>
+                  <span class="telemetry-label"><svg class="telemetry-ico" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="1"></rect><polygon points="10 9 16 12 10 15 10 9"></polygon></svg> VFX &amp; VIDEO:</span>
                   <span class="telemetry-value">Adobe After Effects, Premiere Pro</span>
                 </div>
                 <div class="telemetry-row">
-                  <span class="telemetry-label">TEXTURES &amp; 2D:</span>
+                  <span class="telemetry-label"><svg class="telemetry-ico" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"></circle><path d="M12 3v18M3 12h18"></path></svg> TEXTURES &amp; 2D:</span>
                   <span class="telemetry-value">Substance Painter, Photoshop</span>
                 </div>
                 <div class="telemetry-row">
@@ -812,7 +908,7 @@
       <!-- Golden Section Divider -->
       <div class="gold-divider">
         <span class="gold-divider__line"></span>
-        <span class="gold-divider__diamond">◆</span>
+        <span class="gold-divider__diamond" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12,2 22,12 12,22 2,12"></polygon><polygon points="12,7 17,12 12,17 7,12"></polygon></svg></span>
         <span class="gold-divider__line"></span>
       </div>
     </section>

@@ -10,6 +10,20 @@
  */
 
 document.addEventListener('DOMContentLoaded', () => {
+  initBootupSplash();
+  initThemeToggle();
+  initMedallionEasterEgg();
+  initScrollOrbitSpeed();
+  initMagneticButtons();
+  initTabTitleSwap();
+  initConsoleEasterEgg();
+  initLateNightHint();
+  initTransmitQuote();
+  initWitcherMicroInteractions();
+  initProjectBriefModal();
+  initDriftingEmbers();
+  initScrollBladeProgress();
+  initSectionReveal();
   initAudioSystem();
   initGoldenMeshCanvas();
   initProjectFilters();
@@ -20,6 +34,807 @@ document.addEventListener('DOMContentLoaded', () => {
   initContactForm();
   initNav();
 });
+
+/* ==========================================================================
+   -1. ORBIT RING BOOT-UP SPLASH (Silver Wolf with Red Eyes)
+   ========================================================================== */
+
+function initBootupSplash() {
+  const splash = document.getElementById('bootupSplash');
+  if (!splash) return;
+
+  const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (prefersReduced) {
+    splash.remove();
+    document.body.classList.add('hero-quest-in');
+    return;
+  }
+
+  // Trigger clean exit after the orbit ring spin-up and kick off Witcher 3 quest-log reveal
+  window.setTimeout(() => {
+    splash.classList.add('is-done');
+    document.body.classList.add('hero-quest-in');
+    window.setTimeout(() => {
+      splash.remove();
+    }, 620);
+  }, 1550);
+}
+
+/* ==========================================================================
+   0. LIGHT / DARK THEME TOGGLE WITH TOP-RIGHT SWIPE RECTANGLE TRANSITION
+   ========================================================================== */
+
+function initThemeToggle() {
+  const toggleBtn = document.getElementById('themeToggleBtn');
+  const swipeEl = document.getElementById('themeSwipe');
+  const STORAGE_KEY = 'portfolio-theme';
+  let isAnimating = false;
+
+  function applyTheme(isDark) {
+    document.documentElement.classList.toggle('dark-theme', isDark);
+    document.body.classList.toggle('dark-theme', isDark);
+    document.body.classList.toggle('light-theme', !isDark);
+    document.body.classList.toggle('theme-light', !isDark);
+
+    if (toggleBtn) {
+      toggleBtn.classList.toggle('is-dark', isDark);
+      toggleBtn.setAttribute('aria-pressed', String(isDark));
+      toggleBtn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+      const label = toggleBtn.querySelector('.theme-toggle__text');
+      const moonIcon = toggleBtn.querySelector('.theme-icon--moon');
+      const sunIcon = toggleBtn.querySelector('.theme-icon--sun');
+      if (label) label.textContent = isDark ? 'LIGHT' : 'DARK';
+      if (moonIcon) moonIcon.style.display = isDark ? 'none' : 'block';
+      if (sunIcon) sunIcon.style.display = isDark ? 'block' : 'none';
+    }
+  }
+
+  // Default to dark mode unless the user explicitly saved light mode
+  let savedTheme = null;
+  try { savedTheme = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+  const initiallyDark = savedTheme !== 'light';
+  applyTheme(initiallyDark);
+
+  if (!toggleBtn) return;
+
+  toggleBtn.addEventListener('click', () => {
+    if (isAnimating) return;
+    const nextDark = !document.documentElement.classList.contains('dark-theme');
+
+    if (typeof sfxEnabled !== 'undefined' && sfxEnabled) {
+      playUiBeep(nextDark ? 340 : 620, 0.09, 'triangle', 0.06);
+    }
+
+    // Fallback without overlay or reduced motion
+    const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!swipeEl || prefersReduced) {
+      applyTheme(nextDark);
+      try { localStorage.setItem(STORAGE_KEY, nextDark ? 'dark' : 'light'); } catch (e) {}
+      return;
+    }
+
+    isAnimating = true;
+    swipeEl.dataset.target = nextDark ? 'dark' : 'light';
+    const quoteLinger = document.getElementById('themeQuoteLinger');
+    if (quoteLinger) {
+      quoteLinger.dataset.target = nextDark ? 'dark' : 'light';
+      quoteLinger.textContent = nextDark
+        ? 'Something ends, something begins.'
+        : 'Dawn breaks over Kaer Morhen.';
+      quoteLinger.classList.remove('is-visible');
+      void quoteLinger.offsetWidth;
+      quoteLinger.classList.add('is-visible');
+      window.clearTimeout(quoteLinger._hideTimer);
+      quoteLinger._hideTimer = window.setTimeout(() => {
+        quoteLinger.classList.remove('is-visible');
+      }, 4200);
+    }
+
+    // Reset animation cleanly before starting
+    swipeEl.classList.remove('is-sweeping');
+    void swipeEl.offsetWidth;
+
+    // Smooth, slower diagonal slanted rectangle wipe from right to left
+    swipeEl.classList.add('is-sweeping');
+
+    // Swap theme invisibly while the layered diagonal bars completely cover the screen
+    window.setTimeout(() => {
+      applyTheme(nextDark);
+      try { localStorage.setItem(STORAGE_KEY, nextDark ? 'dark' : 'light'); } catch (e) {}
+    }, 820);
+
+    // Clean up after the last staggered bar finishes exiting
+    window.setTimeout(() => {
+      swipeEl.classList.remove('is-sweeping');
+      delete swipeEl.dataset.target;
+      isAnimating = false;
+    }, 1960);
+  });
+}
+
+/* ==========================================================================
+   0b. WITCHER EASTER EGG #4 — "MEDALLION'S HUMMING" (type 'witcher' or 'medallion')
+   ========================================================================== */
+
+function initMedallionEasterEgg() {
+  const MEDALLION_TRIGGERS = ['witcher', 'medallion'];
+  const SIGN_TRIGGERS = {
+    igni:  { msg: 'Igni cast — Burn bright.',            fx: 'fx-igni'  },
+    aard:  { msg: 'Aard cast — Shockwave released.',     fx: 'fx-aard'  },
+    quen:  { msg: 'Quen cast — Active shield engaged.',  fx: 'fx-quen'  },
+    yrden: { msg: 'Yrden cast — Time slowed.',           fx: 'fx-yrden' },
+    axii:  { msg: 'Axii cast — Calm your mind.',         fx: 'fx-axii'  }
+  };
+  let buffer = '';
+  let cooldown = false;
+
+  const toast = getOrCreateWhisperToast();
+
+  // Transient overlay node for sign cast visual effects
+  const fxOverlay = document.createElement('div');
+  fxOverlay.className = 'sign-fx-overlay';
+  fxOverlay.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(fxOverlay);
+
+  function showWhisper(text, duration = 3600) {
+    const textEl = toast.querySelector('.medallion-toast__text');
+    if (textEl) textEl.textContent = text;
+    toast.classList.add('is-visible');
+    window.clearTimeout(toast._hideTimer);
+    toast._hideTimer = window.setTimeout(() => {
+      toast.classList.remove('is-visible');
+    }, duration);
+  }
+
+  function triggerPlaceOfPower() {
+    if (cooldown) return;
+    cooldown = true;
+
+    const emblem = document.querySelector('.corner-emblem');
+    if (emblem) {
+      emblem.classList.remove('is-medallion-humming');
+      void emblem.offsetWidth;
+      emblem.classList.add('is-medallion-humming');
+    }
+
+    showWhisper("Medallion's humming. Place of Power, gotta be.", 3600);
+
+    if (typeof sfxEnabled !== 'undefined' && sfxEnabled && audioCtx) {
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(110, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(146.8, audioCtx.currentTime + 0.6);
+        osc.frequency.exponentialRampToValueAtTime(110, audioCtx.currentTime + 1.4);
+        gain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+        gain.gain.linearRampToValueAtTime(0.09, audioCtx.currentTime + 0.25);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.5);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 1.55);
+      } catch (e) {}
+    }
+
+    window.setTimeout(() => {
+      if (emblem) emblem.classList.remove('is-medallion-humming');
+      cooldown = false;
+    }, 2600);
+  }
+
+  function triggerSign(signKey) {
+    const info = SIGN_TRIGGERS[signKey];
+    if (!info) return;
+
+    fxOverlay.className = 'sign-fx-overlay';
+    void fxOverlay.offsetWidth;
+    fxOverlay.classList.add(info.fx, 'is-active');
+
+    // Yrden slows down the orbiting sign ring for 3.5 seconds
+    if (signKey === 'yrden') {
+      document.querySelectorAll('.sign-orbit--single, .sign-orbit--single .sign-glyph').forEach((el) => {
+        if (el.getAnimations) {
+          el.getAnimations().forEach((anim) => {
+            anim.playbackRate = 0.22;
+            window.setTimeout(() => { anim.playbackRate = 1; }, 3500);
+          });
+        }
+      });
+    }
+
+    showWhisper(info.msg, 2800);
+
+    window.setTimeout(() => {
+      fxOverlay.className = 'sign-fx-overlay';
+    }, 1500);
+  }
+
+  document.addEventListener('keydown', (e) => {
+    const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+    if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (!e.key || e.key.length !== 1) return;
+
+    buffer = (buffer + e.key.toLowerCase()).slice(-12);
+    if (MEDALLION_TRIGGERS.some((word) => buffer.endsWith(word))) {
+      buffer = '';
+      triggerPlaceOfPower();
+      return;
+    }
+
+    const matchedSign = Object.keys(SIGN_TRIGGERS).find((word) => buffer.endsWith(word));
+    if (matchedSign) {
+      buffer = '';
+      triggerSign(matchedSign);
+    }
+  });
+}
+
+function getOrCreateWhisperToast() {
+  let toast = document.getElementById('whisperToast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'whisperToast';
+    toast.className = 'medallion-toast';
+    toast.setAttribute('role', 'status');
+    toast.setAttribute('aria-live', 'polite');
+    toast.innerHTML =
+      '<span class="medallion-toast__dot"></span>' +
+      '<span class="medallion-toast__text"></span>';
+    document.body.appendChild(toast);
+  }
+  return toast;
+}
+
+function showGlobalWhisper(text, duration = 3200) {
+  const toast = getOrCreateWhisperToast();
+  const textEl = toast.querySelector('.medallion-toast__text');
+  if (textEl) textEl.textContent = text;
+  toast.classList.add('is-visible');
+  window.clearTimeout(toast._hideTimer);
+  toast._hideTimer = window.setTimeout(() => {
+    toast.classList.remove('is-visible');
+  }, duration);
+}
+
+/* ==========================================================================
+   0c. #3 — SCROLL-DRIVEN ORBIT SPEED
+   ========================================================================== */
+
+function initScrollOrbitSpeed() {
+  const orbitTargets = Array.from(document.querySelectorAll('.sign-orbit--single, .sign-orbit--single .sign-glyph'));
+  if (!orbitTargets.length) return;
+
+  let lastScrollY = window.scrollY;
+  let lastTime = performance.now();
+  let targetRate = 1;
+  let currentRate = 1;
+  let rafId = null;
+
+  function step() {
+    currentRate += (targetRate - currentRate) * 0.08;
+    targetRate += (1 - targetRate) * 0.06;
+
+    orbitTargets.forEach((el) => {
+      if (el.getAnimations) {
+        el.getAnimations().forEach((anim) => {
+          anim.playbackRate = currentRate;
+        });
+      }
+    });
+
+    if (Math.abs(currentRate - 1) > 0.02 || Math.abs(targetRate - 1) > 0.02) {
+      rafId = window.requestAnimationFrame(step);
+    } else {
+      orbitTargets.forEach((el) => {
+        if (el.getAnimations) {
+          el.getAnimations().forEach((anim) => { anim.playbackRate = 1; });
+        }
+      });
+      rafId = null;
+    }
+  }
+
+  window.addEventListener('scroll', () => {
+    const now = performance.now();
+    const dy = Math.abs(window.scrollY - lastScrollY);
+    const dt = Math.max(16, now - lastTime);
+    lastScrollY = window.scrollY;
+    lastTime = now;
+
+    const velocity = dy / dt; // px per ms
+    targetRate = Math.min(6, 1 + velocity * 2.4);
+
+    if (!rafId) {
+      rafId = window.requestAnimationFrame(step);
+    }
+  }, { passive: true });
+}
+
+/* ==========================================================================
+   0d. #5 — MAGNETIC RED & GOLD BUTTONS
+   ========================================================================== */
+
+function initMagneticButtons() {
+  if (window.matchMedia && window.matchMedia('(hover: none)').matches) return;
+  const buttons = document.querySelectorAll('.btn--red, .btn--gold-outline');
+
+  buttons.forEach((btn) => {
+    btn.classList.add('btn--magnetic');
+    btn.addEventListener('mousemove', (e) => {
+      const rect = btn.getBoundingClientRect();
+      const dx = (e.clientX - (rect.left + rect.width / 2)) / (rect.width / 2);
+      const dy = (e.clientY - (rect.top + rect.height / 2)) / (rect.height / 2);
+      btn.style.transform = `translate3d(${(dx * 5).toFixed(2)}px, ${(dy * 4).toFixed(2)}px, 0)`;
+    });
+    btn.addEventListener('mouseleave', () => {
+      btn.style.transform = '';
+    });
+  });
+}
+
+/* ==========================================================================
+   0e. #8 — WHITE WOLF TAB TITLE SWAP
+   ========================================================================== */
+
+function initTabTitleSwap() {
+  const originalTitle = document.title;
+  const favicon = document.querySelector('link[rel="icon"]');
+  const originalHref = favicon ? favicon.getAttribute('href') : null;
+
+  document.addEventListener('visibilitychange', () => {
+    document.title = document.hidden ? "Medallion's humming..." : originalTitle;
+    if (favicon && originalHref) {
+      favicon.setAttribute('href', document.hidden ? 'assets/wolf-medallion-wipe.png' : originalHref);
+    }
+  });
+}
+
+/* ==========================================================================
+   0f. #9 — HIDDEN DEVTOOLS CONSOLE EASTER EGG
+   ========================================================================== */
+
+function initConsoleEasterEgg() {
+  if (!window.console || !console.log) return;
+  console.log(
+    '%c⚔ ANAND S KUMAR // SCHOOL OF THE FRAMEWORK',
+    'background:#0b0c10;color:#ffd447;font-size:14px;font-weight:bold;padding:8px 14px;border:1px solid #d4af37;letter-spacing:1px;'
+  );
+  console.log(
+    "%cHmmm... Medallion's humming. Someone's inspecting the source code.\n%cTry typing: witcher • medallion • igni • aard • quen • yrden • axii",
+    'color:#ff3338;font-size:12px;font-style:italic;',
+    'color:#a8b2c4;font-size:11px;'
+  );
+}
+
+/* ==========================================================================
+   0g. #12 — LATE-NIGHT "GOOD NIGHT FOR A CONTRACT" STATUS HINT
+   ========================================================================== */
+
+function initLateNightHint() {
+  const hour = new Date().getHours();
+  if (hour >= 0 && hour < 5) {
+    const statusVal = document.querySelector('.status-bar__value');
+    if (statusVal && !statusVal.dataset.nightHintAdded) {
+      statusVal.dataset.nightHintAdded = 'true';
+      statusVal.textContent = statusVal.textContent.trim() + ' • A good night for a contract.';
+    }
+  }
+}
+
+/* ==========================================================================
+   0h. TRANSMIT MESSAGE — "Let's dance." BOTTOM-CENTER TOAST
+   ========================================================================== */
+
+function initTransmitQuote() {
+  const btnText = document.getElementById('btnText');
+  const submitBtn = btnText ? btnText.closest('button') : null;
+  if (!submitBtn) return;
+
+  submitBtn.addEventListener('click', () => {
+    showGlobalWhisper("Let's dance.", 3400);
+  });
+}
+
+/* ==========================================================================
+   0i. WITCHER MICRO-INTERACTIONS (#1, #6, #7, #8, #9, #12)
+   ========================================================================== */
+
+function initWitcherMicroInteractions() {
+  // #1 — Back to Top button
+  document.querySelectorAll('.footer__top-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      showGlobalWhisper('Onward, Roach.', 2800);
+    });
+  });
+
+  // Resume download button — force direct file download on click
+  const resumeBtn = document.getElementById('resumeDownloadBtn');
+  if (resumeBtn) {
+    resumeBtn.addEventListener('click', (e) => {
+      showGlobalWhisper('Inspecting contract.', 3200);
+
+      // Programmatic Blob download ensures browsers download the PDF instead of opening it
+      if (window.location.protocol === 'file:') return;
+      e.preventDefault();
+      const url = resumeBtn.getAttribute('href');
+      const filename = resumeBtn.getAttribute('download') || 'Anand S Kumar Resume.pdf';
+      fetch(url)
+        .then((res) => {
+          if (!res.ok) throw new Error('Download failed');
+          return res.blob();
+        })
+        .then((blob) => {
+          const blobUrl = URL.createObjectURL(blob);
+          const tempLink = document.createElement('a');
+          tempLink.href = blobUrl;
+          tempLink.download = filename;
+          document.body.appendChild(tempLink);
+          tempLink.click();
+          tempLink.remove();
+          window.setTimeout(() => URL.revokeObjectURL(blobUrl), 2000);
+        })
+        .catch(() => {
+          // Graceful fallback: trigger native browser download link
+          const fallback = document.createElement('a');
+          fallback.href = url;
+          fallback.download = filename;
+          document.body.appendChild(fallback);
+          fallback.click();
+          fallback.remove();
+        });
+    });
+  }
+
+  // #6 — Email links
+  document.querySelectorAll('a[href^="mailto:"]').forEach((link) => {
+    link.addEventListener('click', () => {
+      showGlobalWhisper('Raven sent.', 3000);
+    });
+  });
+
+  // #7 — Section Eyebrow Hover Whispers
+  const eyebrowQuotes = {
+    games: 'Every contract tells a story.',
+    systems: 'Alchemy, steel, and syntax.',
+    about: 'School of the Framework.'
+  };
+  Object.entries(eyebrowQuotes).forEach(([sectionId, quote]) => {
+    const eyebrow = document.querySelector(`#${sectionId} .section-heading__eyebrow`);
+    if (!eyebrow) return;
+    eyebrow.setAttribute('title', quote);
+    eyebrow.addEventListener('mouseenter', () => {
+      showGlobalWhisper(quote, 2600);
+    });
+  });
+
+  // #8 — Idle Whisper (after 30s with no scrolling/clicking/keypress)
+  const idleLines = [
+    "Wind's howling...",
+    'Hmm...',
+    'Looks like rain.',
+    "Damn, you're ugly — wait no, that's a null ref."
+  ];
+  let idleTimer = null;
+  let idleCooldown = false;
+  function resetIdleTimer() {
+    window.clearTimeout(idleTimer);
+    idleTimer = window.setTimeout(() => {
+      if (idleCooldown || document.hidden) return;
+      idleCooldown = true;
+      const line = idleLines[Math.floor(Math.random() * idleLines.length)];
+      showGlobalWhisper(line, 3800);
+      window.setTimeout(() => { idleCooldown = false; }, 12000);
+    }, 30000);
+  }
+  ['scroll', 'mousemove', 'click', 'keydown'].forEach((evt) => {
+    window.addEventListener(evt, resetIdleTimer, { passive: true });
+  });
+  resetIdleTimer();
+
+  // #9 — Scroll-to-Bottom Footer Message (once per page load)
+  let reachedBottom = false;
+  window.addEventListener('scroll', () => {
+    if (reachedBottom) return;
+    const scrollBottom = window.scrollY + window.innerHeight;
+    const docHeight = document.documentElement.scrollHeight;
+    if (docHeight > window.innerHeight + 200 && scrollBottom >= docHeight - 24) {
+      reachedBottom = true;
+      showGlobalWhisper("That's the end of the path, Witcher.", 4200);
+    }
+  }, { passive: true });
+
+  // #12 — Subtle right-click whisper (does NOT block context menu)
+  document.addEventListener('contextmenu', () => {
+    showGlobalWhisper('Hmm... inspecting the beast?', 2600);
+  });
+}
+
+/* ==========================================================================
+   0j. PROJECT BRIEF POPUP MODAL (for tiles other than Kuvalamkaattu Ilam)
+   ========================================================================== */
+
+function initProjectBriefModal() {
+  const PROJECT_BRIEFS = {
+    squishy: {
+      title: 'Squishy',
+      year: '2024',
+      type: 'Group Project',
+      engine: 'Unity (C#)',
+      role: 'Art, Shaders, Effects, UI & Programming',
+      teamNote: 'Teammates handled level design and playtesting.',
+      description:
+        'A cute yet maddeningly challenging precision vertical platformer built in Unity. Guide a squishy jelly character on a relentless vertical ascent through treetops with no checkpoints — where a single mistimed leap sends you tumbling all the way back down.',
+      cover: 'assets/squishy-cover.png',
+      coverAlt: 'Squishy cover art',
+      itchUrl: 'https://anandframeworks.itch.io/squishy'
+    },
+    'road-block': {
+      title: 'Road Block',
+      year: '2024',
+      type: 'Solo Project',
+      engine: 'Unity (C#)',
+      role: 'Solo Developer — Programming, AI NavMesh, Design & Testing',
+      teamNote: '',
+      description:
+        'An interactive browser-based test project built to experiment with Unity AI agents navigating dynamic roadblocks. Features real-time NavMesh surface baking, autonomous obstacle avoidance, and dynamic path recalculation.',
+      cover: 'assets/RoadBlock.png',
+      coverAlt: 'Road Block cover art',
+      itchUrl: 'https://anandframeworks.itch.io/road-block'
+    }
+  };
+
+  const cards = document.querySelectorAll('#games .project-card[data-id]');
+  if (!cards.length) return;
+
+  // Build reusable compact modal
+  const modal = document.createElement('div');
+  modal.id = 'projectBriefModal';
+  modal.className = 'brief-modal';
+  modal.setAttribute('role', 'dialog');
+  modal.setAttribute('aria-modal', 'true');
+  modal.setAttribute('aria-hidden', 'true');
+  modal.innerHTML =
+    '<div class="brief-modal__backdrop" data-brief-close></div>' +
+    '<div class="brief-modal__dialog" role="document">' +
+      '<div class="brief-modal__cover">' +
+        '<img id="briefCoverImg" src="" alt="" class="brief-modal__cover-img">' +
+        '<button type="button" class="brief-modal__close brief-modal__close--over" data-brief-close aria-label="Close project brief">&times;</button>' +
+      '</div>' +
+      '<div class="brief-modal__body">' +
+      '<div class="brief-modal__header">' +
+        '<div>' +
+          '<span class="brief-modal__eyebrow">PROJECT BRIEF</span>' +
+          '<h3 class="brief-modal__title" id="briefTitle"></h3>' +
+        '</div>' +
+      '</div>' +
+      '<div class="brief-modal__meta">' +
+        '<div class="brief-meta-item"><span class="brief-meta-label">PROJECT TYPE</span><span class="brief-meta-val" id="briefType"></span></div>' +
+        '<div class="brief-meta-item"><span class="brief-meta-label">ENGINE</span><span class="brief-meta-val" id="briefEngine"></span></div>' +
+        '<div class="brief-meta-item"><span class="brief-meta-label">YEAR</span><span class="brief-meta-val" id="briefYear"></span></div>' +
+      '</div>' +
+      '<div class="brief-modal__section">' +
+        '<span class="brief-meta-label">MY ROLE</span>' +
+        '<p class="brief-modal__role" id="briefRole"></p>' +
+        '<p class="brief-modal__team-note" id="briefTeamNote"></p>' +
+      '</div>' +
+      '<div class="brief-modal__section">' +
+        '<span class="brief-meta-label">DESCRIPTION</span>' +
+        '<p class="brief-modal__desc" id="briefDesc"></p>' +
+      '</div>' +
+      '<div class="brief-modal__footer">' +
+        '<a href="#" target="_blank" rel="noopener noreferrer" class="btn btn--red btn--sm" id="briefItchLink">' +
+          '<span>PLAY ON ITCH.IO</span>' +
+          '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>' +
+        '</a>' +
+        '<button type="button" class="btn btn--ghost btn--sm" data-brief-close>CLOSE</button>' +
+      '</div>' +
+      '</div>' +
+    '</div>';
+  document.body.appendChild(modal);
+
+  const coverImgEl = modal.querySelector('#briefCoverImg');
+  const titleEl = modal.querySelector('#briefTitle');
+  const typeEl = modal.querySelector('#briefType');
+  const engineEl = modal.querySelector('#briefEngine');
+  const yearEl = modal.querySelector('#briefYear');
+  const roleEl = modal.querySelector('#briefRole');
+  const teamNoteEl = modal.querySelector('#briefTeamNote');
+  const descEl = modal.querySelector('#briefDesc');
+  const itchLinkEl = modal.querySelector('#briefItchLink');
+
+  function openBrief(id) {
+    const data = PROJECT_BRIEFS[id];
+    if (!data) return;
+
+    if (coverImgEl) {
+      coverImgEl.src = data.cover || '';
+      coverImgEl.alt = data.coverAlt || data.title;
+    }
+    titleEl.textContent = data.title;
+    typeEl.textContent = data.type;
+    engineEl.textContent = data.engine;
+    yearEl.textContent = data.year;
+    roleEl.textContent = data.role;
+    if (data.teamNote) {
+      teamNoteEl.textContent = data.teamNote;
+      teamNoteEl.style.display = 'block';
+    } else {
+      teamNoteEl.style.display = 'none';
+    }
+    descEl.textContent = data.description;
+    itchLinkEl.setAttribute('href', data.itchUrl);
+
+    modal.classList.add('is-open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeBrief() {
+    if (!modal.classList.contains('is-open')) return;
+    modal.classList.remove('is-open');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+
+  modal.querySelectorAll('[data-brief-close]').forEach((el) => {
+    el.addEventListener('click', closeBrief);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeBrief();
+  });
+
+  cards.forEach((card) => {
+    const id = card.getAttribute('data-id');
+    if (!id || id === 'kuvalamkaattu-ilam' || !PROJECT_BRIEFS[id]) return;
+
+    card.classList.add('is-brief-clickable');
+    card.addEventListener('click', (e) => {
+      // Allow direct clicks on the itch.io button/link inside the card to work normally
+      if (e.target.closest('a, button')) return;
+      openBrief(id);
+    });
+  });
+}
+
+/* ==========================================================================
+   0k. #1 — DRIFTING EMBERS & ASH PARTICLES (Dark Mode Atmospheric Canvas)
+   ========================================================================== */
+
+function initDriftingEmbers() {
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const canvas = document.createElement('canvas');
+  canvas.id = 'embersCanvas';
+  canvas.className = 'embers-canvas';
+  canvas.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(canvas);
+
+  const ctx = canvas.getContext('2d');
+  let w = 0;
+  let h = 0;
+  const COUNT = 38;
+  const embers = [];
+
+  function resize() {
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+  }
+
+  function makeEmber(spread) {
+    // Originate from the bottom-right corner and drift diagonally up-left
+    const originX = w - Math.random() * Math.min(220, w * 0.28);
+    const originY = h + Math.random() * 50;
+    const progress = spread ? Math.random() : 0;
+    const vx = -(0.75 + Math.random() * 1.45);
+    const vy = -(0.55 + Math.random() * 1.15);
+    return {
+      x: originX + vx * progress * (w * 0.45),
+      y: originY + vy * progress * (h * 0.45),
+      r: 0.9 + Math.random() * 2.1,
+      vx,
+      vy,
+      driftPhase: Math.random() * Math.PI * 2,
+      life: progress,
+      lifeSpeed: 0.0022 + Math.random() * 0.0026,
+      alpha: 0.28 + Math.random() * 0.55,
+      hue: Math.random() > 0.35 ? '255, 196, 70' : '235, 86, 42'
+    };
+  }
+
+  resize();
+  window.addEventListener('resize', resize, { passive: true });
+  for (let i = 0; i < COUNT; i++) embers.push(makeEmber(true));
+
+  function tick() {
+    ctx.clearRect(0, 0, w, h);
+
+    if (document.documentElement.classList.contains('dark-theme')) {
+      for (let i = 0; i < embers.length; i++) {
+        const e = embers[i];
+        e.driftPhase += 0.02;
+        e.life += e.lifeSpeed;
+        e.x += e.vx + Math.sin(e.driftPhase) * 0.22;
+        e.y += e.vy + Math.cos(e.driftPhase * 0.8) * 0.14;
+
+        if (e.life >= 1 || e.y < -30 || e.x < -30) {
+          embers[i] = makeEmber(false);
+          continue;
+        }
+
+        // Smooth fade-in from corner and fade-out across the page
+        const fade = Math.sin(Math.min(1, e.life) * Math.PI);
+        const a = e.alpha * fade;
+
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${e.hue}, ${a.toFixed(3)})`;
+        ctx.shadowBlur = 9;
+        ctx.shadowColor = `rgba(${e.hue}, ${(a * 0.85).toFixed(3)})`;
+        ctx.fill();
+      }
+      ctx.shadowBlur = 0;
+    }
+
+    window.requestAnimationFrame(tick);
+  }
+
+  window.requestAnimationFrame(tick);
+}
+
+/* ==========================================================================
+   0l. #3 — SCROLL PROGRESS GOLD BLADE LINE (under fixed header)
+   ========================================================================== */
+
+function initScrollBladeProgress() {
+  const header = document.getElementById('header');
+  if (!header) return;
+
+  const track = document.createElement('div');
+  track.className = 'scroll-blade';
+  track.setAttribute('aria-hidden', 'true');
+  track.innerHTML = '<div class="scroll-blade__fill"></div>';
+  header.appendChild(track);
+
+  const fill = track.querySelector('.scroll-blade__fill');
+
+  function update() {
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const pct = Math.max(0, Math.min(100, (window.scrollY / maxScroll) * 100));
+    fill.style.width = `${pct.toFixed(2)}%`;
+  }
+
+  window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update, { passive: true });
+  update();
+}
+
+/* ==========================================================================
+   0m. #8 — SILVER-BLADE SECTION ENTRANCE REVEAL
+   ========================================================================== */
+
+function initSectionReveal() {
+  if (!('IntersectionObserver' in window)) return;
+  const sections = document.querySelectorAll('main > section:not(#hero)');
+  if (!sections.length) return;
+
+  sections.forEach((sec) => sec.classList.add('section-reveal'));
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-revealed');
+          observer.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.08, rootMargin: '0px 0px -40px 0px' }
+  );
+
+  sections.forEach((sec) => observer.observe(sec));
+}
 
 /* ==========================================================================
    1. PROCEDURAL SOUND SYNTHESIZER (WEB AUDIO API)
@@ -445,7 +1260,7 @@ function initSystemsSection() {
     nodes.forEach((node) => {
       const inWidth = node.inputs.reduce((max, pin) => Math.max(max, bpTextWidth(pin && pin.name, '10.5px "JetBrains Mono", monospace')), 0);
       const outWidth = node.outputs.reduce((max, pin) => Math.max(max, bpTextWidth(pin && pin.name, '10.5px "JetBrains Mono", monospace')), 0);
-      const titleWidth = bpTextWidth(node.title, '700 13px "Oxanium", sans-serif') + 48;
+      const titleWidth = bpTextWidth(node.title, '700 13px "LEMON MILK", sans-serif') + 48;
       const bodyWidth = (inWidth ? inWidth + 26 : 0) + (outWidth ? outWidth + 26 : 0) + 30;
       const rows = Math.max(node.inputs.length, node.outputs.length, 1);
       node.w = Math.ceil(Math.max(BP_MIN_W, titleWidth, bodyWidth));
