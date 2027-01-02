@@ -87,57 +87,67 @@
   </div>
   <div id="themeQuoteLinger" class="theme-quote-linger" aria-hidden="true"></div>
 
-  <!-- Interactive Golden Mesh Background Canvas -->
-  <canvas id="goldenMeshCanvas" class="canvas-mesh" aria-hidden="true"></canvas>
+  <!-- Background Golden Line Vectors & Interactive Canvas -->
+  <div class="bg-wrapper" aria-hidden="true">
+    <canvas id="goldenMeshCanvas" class="golden-mesh-canvas"></canvas>
+    <div class="bg-grid-lines"></div>
+    <div class="bg-gold-accents">
+      <div class="gold-beam gold-beam--1"></div>
+      <div class="gold-beam gold-beam--2"></div>
+      <div class="gold-beam gold-beam--3"></div>
+      <div class="gold-circuit-vector gold-circuit-vector--top"></div>
+      <div class="gold-circuit-vector gold-circuit-vector--bottom"></div>
+    </div>
 
-  <!-- Center Wireframe Emblem + Single Orbiting Sign Ring -->
-  <div class="corner-emblem" aria-hidden="true">
-    <img src="assets/witcher-emblem-wireframe.png" alt="" class="corner-emblem__img" decoding="async">
-    <div class="sign-orbit sign-orbit--single">
-      <div class="sign-node sign-node--1">
-        <div class="sign-glyph">
-          <!-- Igni -->
-          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square" stroke-linejoin="miter">
-            <polygon points="24,6 42,40 6,40"></polygon>
-            <line x1="20" y1="22" x2="29" y2="34"></line>
-          </svg>
+    <!-- Center Wireframe Emblem + Single Orbiting Sign Ring -->
+    <div class="corner-emblem" aria-hidden="true">
+      <img src="assets/witcher-emblem-wireframe.png" alt="" class="corner-emblem__img" decoding="async">
+      <div class="sign-orbit sign-orbit--single">
+        <div class="sign-node sign-node--1">
+          <div class="sign-glyph">
+            <!-- Igni -->
+            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square" stroke-linejoin="miter">
+              <polygon points="24,6 42,40 6,40"></polygon>
+              <line x1="20" y1="22" x2="29" y2="34"></line>
+            </svg>
+          </div>
         </div>
-      </div>
-      <div class="sign-node sign-node--2">
-        <div class="sign-glyph">
-          <!-- Quen -->
-          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square" stroke-linejoin="miter">
-            <polyline points="6,10 42,10 24,42 13,22 28,22"></polyline>
-            <line x1="28" y1="22" x2="23" y2="30"></line>
-          </svg>
+        <div class="sign-node sign-node--2">
+          <div class="sign-glyph">
+            <!-- Quen -->
+            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square" stroke-linejoin="miter">
+              <polyline points="6,10 42,10 24,42 13,22 28,22"></polyline>
+              <line x1="28" y1="22" x2="23" y2="30"></line>
+            </svg>
+          </div>
         </div>
-      </div>
-      <div class="sign-node sign-node--3">
-        <div class="sign-glyph">
-          <!-- Aard -->
-          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square" stroke-linejoin="miter">
-            <polyline points="6,40 24,8 42,40 16,40"></polyline>
-            <polyline points="17,28 24,18 31,28"></polyline>
-            <line x1="17" y1="33" x2="31" y2="33"></line>
-          </svg>
+        <div class="sign-node sign-node--3">
+          <div class="sign-glyph">
+            <!-- Aard -->
+            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square" stroke-linejoin="miter">
+              <polyline points="6,40 24,8 42,40 16,40"></polyline>
+              <polyline points="17,28 24,18 31,28"></polyline>
+              <line x1="17" y1="33" x2="31" y2="33"></line>
+            </svg>
+          </div>
         </div>
-      </div>
-      <div class="sign-node sign-node--4">
-        <div class="sign-glyph">
-          <!-- Yrden -->
-          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square" stroke-linejoin="miter">
-            <polyline points="8,8 40,8 24,24 8,8"></polyline>
-            <polyline points="8,40 40,40 24,24 8,40"></polyline>
-          </svg>
+        <div class="sign-node sign-node--4">
+          <div class="sign-glyph">
+            <!-- Yrden -->
+            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square" stroke-linejoin="miter">
+              <polyline points="8,8 40,8 24,24 8,8"></polyline>
+              <polyline points="8,40 40,40 24,24 8,40"></polyline>
+            </svg>
+          </div>
         </div>
-      </div>
-      <div class="sign-node sign-node--5">
-        <div class="sign-glyph">
-          <!-- Axii -->
-          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square" stroke-linejoin="miter">
-            <polyline points="6,10 42,10 24,42 12,20"></polyline>
-            <line x1="18" y1="10" x2="29" y2="28"></line>
-          </svg>
+        <div class="sign-node sign-node--5">
+          <div class="sign-glyph">
+            <!-- Axii -->
+            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square" stroke-linejoin="miter">
+              <polyline points="6,10 42,10 24,42 12,20"></polyline>
+              <line x1="18" y1="10" x2="29" y2="28"></line>
+            </svg>
+          </div>
         </div>
       </div>
     </div>

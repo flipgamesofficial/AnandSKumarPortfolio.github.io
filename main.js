@@ -10,7 +10,9 @@
  */
 
 document.addEventListener('DOMContentLoaded', () => {
-  initBootupSplash();
+  window.requestAnimationFrame(() => {
+    document.body.classList.add('hero-quest-in');
+  });
   initThemeToggle();
   initMedallionEasterEgg();
   initScrollOrbitSpeed();
@@ -34,31 +36,6 @@ document.addEventListener('DOMContentLoaded', () => {
   initContactForm();
   initNav();
 });
-
-/* ==========================================================================
-   -1. ORBIT RING BOOT-UP SPLASH (Silver Wolf with Red Eyes)
-   ========================================================================== */
-
-function initBootupSplash() {
-  const splash = document.getElementById('bootupSplash');
-  if (!splash) return;
-
-  const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (prefersReduced) {
-    splash.remove();
-    document.body.classList.add('hero-quest-in');
-    return;
-  }
-
-  // Trigger clean exit after the orbit ring spin-up and kick off Witcher 3 quest-log reveal
-  window.setTimeout(() => {
-    splash.classList.add('is-done');
-    document.body.classList.add('hero-quest-in');
-    window.setTimeout(() => {
-      splash.remove();
-    }, 620);
-  }, 1550);
-}
 
 /* ==========================================================================
    0. LIGHT / DARK THEME TOGGLE WITH TOP-RIGHT SWIPE RECTANGLE TRANSITION
@@ -127,7 +104,7 @@ function initThemeToggle() {
       window.clearTimeout(quoteLinger._hideTimer);
       quoteLinger._hideTimer = window.setTimeout(() => {
         quoteLinger.classList.remove('is-visible');
-      }, 4200);
+      }, 3150);
     }
 
     // Reset animation cleanly before starting
